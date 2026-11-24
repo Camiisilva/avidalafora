@@ -1,0 +1,31 @@
+# Ambientes e dependências
+node_modules/
+.npm
+package-lock.json
+
+# Builds e deploys
+.vercel/
+dist/
+build/
+out/
+
+# Arquivos de backup e logs temporários
+*.bak
+*.bak_*
+*.log
+audit_ui_world.js
+read_wavy_in_model.js
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Arquivos do sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
