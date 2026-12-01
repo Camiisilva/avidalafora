@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -36,22 +37,200 @@ html, body {
   user-select: none;
 }
 #canvas-container {
-  position: fixed; inset: 0; z-index: 0;
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; overflow: hidden;
 }
+#canvas-container canvas { width: 100%; height: 100%; display: block; }
 canvas { display: block; }
 
 /* ============================================================
-   MAIN MENU (V4 REDESIGN: WARM PALETTE, READABLE FLOATING CARD)
+   CINEMATIC BUTTERFLY SPLASH & MAIN MENU (AFESU SUNSET + LOGO)
    ============================================================ */
+#splash-overlay {
+  position: fixed; inset: 0; z-index: 210;
+  pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 48%, #220b34 0%, #160821 56%, #0e0418 100%);
+  transition: opacity 0.85s ease;
+}
+#splash-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#splash-particles {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+}
+/* Lightweight 2D glowing purple flying butterfly */
+#splash-flying-butterfly {
+  position: fixed;
+  top: 0; left: 0;
+  width: 112px; height: 112px;
+  margin-left: -56px; margin-top: -56px;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 18px rgba(217, 70, 239, 0.92)) drop-shadow(0 0 32px rgba(255, 126, 95, 0.55));
+}
+#splash-flying-butterfly svg {
+  width: 100%; height: 100%; overflow: visible;
+}
+#splash-flying-butterfly .fly-wing-l {
+  transform-origin: 60px 62px;
+  animation: flyFlapL 0.28s ease-in-out infinite alternate;
+}
+#splash-flying-butterfly .fly-wing-r {
+  transform-origin: 60px 62px;
+  animation: flyFlapR 0.28s ease-in-out infinite alternate;
+}
+@keyframes flyFlapL {
+  from { transform: scaleX(1) skewY(0deg); }
+  to { transform: scaleX(0.38) skewY(8deg); }
+}
+@keyframes flyFlapR {
+  from { transform: scaleX(1) skewY(0deg); }
+  to { transform: scaleX(0.38) skewY(-8deg); }
+}
+.splash-center-stage {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: min(760px, 92vw);
+  padding: 16px;
+  pointer-events: none;
+}
+.splash-title-row {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+}
+.splash-title-text {
+  font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+  background: linear-gradient(90deg, #ff4da6 0%, #e91e8c 42%, #ff7e5f 74%, #f5a623 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 12px rgba(255, 77, 166, 0.35));
+  transition: opacity 0.65s ease, filter 0.75s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.splash-title-text.revealed {
+  opacity: 1;
+  transform: scale(1.02);
+  filter: drop-shadow(0 0 22px rgba(255, 77, 166, 0.72)) drop-shadow(0 0 14px rgba(245, 166, 35, 0.45));
+}
+/* Small pink/magenta sketched butterfly + subtle spiral dotted trail on the left of title */
+.splash-sketch-anchor {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -18px;
+  width: 58px;
+  height: 76px;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 0 9px rgba(255, 77, 166, 0.85));
+}
+.splash-sketch-anchor.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.splash-sketch-anchor svg {
+  width: 100%; height: 100%; overflow: visible;
+}
+.splash-sketch-anchor .sketch-dash {
+  stroke-dasharray: 4 4;
+  animation: sketchTrailFlow 3s linear infinite;
+}
+@keyframes sketchTrailFlow {
+  from { stroke-dashoffset: 16; }
+  to { stroke-dashoffset: 0; }
+}
+.splash-logo-img.blend-fallback,
+.menu-logo-img.blend-fallback {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 70%, transparent 100%);
+}
+/* Thin horizontal orange-to-blue progress bar centered below title */
+.splash-bar-wrap {
+  width: clamp(220px, 30vw, 340px);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+  box-shadow: 0 0 12px rgba(255, 126, 95, 0.25);
+}
+.splash-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff7e5f 0%, #f5a623 45%, #4ac7d4 100%);
+  box-shadow: 0 0 10px rgba(74, 199, 212, 0.55);
+  transition: width 0.18s linear;
+}
+.splash-status-text {
+  margin-top: 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #e2d5ea;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.splash-continue-prompt {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #FEB47B;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  animation: promptPulse 1.8s ease-in-out infinite;
+}
+.splash-continue-prompt.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@keyframes promptPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+#btn-skip-splash {
+  position: fixed; bottom: 24px; right: 28px; z-index: 160;
+  padding: 8px 16px; border-radius: 999px;
+  background: rgba(44, 21, 59, 0.78);
+  border: 1px solid rgba(254, 180, 123, 0.42);
+  color: #FEB47B; font-size: 0.76rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+#btn-skip-splash:hover {
+  background: rgba(255, 126, 95, 0.30);
+  border-color: #FEB47B; color: #fff;
+}
+
 #main-menu {
   position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column;
-  justify-content: center; align-items: flex-start;
-  padding-left: clamp(28px, 7vw, 110px);
-  padding-right: 28px;
-  background: radial-gradient(ellipse at 70% 50%, rgba(20, 8, 28, 0.0) 35%, rgba(24, 10, 32, 0.35) 75%, rgba(18, 7, 24, 0.68) 100%);
+  justify-content: flex-end; align-items: flex-start;
+  padding: clamp(18px, 3.8vh, 42px) clamp(24px, 5vw, 72px);
+  background:
+    linear-gradient(180deg, rgba(20, 8, 30, 0.42) 0%, rgba(20, 8, 30, 0.0) 32%, rgba(20, 8, 30, 0.0) 68%, rgba(18, 7, 26, 0.62) 100%),
+    radial-gradient(ellipse at 66% 58%, rgba(255, 126, 95, 0.0) 35%, rgba(28, 12, 40, 0.44) 86%);
   pointer-events: none;
   overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.85s ease;
+}
+#main-menu.menu-entering {
+  opacity: 0;
 }
 #menu-aurora {
   display: none;
@@ -60,20 +239,98 @@ canvas { display: block; }
   display: none;
 }
 #particles-canvas {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
 }
+
+/* Top-Center Logo Stage with Settled Glowing Butterfly */
+.menu-logo-stage {
+  position: fixed;
+  top: clamp(10px, 2.2vh, 26px);
+  left: 50%;
+  transform: translateX(-50%) scale(1);
+  z-index: 3;
+  pointer-events: none;
+  display: flex; flex-direction: column; align-items: center;
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-logo-stage.logo-hidden {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.84) translateY(-14px);
+}
+.menu-logo-wrap {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.menu-logo-img {
+  width: clamp(240px, 30vw, 410px);
+  max-height: 23vh;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 24px rgba(255, 77, 166, 0.48)) drop-shadow(0 0 18px rgba(254, 180, 123, 0.36));
+  animation: logoFloat 5s ease-in-out infinite;
+}
+.menu-logo-img.blend-fallback {
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 62%, transparent 96%);
+  mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 62%, transparent 96%);
+}
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Settled Luminous Purple Butterfly resting beside the logo/magnifying glass */
+.settled-butterfly {
+  position: absolute;
+  top: 26%;
+  left: 14.5%;
+  width: clamp(46px, 4.4vw, 66px);
+  height: clamp(46px, 4.4vw, 66px);
+  pointer-events: none;
+  transform-origin: center;
+  animation: settledHover 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(217, 70, 239, 0.95)) drop-shadow(0 0 28px rgba(255, 126, 95, 0.65));
+}
+.settled-butterfly svg {
+  width: 100%; height: 100%; overflow: visible;
+}
+.settled-butterfly .wing-l {
+  transform-origin: 50% 50%;
+  animation: flapLeft 1.9s ease-in-out infinite;
+}
+.settled-butterfly .wing-r {
+  transform-origin: 50% 50%;
+  animation: flapRight 1.9s ease-in-out infinite;
+}
+@keyframes settledHover {
+  0%, 100% { transform: translate(0, 0) rotate(-14deg) scale(1); }
+  50% { transform: translate(-3px, -6px) rotate(-7deg) scale(1.06); }
+}
+@keyframes flapLeft {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.68) skewY(5deg); }
+}
+@keyframes flapRight {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.68) skewY(-5deg); }
+}
+
 .menu-content {
-  position: relative; z-index: 2; pointer-events: auto;
-  width: clamp(340px, 30vw, 420px);
-  padding: 36px 32px;
-  background: linear-gradient(150deg, rgba(38, 16, 46, 0.85), rgba(22, 9, 28, 0.92));
-  border: 1.5px solid rgba(254, 180, 123, 0.32);
-  border-radius: 24px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 35px rgba(255, 126, 95, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  position: relative; z-index: 4; pointer-events: auto;
+  width: clamp(300px, 25vw, 370px);
+  margin-bottom: clamp(18px, 4.5vh, 52px);
+  padding: 24px 26px 22px;
+  background: linear-gradient(155deg, rgba(44, 21, 59, 0.84), rgba(24, 10, 34, 0.92));
+  border: 1.5px solid rgba(254, 180, 123, 0.42);
+  border-radius: 22px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 32px rgba(255, 126, 95, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   display: flex; flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .game-badge {
   display: inline-flex; align-items: center; gap: 6px;
@@ -155,11 +412,16 @@ canvas { display: block; }
 }
 @media (max-width: 768px) {
   #main-menu {
-    padding-left: 16px; padding-right: 16px;
-    align-items: center; justify-content: center;
+    padding: 16px;
+    align-items: center; justify-content: flex-end;
+  }
+  .menu-logo-img {
+    width: clamp(220px, 72vw, 340px);
+    max-height: 22vh;
   }
   .menu-content {
-    width: 100%; max-width: 380px;
+    width: 100%; max-width: 360px;
+    padding: 18px;
   }
 }
 
@@ -1000,6 +1262,62 @@ button { font-family: inherit; }
 <!-- THREE.JS CANVAS -->
 <div id="canvas-container"></div>
 
+<!-- CINEMATIC BUTTERFLY SPLASH OVERLAY -->
+<div id="splash-overlay" class="hidden">
+  <canvas id="splash-particles"></canvas>
+  <div id="splash-flying-butterfly" aria-hidden="true">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="splashWingL" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f0abfc"/>
+          <stop offset="45%" stop-color="#c026d3"/>
+          <stop offset="100%" stop-color="#581c87"/>
+        </linearGradient>
+        <linearGradient id="splashWingR" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FEB47B"/>
+          <stop offset="45%" stop-color="#e91e8c"/>
+          <stop offset="100%" stop-color="#6b21a8"/>
+        </linearGradient>
+      </defs>
+      <g class="fly-wing-l">
+        <path d="M58 58 C40 18, 6 14, 10 46 C14 64, 36 68, 56 62 Z" fill="url(#splashWingL)" stroke="#fbcfe8" stroke-width="2" opacity="0.96"/>
+        <path d="M56 64 C34 66, 16 80, 24 96 C32 108, 52 94, 57 72 Z" fill="url(#splashWingL)" stroke="#FEB47B" stroke-width="1.6" opacity="0.92"/>
+        <circle cx="28" cy="42" r="4" fill="#fef08a" opacity="0.9"/>
+      </g>
+      <g class="fly-wing-r">
+        <path d="M62 58 C80 18, 114 14, 110 46 C106 64, 84 68, 64 62 Z" fill="url(#splashWingR)" stroke="#fbcfe8" stroke-width="2" opacity="0.96"/>
+        <path d="M64 64 C86 66, 104 80, 96 96 C88 108, 68 94, 63 72 Z" fill="url(#splashWingR)" stroke="#FEB47B" stroke-width="1.6" opacity="0.92"/>
+        <circle cx="92" cy="42" r="4" fill="#fef08a" opacity="0.9"/>
+      </g>
+      <ellipse cx="60" cy="64" rx="3.2" ry="16" fill="#fef08a"/>
+      <path d="M58 49 Q52 36 46 34" stroke="#fbcfe8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M62 49 Q68 36 74 34" stroke="#fbcfe8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="splash-center-stage">
+    <div class="splash-title-row">
+      <div class="splash-sketch-anchor" id="splash-sketch-anchor" aria-hidden="true">
+        <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(22, 6) rotate(-14)">
+            <path d="M20 20 C11 5, 2 7, 5 18 C7 25, 15 25, 20 22 Z" fill="rgba(233,30,140,0.18)" stroke="#ff4da6" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M20 23 C12 25, 7 33, 12 38 C17 42, 20 31, 20 25 Z" fill="rgba(192,72,255,0.18)" stroke="#e91e8c" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M23 20 C32 5, 41 7, 38 18 C36 25, 28 25, 23 22 Z" fill="rgba(233,30,140,0.18)" stroke="#ff4da6" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M23 23 C31 25, 36 33, 31 38 C26 42, 23 31, 23 25 Z" fill="rgba(192,72,255,0.18)" stroke="#e91e8c" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="21.5" y1="13" x2="21.5" y2="30" stroke="#fbcfe8" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <path class="sketch-dash" d="M28 48 C10 62, 14 88, 40 82 C54 78, 48 64, 34 70 C20 76, 22 102, 56 112" fill="none" stroke="#ff4da6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="splash-title-text" id="splash-title-text">A VIDA LÁ FORA</h1>
+    </div>
+    <div class="splash-bar-wrap">
+      <div class="splash-bar-fill" id="splash-bar-fill"></div>
+    </div>
+    <div class="splash-status-text" id="splash-status-text">Carregando...</div>
+    <div class="splash-continue-prompt" id="splash-continue-prompt">Aperte qualquer tecla ou clique para continuar</div>
+  </div>
+</div>
+
 <!-- MAIN MENU -->
 <div id="main-menu" class="hidden">
   <canvas id="particles-canvas"></canvas>
@@ -1056,6 +1374,7 @@ button { font-family: inherit; }
     <!-- Ground gradient overlay -->
     <rect x="0" y="0" width="1400" height="300" fill="url(#skyGrad)"/>
   </svg>
+  <!-- Bottom-Left Frosted-Glass Menu Card -->
   <div class="menu-content">
     <div class="game-badge"><span>✦</span> Mistério &amp; Vida Cotidiana</div>
     <h1 class="game-logo">A VIDA LÁ FORA</h1>
@@ -1063,7 +1382,6 @@ button { font-family: inherit; }
     <div class="menu-btn-group">
       <button class="menu-btn primary" id="btn-iniciar">▶ Iniciar</button>
       <button class="menu-btn" id="btn-creditos">★ Créditos</button>
-      <button class="menu-btn" id="btn-sair">✕ Sair</button>
     </div>
     <div class="menu-version">v0.5.0 — O Mistério do Crepúsculo (Projeto Asas)</div>
   </div>
@@ -1306,7 +1624,7 @@ button { font-family: inherit; }
   <div class="intro-scene-card" id="intro-scene-4" style="display:none;">
     <div class="intro-tag">O CREPÚSCULO E A INVESTIGAÇÃO</div>
     <h2 class="intro-subtitle">Um elo entre a rotina e a história das estudantes.</h2>
-    <p class="intro-desc">Laila, Yudi e Sabine buscam compreender o passado para transformar o presente. Explore a escola e a cidade, converse com as pessoas e una as memórias.</p>
+    <p class="intro-desc">Laila, Sabine e Amelie buscam compreender o passado para transformar o presente. Explore a escola e a cidade, converse com as pessoas e una as memórias.</p>
   </div>
 
   <!-- Navigation / Skip Controls -->
@@ -1483,14 +1801,15 @@ button { font-family: inherit; }
     <h1>Caso Resolvido!</h1>
     <h2>O Mistério do Crepúsculo: Projeto Asas</h2>
     <div class="victory-explanation" id="victory-text">
-      O caderno pessoal da Layla foi guardado com segurança na biblioteca após ser esquecido na mesa da AFESU antes do almoço. Lucas havia recolhido apenas uma folha de anotações que caiu no chão, e a aluna de jaleco branco levou o caderno para a sala de estudos para protegê-lo. A Professora Helena estava apenas focada na ordem das aulas. Com a colaboração de todos e dedução lógica, o caderno foi recuperado intacto com todas as anotações da Layla!
+      O caderno pessoal da Laila foi guardado com segurança na biblioteca após ser esquecido na mesa da AFESU antes do almoço. Lucas havia recolhido apenas uma folha de anotações que caiu no chão, e a aluna de jaleco branco levou o caderno para a sala de estudos para protegê-lo. A Professora Helena estava apenas focada na ordem das aulas. Com a colaboração de todos e dedução lógica, o caderno foi recuperado intacto com todas as anotações da Layla!
     </div>
     <button class="victory-btn" id="victory-continue">Continuar</button>
   </div>
 </div>
 
-<!-- Three.js CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Three.js r128 Browser CDNs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
 // ============================================================
@@ -1520,7 +1839,7 @@ const GAME = {
   clues: [],
   objectives: [
     { id:'goto_inst',  text:'Tomar café da manhã e ir até a AFESU Veleiros', done:false },
-    { id:'talk3',      text:'Conversar com Laila, Yudi e Sabine sobre o Projeto Asas', done:false },
+    { id:'talk3',      text:'Conversar com Sabine e Amelie sobre o Projeto Asas', done:false },
     { id:'find2clues', text:'Encontrar os registros históricos da Mostra Cultural', done:false },
     { id:'connect',    text:'Conectar as memórias no quadro de reflexão', done:false },
     { id:'solve',      text:'Ressignificar o Projeto Asas no Crepúsculo', done:false },
@@ -1645,28 +1964,37 @@ let renderer, scene, camera;
 let animFrameId;
 
 function initThree() {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const container = document.getElementById('canvas-container');
+  const w = Math.max(1, window.innerWidth || (container ? container.clientWidth : 1280));
+  const h = Math.max(1, window.innerHeight || (container ? container.clientHeight : 720));
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
-  document.getElementById('canvas-container').appendChild(renderer.domElement);
+  container.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x1a1a2e, 60, 200);
+  scene.fog = new THREE.Fog(0x14071e, 40, 180);
 
-  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-  camera.position.set(0, 12, 20);
-  camera.lookAt(0, 0, 0);
+  camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 500);
+  camera.position.set(15.2, 1.85, -36.8);
+  camera.lookAt(16.6, 1.55, -44.2);
 
   window.addEventListener('resize', onResize);
 }
 
 function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  if (!renderer || !camera) return;
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(w, h);
 }
 
 // ============================================================
@@ -1704,9 +2032,28 @@ function createWorld() {
   groundMesh.receiveShadow = true;
   scene.add(groundMesh);
 
-  // Terreno contínuo estilizado com gramado suave (sem grade de editor)
+  // Terreno contínuo estilizado com textura procedural leve de grama de parque (sem grade de editor)
+  function createParkGrassTexture() {
+    const gc = document.createElement('canvas');
+    gc.width = 256; gc.height = 256;
+    const gctx = gc.getContext('2d');
+    gctx.fillStyle = '#36683b';
+    gctx.fillRect(0, 0, 256, 256);
+    const shades = ['#2e5c33', '#3e7544', '#467f4a', '#28522d'];
+    for (let i = 0; i < 420; i++) {
+      gctx.fillStyle = shades[i % shades.length];
+      const gx = (i * 53) % 256;
+      const gy = (i * 97) % 256;
+      gctx.fillRect(gx, gy, 4 + (i % 4), 2 + (i % 3));
+    }
+    const gtex = new THREE.CanvasTexture(gc);
+    gtex.wrapS = THREE.RepeatWrapping;
+    gtex.wrapT = THREE.RepeatWrapping;
+    gtex.repeat.set(42, 42);
+    return gtex;
+  }
   const lawnGeo = new THREE.PlaneGeometry(360, 360);
-  const lawnMat = new THREE.MeshLambertMaterial({ color: 0x3d7042, roughness: 0.85 });
+  const lawnMat = new THREE.MeshLambertMaterial({ map: createParkGrassTexture(), color: 0xd8ebd4 });
   const lawnMesh = new THREE.Mesh(lawnGeo, lawnMat);
   lawnMesh.rotation.x = -Math.PI / 2;
   lawnMesh.position.y = 0.005;
@@ -1878,23 +2225,64 @@ function createMenuPlaza() {
 }
 
 function createRoads() {
-  const roadMat = new THREE.MeshLambertMaterial({ color: 0x111122 });
-  // Main horizontal road
+  function createAsphaltTexture() {
+    const ac = document.createElement('canvas');
+    ac.width = 128; ac.height = 128;
+    const actx = ac.getContext('2d');
+    actx.fillStyle = '#201e2b';
+    actx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 240; i++) {
+      actx.fillStyle = (i % 2 === 0) ? '#2a2738' : '#181622';
+      actx.fillRect((i * 37) % 128, (i * 71) % 128, 2, 2);
+    }
+    const atex = new THREE.CanvasTexture(ac);
+    atex.wrapS = THREE.RepeatWrapping;
+    atex.wrapT = THREE.RepeatWrapping;
+    atex.repeat.set(16, 2);
+    return atex;
+  }
+
+  const roadMat = new THREE.MeshLambertMaterial({ map: createAsphaltTexture(), color: 0xffffff });
+  const sidewalkMat = new THREE.MeshLambertMaterial({ color: 0x7a7478 });
+  const curbMat = new THREE.MeshLambertMaterial({ color: 0x524d54 });
+
+  // Main horizontal & vertical roads with curbs
   const hRoad = new THREE.Mesh(new THREE.PlaneGeometry(200, 12, 1, 1), roadMat);
-  hRoad.rotation.x = -Math.PI / 2; hRoad.position.y = 0.01;
+  hRoad.rotation.x = -Math.PI / 2; hRoad.position.y = 0.012;
+  hRoad.receiveShadow = true;
   scene.add(hRoad);
-  // Main vertical road
+
   const vRoad = new THREE.Mesh(new THREE.PlaneGeometry(12, 200, 1, 1), roadMat);
-  vRoad.rotation.x = -Math.PI / 2; vRoad.position.y = 0.01;
+  vRoad.rotation.x = -Math.PI / 2; vRoad.position.y = 0.013;
+  vRoad.receiveShadow = true;
   scene.add(vRoad);
+
+  // Connecting North Avenue (links Casa, Centro & AFESU Veleiros cleanly without floating buildings)
+  const northAve = new THREE.Mesh(new THREE.PlaneGeometry(130, 8.6, 1, 1), roadMat);
+  northAve.rotation.x = -Math.PI / 2;
+  northAve.position.set(-14, 0.014, -38.1);
+  northAve.receiveShadow = true;
+  scene.add(northAve);
+
+  // Continuous roadside sidewalks & curbs around central avenues
+  [-7.2, 7.2].forEach(zOff => {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(190, 0.05, 2.2), sidewalkMat);
+    sw.position.set(0, 0.025, zOff);
+    sw.receiveShadow = true;
+    scene.add(sw);
+    const cb = new THREE.Mesh(new THREE.BoxGeometry(190, 0.09, 0.25), curbMat);
+    cb.position.set(0, 0.045, zOff > 0 ? zOff - 1.1 : zOff + 1.1);
+    scene.add(cb);
+  });
+
   // Road markings
-  const markMat = new THREE.MeshBasicMaterial({ color: 0x333355 });
-  for (let i = -90; i <= 90; i += 20) {
-    const mark = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.5), markMat);
+  const markMat = new THREE.MeshBasicMaterial({ color: 0xd9a84e });
+  for (let i = -90; i <= 90; i += 14) {
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.28), markMat);
     mark.rotation.x = -Math.PI / 2;
     mark.position.set(i, 0.02, 0);
     scene.add(mark);
-    const mark2 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 8), markMat);
+    const mark2 = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 5.5), markMat);
     mark2.rotation.x = -Math.PI / 2;
     mark2.position.set(0, 0.02, i);
     scene.add(mark2);
@@ -9305,9 +9693,9 @@ function renderLocais(body) {
 function getZoneNote(id) {
   const notes = {
     home: 'Sua casa. Ponto de partida. Aqui você pode dormir para avançar o dia.',
-    instituto: 'A AFESU Veleiros. Aqui Layla deu falta de seu caderno pessoal antes do almoço. O pátio é o ponto central da investigação.',
-    biblioteca: 'A Biblioteca da cidade. Lucas costuma frequentar. Uma pista foi encontrada aqui.',
-    cafeteria: 'Cafeteria Aurora. Marina trabalha aqui nos fins de semana. Ótimo lugar para conversar.',
+    instituto: 'A AFESU Veleiros. Ponto de partida do antigo Projeto Asas e coração da investigação.',
+    biblioteca: 'A Biblioteca da cidade. Aqui estão guardados os arquivos históricos da comunidade.',
+    cafeteria: 'Cafeteria Aurora. Ponto acolhedor para conversar com Sabine e trocar impressões.',
     praca: 'Praça Central. Carol passa as tardes aqui. Ambiente aberto e movimentado.',
     centro: 'Centro da Cidade. Davi tem um ponto de encontro habitual por aqui.',
   };
@@ -9497,52 +9885,282 @@ document.getElementById('victory-continue').onclick = () => {
 };
 
 // ============================================================
-// 18. MAIN MENU SYSTEM
+// 18. CINEMATIC BUTTERFLY SPLASH & MAIN MENU SYSTEM
 // ============================================================
 let particleCanvas, particleCtx;
+let splashCanvas, splashCtx;
 const particles = [];
+const splashSparkles = [];
+let particlesAnimRunning = false;
+let giantButterfly = null;
+let splashStartTime = 0;
+let splashCompleted = false;
+let logoProcessed = false;
+
+function prepareTransparentLogo() {
+  if (logoProcessed) return;
+  const mainImg = document.getElementById('main-logo-img');
+  const splashImg = document.getElementById('splash-logo-img');
+  const refImg = splashImg || mainImg;
+  if (!refImg) return;
+
+  const process = () => {
+    if (logoProcessed) return;
+    try {
+      const maxW = 960;
+      const scale = Math.min(1, maxW / (refImg.naturalWidth || maxW));
+      const w = Math.max(1, Math.round(refImg.naturalWidth * scale));
+      const h = Math.max(1, Math.round(refImg.naturalHeight * scale));
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const octx = off.getContext('2d');
+      octx.drawImage(refImg, 0, 0, w, h);
+      const idata = octx.getImageData(0, 0, w, h);
+      const data = idata.data;
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const isBg = (idx) => {
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        return r < 48 && g < 50 && b < 98;
+      };
+      const push = (px, py) => {
+        const p = py * w + px;
+        if (!visited[p] && isBg(p * 4)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const px = p % w, py = (p - px) / w;
+        data[p * 4 + 3] = 0;
+        if (px > 0) push(px - 1, py);
+        if (px < w - 1) push(px + 1, py);
+        if (py > 0) push(px, py - 1);
+        if (py < h - 1) push(px, py + 1);
+      }
+      // Soft feather on outer edge pixels adjacent to removed background
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const p = y * w + x;
+          if (!visited[p]) {
+            const hasRemovedNeighbor = visited[p - 1] || visited[p + 1] || visited[p - w] || visited[p + w];
+            if (hasRemovedNeighbor) {
+              const i4 = p * 4;
+              if (data[i4] < 70 && data[i4 + 1] < 65 && data[i4 + 2] < 115) {
+                data[i4 + 3] = 90;
+              }
+            }
+          }
+        }
+      }
+      octx.putImageData(idata, 0, 0);
+      const transparentUrl = off.toDataURL('image/png');
+      [mainImg, splashImg].forEach(el => {
+        if (el) {
+          el.src = transparentUrl;
+          el.classList.remove('blend-fallback');
+        }
+      });
+      logoProcessed = true;
+    } catch (e) {
+      // Fallback CSS screen-blend + radial mask works cleanly even over file://
+      logoProcessed = true;
+    }
+  };
+  if (refImg.complete && refImg.naturalWidth > 0) process();
+  else refImg.addEventListener('load', process, { once: true });
+}
+
+function createButterflyWingTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  // Upper wing silhouette (right-pointing from inner hinge at x=8, y=135)
+  const grad = ctx.createRadialGradient(50, 115, 10, 140, 120, 180);
+  grad.addColorStop(0, '#fae8ff');
+  grad.addColorStop(0.28, '#e879f9');
+  grad.addColorStop(0.62, '#a21caf');
+  grad.addColorStop(0.88, '#581c87');
+  grad.addColorStop(1, '#ff7e5f');
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(8, 125);
+  ctx.bezierCurveTo(60, 12, 238, 10, 242, 84);
+  ctx.bezierCurveTo(244, 130, 165, 152, 10, 140);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lower hindwing lobe
+  ctx.beginPath();
+  ctx.moveTo(10, 138);
+  ctx.bezierCurveTo(135, 142, 212, 178, 182, 232);
+  ctx.bezierCurveTo(150, 260, 52, 224, 10, 152);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing wing veins & golden/pink sparkles
+  ctx.strokeStyle = 'rgba(254, 180, 123, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.lineWidth = 2;
+  [[14,130, 175,65], [14,132, 200,104], [14,142, 155,195]].forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1+x2)*0.55, y1-14, x2, y2); ctx.stroke();
+  });
+
+  // Bioluminescent dots along outer rim
+  const spots = [[212,72], [218,98], [192,120], [164,205], [134,222]];
+  spots.forEach(([sx, sy]) => {
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  return new THREE.CanvasTexture(c);
+}
+
+function createGiantButterfly() {
+  if (giantButterfly) return giantButterfly;
+  const grp = new THREE.Group();
+  grp.name = 'GiantPurpleButterfly';
+
+  const wingTex = createButterflyWingTexture();
+  const wingMat = new THREE.MeshBasicMaterial({
+    map: wingTex,
+    transparent: true,
+    opacity: 0.96,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+
+  // Left and Right Wing Pivots
+  const wingGeo = new THREE.PlaneGeometry(1.75, 1.85);
+
+  const leftWingPivot = new THREE.Group();
+  const leftWing = new THREE.Mesh(wingGeo, wingMat);
+  leftWing.position.set(-0.88, 0, 0);
+  leftWing.scale.x = -1;
+  leftWingPivot.add(leftWing);
+  leftWingPivot.rotation.x = -Math.PI / 2 + 0.35;
+  grp.add(leftWingPivot);
+
+  const rightWingPivot = new THREE.Group();
+  const rightWing = new THREE.Mesh(wingGeo, wingMat);
+  rightWing.position.set(0.88, 0, 0);
+  rightWingPivot.add(rightWing);
+  rightWingPivot.rotation.x = -Math.PI / 2 + 0.35;
+  grp.add(rightWingPivot);
+
+  // Glowing slender body & head
+  const bodyMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.85, 8), bodyMat);
+  body.rotation.x = Math.PI / 2;
+  grp.add(body);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf0abfc }));
+  head.position.set(0, 0.02, 0.44);
+  grp.add(head);
+
+  // Soft bioluminescent halo & PointLight
+  const bfLight = new THREE.PointLight(0xd946ef, 2.2, 18);
+  bfLight.position.set(0, 0.2, 0.2);
+  grp.add(bfLight);
+
+  grp.userData.leftWingPivot = leftWingPivot;
+  grp.userData.rightWingPivot = rightWingPivot;
+  grp.userData.bfLight = bfLight;
+  grp.visible = false;
+  scene.add(grp);
+  giantButterfly = grp;
+  return grp;
+}
 
 function initParticles() {
   particleCanvas = document.getElementById('particles-canvas');
+  if (!particleCanvas) return;
   particleCtx = particleCanvas.getContext('2d');
   resizeParticles();
-  window.addEventListener('resize', resizeParticles);
-  for (let i = 0; i < 80; i++) spawnParticle();
-  animateParticles();
+  if (!window._particlesBound) {
+    window.addEventListener('resize', resizeParticles);
+    window._particlesBound = true;
+  }
+  particles.length = 0;
+  for (let i = 0; i < 65; i++) spawnParticle();
+  if (!particlesAnimRunning) {
+    particlesAnimRunning = true;
+    animateParticles();
+  }
 }
 
 function resizeParticles() {
-  particleCanvas.width = window.innerWidth;
-  particleCanvas.height = window.innerHeight;
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  if (particleCanvas) {
+    particleCanvas.width = w;
+    particleCanvas.height = h;
+  }
+  if (splashCanvas) {
+    splashCanvas.width = w;
+    splashCanvas.height = h;
+  }
 }
 
-function spawnParticle() {
+function spawnParticle(customX, customY, burst) {
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
   particles.push({
-    x: Math.random() * window.innerWidth,
-    y: window.innerHeight + 10,
-    size: Math.random() * 3 + 0.5,
-    speed: Math.random() * 0.4 + 0.1,
-    opacity: Math.random() * 0.6 + 0.1,
-    color: ['#e91e8c','#ff4da6','#f5a623','#00bcd4','#ffffff'][Math.floor(Math.random()*5)],
-    drift: (Math.random() - 0.5) * 0.3,
+    x: customX !== undefined ? customX : Math.random() * w,
+    y: customY !== undefined ? customY : h + 10,
+    size: burst ? (Math.random() * 3.8 + 1.4) : (Math.random() * 2.8 + 0.8),
+    speed: burst ? (Math.random() * 0.9 + 0.25) : (Math.random() * 0.45 + 0.12),
+    opacity: burst ? (Math.random() * 0.55 + 0.45) : (Math.random() * 0.55 + 0.15),
+    color: ['#c048ff', '#ff4da6', '#FEB47B', '#FF7E5F', '#fef08a'][Math.floor(Math.random() * 5)],
+    drift: burst ? (Math.random() - 0.5) * 1.4 : (Math.random() - 0.5) * 0.35,
   });
 }
 
 function animateParticles() {
-  if (GAME.state !== 'menu') return;
+  if (GAME.state !== 'menu') {
+    particlesAnimRunning = false;
+    return;
+  }
   const ctx = particleCtx;
+  if (!ctx || !particleCanvas) { particlesAnimRunning = false; return; }
   ctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+  // Continuously emit soft purple, pink & gold sparkle motes around the settled butterfly on the logo
+  const bfEl = document.getElementById('settled-butterfly');
+  if (bfEl && Math.random() < 0.48) {
+    const rect = bfEl.getBoundingClientRect();
+    if (rect.width > 0) {
+      spawnParticle(
+        rect.left + rect.width * (0.3 + Math.random() * 0.5),
+        rect.top + rect.height * (0.3 + Math.random() * 0.5),
+        true
+      );
+    }
+  }
+
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.y -= p.speed;
     p.x += p.drift;
-    p.opacity -= 0.0003;
-    if (p.y < -10 || p.opacity <= 0) {
+    p.opacity -= 0.0028;
+    if (p.y < -12 || p.opacity <= 0) {
       particles.splice(i, 1);
-      spawnParticle();
+      if (particles.length < 70) spawnParticle();
       continue;
     }
-    ctx.globalAlpha = p.opacity;
+    ctx.globalAlpha = Math.max(0, p.opacity);
     ctx.fillStyle = p.color;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -9550,6 +10168,41 @@ function animateParticles() {
   }
   ctx.globalAlpha = 1;
   requestAnimationFrame(animateParticles);
+}
+
+// Stage Laila, Sabine & Amelie cleanly on the AFESU Veleiros sidewalk at sunset
+function stageMenuCast() {
+  const sidewalkY = (typeof getGroundHeight === 'function') ? getGroundHeight(18.0, -43.4) : 0.095;
+  if (player) {
+    player.position.set(18.0, sidewalkY + 0.005, -43.4);
+    player.rotation.set(0, -0.22, 0);
+    player.userData.bobTime = 0;
+    player.userData.idleTimer = 0;
+  }
+  if (typeof npcs !== 'undefined') {
+    npcs.forEach(npc => {
+      if (npc.def.id === 'sabine') {
+        npc.mesh.position.set(16.45, sidewalkY, -43.85);
+        npc.mesh.rotation.set(0, 0.22, 0);
+      } else if (npc.def.id === 'amelie') {
+        npc.mesh.position.set(19.45, sidewalkY, -43.85);
+        npc.mesh.rotation.set(0, -0.45, 0);
+      }
+    });
+  }
+}
+
+function restoreNPCsForGameplay() {
+  if (giantButterfly) giantButterfly.visible = false;
+  if (typeof npcs !== 'undefined') {
+    npcs.forEach(npc => {
+      npc.mesh.position.set(npc.def.x, 0, npc.def.z);
+      npc.mesh.rotation.set(0, 0, 0);
+      npc.patrolIndex = 0;
+      npc.waitTimer = 0;
+      npc.patrolTimer = 0;
+    });
+  }
 }
 
 // Menu button handlers (Mandatory: Iniciar, Créditos, Sair)
@@ -9569,8 +10222,7 @@ if (btnContinuar) {
 
 if (btnIniciar) {
   btnIniciar.onclick = () => {
-    // Inicia a experiência cinemática canônica a partir do quarto da protagonista
-    localStorage.removeItem(GAME.saveKey); // Limpa save antigo obsoleto para garantir a nova experiência
+    localStorage.removeItem(GAME.saveKey);
     openCustomizer();
   };
 }
@@ -9589,33 +10241,24 @@ if (btnFecharCreditos) {
   };
 }
 
-const btnSair = document.getElementById('btn-sair');
-if (btnSair) {
-  btnSair.onclick = () => {
-    btnSair.textContent = 'Sessão Reiniciada ✓';
-    GAME.state = 'menu';
-    if (player) {
-      player.position.set(1.15, 0.125, 14.5);
-      player.rotation.set(0, -0.32, 0);
-    }
-    setTimeout(() => { btnSair.textContent = '✕ Sair'; }, 2000);
-  };
-}
-
 // ============================================================
-// 18. CHARACTER CUSTOMIZER CONTROLLER (V5 COMPLETE)
+// 18B. CHARACTER CUSTOMIZER CONTROLLER (AFESU SUNSET FRAMING)
 // ============================================================
 function openCustomizer() {
   GAME.state = 'charCreate';
   document.getElementById('main-menu').classList.add('hidden');
+  const splashEl = document.getElementById('splash-overlay');
+  if (splashEl) splashEl.classList.add('hidden');
+  if (giantButterfly) giantButterfly.visible = false;
   document.getElementById('char-create').style.display = 'flex';
 
+  const sidewalkY = (typeof getGroundHeight === 'function') ? getGroundHeight(18.0, -43.4) : 0.095;
   if (player) {
-    player.position.set(0.9, 0.125, 14.5);
+    player.position.set(18.0, sidewalkY + 0.005, -43.4);
     player.rotation.set(0, -0.25, 0);
   }
-  camera.position.set(-0.35, 1.35, 18.4);
-  camera.lookAt(0.65, 1.15, 14.5);
+  camera.position.set(16.75, 1.45, -39.5);
+  camera.lookAt(17.55, 1.15, -43.4);
 
   initCustomizerUI();
 }
@@ -9671,12 +10314,12 @@ function initCustomizerUI() {
     btnZoom.onclick = () => {
       isZoomed = !isZoomed;
       if (isZoomed) {
-        camera.position.set(0.4, 1.75, 16.2);
-        camera.lookAt(0.9, 1.75, 14.5);
+        camera.position.set(17.45, 1.78, -41.5);
+        camera.lookAt(18.0, 1.75, -43.4);
         btnZoom.textContent = '🔍 Corpo';
       } else {
-        camera.position.set(-0.35, 1.35, 18.4);
-        camera.lookAt(0.65, 1.15, 14.5);
+        camera.position.set(16.75, 1.45, -39.5);
+        camera.lookAt(17.55, 1.15, -43.4);
         btnZoom.textContent = '🔍 Rosto';
       }
     };
@@ -9686,8 +10329,7 @@ function initCustomizerUI() {
   const btnConfirm = document.getElementById('btn-confirm-customization');
   if (btnConfirm) {
     btnConfirm.onclick = () => {
-      const nameInput = document.getElementById('char-name-input');
-      GAME.playerName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Ana';
+      GAME.playerName = 'Laila';
       document.getElementById('char-create').style.display = 'none';
       buildProtagonistModel();
       startCinematicIntro();
@@ -9830,7 +10472,7 @@ const MYSTERY_LINES = [
   'Mas uma fotografia antiga com o desenho de uma borboleta revelou uma mensagem esquecida:',
   '"Nem toda história termina quando deixam de contá-la."',
   'Tratava-se do antigo Projeto Asas, uma iniciativa estudantil interrompida anos atrás.',
-  'Laila, Yudi e Sabine decidem resgatar a verdade e ouvir o que o tempo silenciou.'
+  'Laila, Sabine e Amelie decidem resgatar a verdade e ouvir o que o tempo silenciou.'
 ];
 
 function createIntroNotebook() {
@@ -9990,6 +10632,7 @@ function createIntroNotebook() {
 }
 
 function startCinematicIntro() {
+  restoreNPCsForGameplay();
   GAME.state = 'intro';
   const el = document.getElementById('intro-screen');
   el.style.display = 'flex';
@@ -10101,6 +10744,7 @@ function startIntro() {
 // 20. GAME INITIALIZATION & PLAY CONTROLLER
 // ============================================================
 function startGame(loadSaveData) {
+  restoreNPCsForGameplay();
   GAME.state = 'playing';
   const mainMenuEl = document.getElementById('main-menu');
   if (mainMenuEl) mainMenuEl.classList.add('hidden');
@@ -10160,7 +10804,7 @@ function startGame(loadSaveData) {
 
   // Phone message after first few moments
   setTimeout(() => {
-    addPhoneMessage('Layla', 'Alguém me ajuda a achar meu caderno de anotações? Deixei na mesa antes do almoço...');
+    addPhoneMessage('Sabine', 'Laila, quando puder passa aqui na AFESU! Achei uma pista antiga do Projeto Asas.');
   }, 8000);
 }
 
@@ -10222,12 +10866,14 @@ function gameLoop(timestamp) {
         camera.position.x = 24 + Math.sin(t * 0.3) * 0.15;
         camera.lookAt(24, 1.3, -38.0);
       }
+    } else if (GAME.state === 'splash') {
+      updateSplashIntro(timestamp);
     } else if (GAME.state === 'menu' || GAME.state === 'charCreate') {
-      // Postura relaxada com sapatos 100% apoiados e assentados na pedra do terraço
+      // Postura relaxada com sapatos 100% apoiados na calçada da AFESU Veleiros ao pôr do sol
       const t = timestamp * 0.0018;
+      const afesuGround = (typeof getGroundHeight === 'function') ? getGroundHeight(18.0, -43.4) : 0.095;
       if (player) {
-        const plazaGround = (typeof getGroundHeight === 'function') ? getGroundHeight(player.position.x, player.position.z) : 0.12;
-        player.position.y = plazaGround + 0.005;
+        player.position.y = afesuGround + 0.005;
         if (player.userData.headGroup) {
           player.userData.headGroup.position.y = 1.84 + Math.sin(t * 1.6) * 0.010;
           player.userData.headGroup.rotation.y = Math.sin(t * 0.7) * 0.025;
@@ -10247,14 +10893,22 @@ function gameLoop(timestamp) {
         if (player.userData.contactShadow) {
           player.userData.contactShadow.position.set(
             player.position.x,
-            plazaGround + 0.003,
+            afesuGround + 0.003,
             player.position.z
           );
         }
       }
-      if (GAME.state === 'menu') {
-        camera.position.x = -0.25 + Math.sin(t * 0.22) * 0.12;
-        camera.lookAt(0.35, 1.18, 14.5);
+      // Subtle breathing on Sabine & Amelie during Main Menu
+      if (GAME.state === 'menu' && typeof npcs !== 'undefined') {
+        npcs.forEach((npc, idx) => {
+          if (npc.def.id === 'sabine' || npc.def.id === 'amelie') {
+            npc.mesh.position.y = afesuGround + Math.sin(t * 1.5 + idx) * 0.012;
+          }
+        });
+        camera.position.x = 15.2 + Math.sin(t * 0.22) * 0.14;
+        camera.position.y = 1.85 + Math.cos(t * 0.18) * 0.04;
+        camera.position.z = -36.8;
+        camera.lookAt(16.6, 1.55, -44.2);
       }
     }
   } catch(e) {
@@ -10287,13 +10941,13 @@ function bootstrap() {
 
   function nextStep() {
     if (stepIdx >= steps.length) {
-      setTimeout(showMenu, 400);
+      startButterflySplash();
       return;
     }
     const s = steps[stepIdx++];
     bar.style.width = s.pct + '%';
     loadText.textContent = s.text;
-    setTimeout(nextStep, 300);
+    setTimeout(nextStep, 80);
   }
 
   // Init Three.js
@@ -10318,67 +10972,325 @@ function bootstrap() {
 let menuCharLight = null;
 let menuRimLight = null;
 
-function showMenu() {
-  document.getElementById('loading-screen').style.display = 'none';
-  document.getElementById('main-menu').classList.remove('hidden');
-  GAME.state = 'menu';
-  initParticles();
-
-  // Warm Sunset Golden-Hour Twilight Palette with Canvas Gradient Sky
+function applyMenuSunsetLighting(blend) {
+  const b = (blend === undefined) ? 1 : Math.max(0, Math.min(1, blend));
   if (!window._sunsetTexture) {
     const sc = document.createElement('canvas');
     sc.width = 256; sc.height = 512;
     const sctx = sc.getContext('2d');
     const sgrad = sctx.createLinearGradient(0, 0, 0, 512);
-    sgrad.addColorStop(0, '#22102e');    // Twilight deep plum
-    sgrad.addColorStop(0.35, '#4a1e42'); // Dusk violet
-    sgrad.addColorStop(0.65, '#853549'); // Warm coral dusk
-    sgrad.addColorStop(0.85, '#d4653e'); // Golden orange horizon
-    sgrad.addColorStop(1.0, '#361d2b');  // Warm ground horizon
+    sgrad.addColorStop(0.0, '#1e0b2e');  // Deep twilight purple (#2C153B tint)
+    sgrad.addColorStop(0.35, '#4c1d4b'); // Vibrant dusk violet
+    sgrad.addColorStop(0.65, '#b8425c'); // Sunset magenta-coral
+    sgrad.addColorStop(0.84, '#FF7E5F'); // Sunset orange (#FF7E5F)
+    sgrad.addColorStop(0.95, '#FEB47B'); // Golden horizon (#FEB47B)
+    sgrad.addColorStop(1.0, '#2C153B');  // Ground horizon
     sctx.fillStyle = sgrad;
     sctx.fillRect(0, 0, 256, 512);
     window._sunsetTexture = new THREE.CanvasTexture(sc);
   }
-  scene.background = window._sunsetTexture;
-  scene.fog = new THREE.Fog(0x3a1e36, 32, 165);
+  if (b < 0.3) {
+    scene.background = new THREE.Color(0x11051c);
+    scene.fog = new THREE.Fog(0x11051c, 16, 95);
+  } else {
+    scene.background = window._sunsetTexture;
+    scene.fog = new THREE.Fog(0x3a1b3d, 34, 175);
+  }
 
   if (ambientLight) {
-    ambientLight.color.setHex(0xffe8d6);
-    ambientLight.intensity = 0.72;
+    ambientLight.color.setHex(0xffdfc4);
+    ambientLight.intensity = 0.14 + 0.58 * b;
   }
   if (sunLight) {
-    sunLight.color.setHex(0xffa255);
-    sunLight.intensity = 0.88;
-    sunLight.position.set(20, 24, 28);
+    sunLight.color.setHex(0xff9b54);
+    sunLight.intensity = 0.08 + 0.85 * b;
+    sunLight.position.set(36, 22, -16);
   }
 
-  // Dedicated warm lights for protagonist in menu (balanced, no overexposure)
   if (!menuCharLight) {
-    menuCharLight = new THREE.PointLight(0xffeedd, 0.55, 8);
+    menuCharLight = new THREE.PointLight(0xffebd6, 0.7, 11);
     scene.add(menuCharLight);
   }
-  menuCharLight.position.set(1.15, 2.2, 16.3);
+  menuCharLight.position.set(17.8, 2.7, -41.0);
+  menuCharLight.intensity = 0.75 * b;
   menuCharLight.visible = true;
 
   if (!menuRimLight) {
-    menuRimLight = new THREE.PointLight(0xff9a55, 0.45, 6);
+    menuRimLight = new THREE.PointLight(0xff7e5f, 0.55, 10);
     scene.add(menuRimLight);
   }
-  menuRimLight.position.set(2.4, 1.8, 13.0);
+  menuRimLight.position.set(20.5, 2.4, -45.2);
+  menuRimLight.intensity = 0.65 * b;
   menuRimLight.visible = true;
+}
 
-  // Position protagonist naturally on right half of screen in relaxing friendly stance
-  if (player) {
-    player.position.set(1.15, 0.125, 14.5);
-    player.rotation.set(0, -0.32, 0); // Angled slightly towards camera
-    player.userData.bobTime = 0;
-    player.userData.idleTimer = 0;
+let splashBurstFired = false;
+let splashReadyForInput = false;
+let splashAutoAdvanceTimer = null;
+
+function screenToWorldAtDepth(sx, sy, depth) {
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  const ndcX = (sx / w) * 2 - 1;
+  const ndcY = -(sy / h) * 2 + 1;
+  const vec = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera);
+  const dir = vec.sub(camera.position).normalize();
+  return camera.position.clone().add(dir.multiplyScalar(depth));
+}
+
+function spawnSplashBurst(cx, cy) {
+  const colors = ['#ff4da6', '#c048ff', '#e879f9', '#FEB47B', '#fef08a'];
+  for (let i = 0; i < 42; i++) {
+    const ang = (Math.PI * 2 * i) / 42 + Math.random() * 0.25;
+    const spd = 1.4 + Math.random() * 4.2;
+    splashSparkles.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 0.6,
+      r: Math.random() * 4.5 + 1.8,
+      alpha: 1,
+      bokeh: i % 5 === 0,
+      color: colors[i % colors.length]
+    });
+  }
+}
+
+function finishSplashToMenu() {
+  if (splashAutoAdvanceTimer) {
+    clearTimeout(splashAutoAdvanceTimer);
+    splashAutoAdvanceTimer = null;
+  }
+  window.removeEventListener('keydown', onSplashContinueKey);
+  const overlay = document.getElementById('splash-overlay');
+  if (overlay) overlay.removeEventListener('click', onSplashContinueClick);
+  if (GAME.state === 'splash') {
+    showMenu(false);
+  }
+}
+
+function onSplashContinueKey() {
+  if (splashReadyForInput) finishSplashToMenu();
+}
+function onSplashContinueClick(e) {
+  if (e && e.target && e.target.id === 'btn-skip-splash') return;
+  if (splashReadyForInput) finishSplashToMenu();
+}
+
+function startButterflySplash() {
+  const splashOverlayPre = document.getElementById('splash-overlay');
+  if (splashOverlayPre) splashOverlayPre.classList.remove('hidden', 'fade-out');
+  document.getElementById('loading-screen').style.display = 'none';
+  prepareTransparentLogo();
+  stageMenuCast();
+  updateProtagonistColors();
+
+  splashCanvas = document.getElementById('splash-particles');
+  if (splashCanvas) {
+    splashCtx = splashCanvas.getContext('2d');
+    resizeParticles();
+  }
+  splashSparkles.length = 0;
+  splashBurstFired = false;
+  splashReadyForInput = false;
+  if (splashAutoAdvanceTimer) {
+    clearTimeout(splashAutoAdvanceTimer);
+    splashAutoAdvanceTimer = null;
   }
 
-  // Camera framed with space on left for floating menu card
-  camState.currentPos.set(-0.25, 1.35, 18.2);
-  camera.position.set(-0.25, 1.35, 18.2);
-  camera.lookAt(0.35, 1.18, 14.5);
+  const splashOverlay = document.getElementById('splash-overlay');
+  if (splashOverlay) {
+    splashOverlay.classList.remove('hidden', 'fade-out');
+    splashOverlay.addEventListener('click', onSplashContinueClick);
+  }
+  const sketchAnchor = document.getElementById('splash-sketch-anchor');
+  if (sketchAnchor) sketchAnchor.classList.remove('visible');
+  const titleEl = document.getElementById('splash-title-text');
+  if (titleEl) titleEl.classList.remove('revealed');
+  const flyBf = document.getElementById('splash-flying-butterfly');
+  if (flyBf) {
+    flyBf.style.opacity = '1';
+    flyBf.style.display = 'block';
+  }
+  const barFill = document.getElementById('splash-bar-fill');
+  if (barFill) barFill.style.width = '10%';
+  const statusEl = document.getElementById('splash-status-text');
+  if (statusEl) statusEl.textContent = 'Inicializando sistemas...';
+  const promptEl = document.getElementById('splash-continue-prompt');
+  if (promptEl) promptEl.classList.remove('visible');
+
+  // Keep Main Menu hidden until splash sequence completes
+  const mainMenu = document.getElementById('main-menu');
+  if (mainMenu) mainMenu.classList.add('hidden', 'menu-entering');
+
+  splashStartTime = performance.now();
+  splashCompleted = false;
+  GAME.state = 'splash';
+
+  window.addEventListener('keydown', onSplashContinueKey);
+
+  const skipBtn = document.getElementById('btn-skip-splash');
+  if (skipBtn) {
+    skipBtn.onclick = (e) => {
+      e.stopPropagation();
+      finishSplashToMenu();
+    };
+  }
+}
+
+function updateSplashIntro(timestamp) {
+  if (splashCompleted) return;
+  const elapsed = (timestamp - splashStartTime) / 1000;
+  const flightDuration = 3.2;
+  const p = Math.min(1, elapsed / flightDuration);
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+
+  const barFill = document.getElementById('splash-bar-fill');
+  const statusEl = document.getElementById('splash-status-text');
+  if (barFill) barFill.style.width = Math.round(10 + 90 * Math.min(1, p / 0.82)) + '%';
+  if (statusEl) {
+    if (p < 0.45) statusEl.textContent = 'Inicializando sistemas...';
+    else if (p < 0.80) statusEl.textContent = 'Preparando pistas...';
+    else statusEl.textContent = 'Pronto!';
+  }
+
+  // Exact live coordinate of the small pink/magenta butterfly icon on the left of "A VIDA LÁ FORA"
+  const anchorEl = document.getElementById('splash-sketch-anchor');
+  let targetSX = w * 0.33;
+  let targetSY = h * 0.44;
+  if (anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    if (rect.width > 0) {
+      targetSX = rect.left + rect.width * 0.46;
+      targetSY = rect.top + rect.height * 0.28;
+    }
+  }
+
+  const flightT = Math.min(1, p / 0.80);
+  const ease = flightT < 0.5 ? 2 * flightT * flightT : 1 - Math.pow(-2 * flightT + 2, 2) / 2;
+
+  const p0x = w * 0.78, p0y = h * 0.22;
+  const p1x = w * 0.48, p1y = h * 0.64;
+  const curSX = (1 - ease) * (1 - ease) * p0x + 2 * (1 - ease) * ease * p1x + ease * ease * targetSX;
+  const curSY = (1 - ease) * (1 - ease) * p0y + 2 * (1 - ease) * ease * p1y + ease * ease * targetSY;
+
+  // Tangent angle for smooth orientation
+  const nextT = Math.min(1, ease + 0.02);
+  const nxSX = (1 - nextT) * (1 - nextT) * p0x + 2 * (1 - nextT) * nextT * p1x + nextT * nextT * targetSX;
+  const nxSY = (1 - nextT) * (1 - nextT) * p0y + 2 * (1 - nextT) * nextT * p1y + nextT * nextT * targetSY;
+  const angDeg = (Math.atan2(nxSY - curSY, nxSX - curSX) * 180 / Math.PI) + 90;
+
+  const flyBf = document.getElementById('splash-flying-butterfly');
+  if (flyBf) {
+    if (p < 0.82) {
+      const shrinkP = p > 0.45 ? Math.min(1, (p - 0.45) / 0.37) : 0;
+      const sc = 1.45 * (1 - 0.72 * shrinkP);
+      const op = p > 0.70 ? Math.max(0, 1 - (p - 0.70) / 0.12) : 1;
+      flyBf.style.transform = `translate3d(${curSX.toFixed(1)}px, ${curSY.toFixed(1)}px, 0) rotate(${angDeg.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      flyBf.style.opacity = op.toFixed(3);
+    } else {
+      flyBf.style.opacity = '0';
+      flyBf.style.display = 'none';
+    }
+  }
+
+  // Emit glowing purple, pink & gold light particles + soft bokeh during flight
+  if (splashCtx && splashCanvas && p < 0.80) {
+    const colors = ['#c048ff', '#ff4da6', '#FEB47B', '#f5a623', '#fef08a'];
+    for (let k = 0; k < 4; k++) {
+      splashSparkles.push({
+        x: curSX + (Math.random() - 0.5) * 34 * (1 - ease * 0.5),
+        y: curSY + (Math.random() - 0.5) * 28 * (1 - ease * 0.5),
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: Math.random() * 0.8 + 0.25,
+        r: (k === 0 && Math.random() < 0.35) ? (Math.random() * 8 + 4) : (Math.random() * 3.2 + 1.0),
+        alpha: (k === 0) ? 0.38 : 0.92,
+        bokeh: k === 0 && Math.random() < 0.4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  // Settle as small pink/magenta butterfly icon on left of "A VIDA LÁ FORA"
+  if (p >= 0.72 && anchorEl) {
+    anchorEl.classList.add('visible');
+  }
+
+  // Glow title & fire subtle pink/purple sparkle flash upon landing
+  if (p >= 0.80 && !splashBurstFired) {
+    splashBurstFired = true;
+    spawnSplashBurst(targetSX, targetSY);
+    const titleEl = document.getElementById('splash-title-text');
+    if (titleEl) titleEl.classList.add('revealed');
+  }
+
+  if (p >= 1 && !splashReadyForInput) {
+    splashReadyForInput = true;
+    const promptEl = document.getElementById('splash-continue-prompt');
+    if (promptEl) promptEl.classList.add('visible');
+    // Aguarda entrada explícita do jogador (clique ou tecla) para avançar
+  }
+
+  // Draw 2D light particles
+  if (splashCtx && splashCanvas) {
+    splashCtx.clearRect(0, 0, splashCanvas.width, splashCanvas.height);
+    for (let i = splashSparkles.length - 1; i >= 0; i--) {
+      const sp = splashSparkles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.alpha -= sp.bokeh ? 0.015 : 0.022;
+      if (sp.alpha <= 0) {
+        splashSparkles.splice(i, 1);
+        continue;
+      }
+      splashCtx.globalAlpha = Math.max(0, sp.alpha);
+      splashCtx.fillStyle = sp.color;
+      splashCtx.beginPath();
+      splashCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      splashCtx.fill();
+    }
+    splashCtx.globalAlpha = 1;
+  }
+}
+
+function showMenu(immediate) {
+  splashCompleted = true;
+  splashReadyForInput = false;
+  if (splashAutoAdvanceTimer) {
+    clearTimeout(splashAutoAdvanceTimer);
+    splashAutoAdvanceTimer = null;
+  }
+  window.removeEventListener('keydown', onSplashContinueKey);
+  document.getElementById('loading-screen').style.display = 'none';
+  prepareTransparentLogo();
+
+  const splashOverlay = document.getElementById('splash-overlay');
+  if (splashOverlay) {
+    if (immediate) {
+      splashOverlay.classList.add('hidden');
+    } else {
+      splashOverlay.classList.add('fade-out');
+      setTimeout(() => { splashOverlay.classList.add('hidden'); }, 900);
+    }
+  }
+  if (giantButterfly) giantButterfly.visible = false;
+
+  const mainMenu = document.getElementById('main-menu');
+  if (mainMenu) {
+    mainMenu.classList.remove('hidden', 'menu-entering');
+  }
+  const logoStage = document.getElementById('menu-logo-stage');
+  if (logoStage) logoStage.classList.remove('logo-hidden');
+
+  GAME.state = 'menu';
+  initParticles();
+  applyMenuSunsetLighting(1);
+  stageMenuCast();
+
+  // Camera framed cleanly on AFESU Veleiros sidewalk with Sabine, Laila & Amelie on right, menu on bottom-left
+  camState.currentPos.set(15.2, 1.85, -36.8);
+  camera.position.set(15.2, 1.85, -36.8);
+  camera.lookAt(16.6, 1.55, -44.2);
 
   updateProtagonistColors();
   renderAvatarThumbnail();
