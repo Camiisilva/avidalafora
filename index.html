@@ -872,6 +872,97 @@ canvas { display: block; }
 .victory-btn:hover { background: rgba(245,166,35,0.3); }
 
 /* ============================================================
+   ENDING CREDITS SCREEN (SCROLLING + PASSING BUTTERFLY)
+   ============================================================ */
+#ending-credits-screen {
+  position: fixed; inset: 0; z-index: 220;
+  display: none; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 48%, #240c36 0%, #150722 60%, #0b0312 100%);
+  overflow: hidden;
+}
+.ending-butterfly-pass {
+  position: fixed;
+  top: 0; left: 0;
+  width: 78px; height: 78px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.78;
+  filter: drop-shadow(0 0 14px rgba(217, 70, 239, 0.85)) drop-shadow(0 0 24px rgba(255, 126, 95, 0.45));
+  animation: endingButterflyPass 14s linear infinite;
+}
+.ending-butterfly-pass svg { width: 100%; height: 100%; overflow: visible; }
+.ending-butterfly-pass .eb-wing-l {
+  transform-origin: 60px 62px;
+  animation: flyFlapL 0.32s ease-in-out infinite alternate;
+}
+.ending-butterfly-pass .eb-wing-r {
+  transform-origin: 60px 62px;
+  animation: flyFlapR 0.32s ease-in-out infinite alternate;
+}
+@keyframes endingButterflyPass {
+  0%   { transform: translate3d(-12vw, 76vh, 0) rotate(22deg) scale(0.95); opacity: 0; }
+  8%   { opacity: 0.78; }
+  50%  { transform: translate3d(52vw, 22vh, 0) rotate(32deg) scale(1.05); opacity: 0.78; }
+  92%  { opacity: 0.78; }
+  100% { transform: translate3d(112vw, 14vh, 0) rotate(18deg) scale(0.9); opacity: 0; }
+}
+.credits-scroll-viewport {
+  position: relative; z-index: 4;
+  width: min(640px, 90vw);
+  height: 78vh;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+.credits-scroll-track {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 28px;
+  padding: 20px 16px 60px;
+  animation: creditsScrollUp 26s linear infinite;
+}
+.credits-scroll-viewport:hover .credits-scroll-track {
+  animation-play-state: paused;
+}
+@keyframes creditsScrollUp {
+  0%   { transform: translateY(78vh); }
+  100% { transform: translateY(-100%); }
+}
+.credits-end-title {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase;
+  background: linear-gradient(90deg, #ff4da6 0%, #FF7E5F 50%, #FEB47B 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 4px;
+}
+.credits-end-sub {
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #FEB47B; opacity: 0.9;
+}
+.credits-end-block h3 {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em;
+  color: #ff7e5f; margin-bottom: 8px;
+}
+.credits-end-block p {
+  font-size: 1.05rem; line-height: 1.75; color: #f6edf9; font-weight: 500;
+}
+.credits-end-quote {
+  font-style: italic; color: #FEB47B; font-size: 0.98rem; max-width: 460px; line-height: 1.6;
+}
+#btn-close-ending-credits {
+  position: fixed; bottom: 26px; right: 28px; z-index: 6;
+  padding: 10px 20px; border-radius: 999px;
+  background: rgba(44, 21, 59, 0.85);
+  border: 1.5px solid rgba(254, 180, 123, 0.45);
+  color: #FEB47B; font-size: 0.82rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+#btn-close-ending-credits:hover {
+  background: rgba(255, 126, 95, 0.30); color: #fff; border-color: #FEB47B;
+}
+
+/* ============================================================
    MISC
    ============================================================ */
 #loading-screen {
@@ -1803,8 +1894,71 @@ button { font-family: inherit; }
     <div class="victory-explanation" id="victory-text">
       O caderno pessoal da Laila foi guardado com segurança na biblioteca após ser esquecido na mesa da AFESU antes do almoço. Lucas havia recolhido apenas uma folha de anotações que caiu no chão, e a aluna de jaleco branco levou o caderno para a sala de estudos para protegê-lo. A Professora Helena estava apenas focada na ordem das aulas. Com a colaboração de todos e dedução lógica, o caderno foi recuperado intacto com todas as anotações da Layla!
     </div>
-    <button class="victory-btn" id="victory-continue">Continuar</button>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="victory-btn" id="victory-continue">Continuar</button>
+      <button class="victory-btn" id="victory-credits">Créditos Finais ✦</button>
+    </div>
   </div>
+</div>
+
+<!-- ENDING CREDITS SCREEN -->
+<div id="ending-credits-screen">
+  <div class="ending-butterfly-pass" aria-hidden="true">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ebWingL" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f0abfc"/>
+          <stop offset="50%" stop-color="#c026d3"/>
+          <stop offset="100%" stop-color="#581c87"/>
+        </linearGradient>
+        <linearGradient id="ebWingR" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FEB47B"/>
+          <stop offset="50%" stop-color="#e91e8c"/>
+          <stop offset="100%" stop-color="#6b21a8"/>
+        </linearGradient>
+      </defs>
+      <g class="eb-wing-l">
+        <path d="M58 58 C40 18, 6 14, 10 46 C14 64, 36 68, 56 62 Z" fill="url(#ebWingL)" stroke="#fbcfe8" stroke-width="2" opacity="0.95"/>
+        <path d="M56 64 C34 66, 16 80, 24 96 C32 108, 52 94, 57 72 Z" fill="url(#ebWingL)" stroke="#FEB47B" stroke-width="1.6" opacity="0.9"/>
+      </g>
+      <g class="eb-wing-r">
+        <path d="M62 58 C80 18, 114 14, 110 46 C106 64, 84 68, 64 62 Z" fill="url(#ebWingR)" stroke="#fbcfe8" stroke-width="2" opacity="0.95"/>
+        <path d="M64 64 C86 66, 104 80, 96 96 C88 108, 68 94, 63 72 Z" fill="url(#ebWingR)" stroke="#FEB47B" stroke-width="1.6" opacity="0.9"/>
+      </g>
+      <ellipse cx="60" cy="64" rx="3" ry="15" fill="#fef08a"/>
+    </svg>
+  </div>
+  <div class="credits-scroll-viewport">
+    <div class="credits-scroll-track" id="credits-scroll-track">
+      <div>
+        <div class="credits-end-title">A VIDA LÁ FORA</div>
+        <div class="credits-end-sub">O Mistério do Crepúsculo • Projeto Asas</div>
+      </div>
+      <div class="credits-end-block">
+        <h3>Desenvolvimento &amp; Criação</h3>
+        <p>Camila Silva<br>Karina Rodrigues<br>Yasmin Silva</p>
+      </div>
+      <div class="credits-end-block">
+        <h3>Personagens</h3>
+        <p>Laila (Protagonista)<br>Sabine<br>Amelie<br>Prof. Helena • Carol • Davi</p>
+      </div>
+      <div class="credits-end-block">
+        <h3>Cenário &amp; Inspiração</h3>
+        <p>AFESU Veleiros</p>
+      </div>
+      <div class="credits-end-block">
+        <h3>Tecnologia</h3>
+        <p>Three.js (r128) • WebGL • HTML5</p>
+      </div>
+      <div class="credits-end-quote">
+        "Nem toda história termina quando deixam de contá-la."
+      </div>
+      <div class="credits-end-block">
+        <h3>Obrigada por jogar! 🦋</h3>
+      </div>
+    </div>
+  </div>
+  <button id="btn-close-ending-credits">← Voltar ao Jogo</button>
 </div>
 
 <!-- Three.js r128 Browser CDNs -->
@@ -9883,6 +10037,30 @@ document.getElementById('victory-continue').onclick = () => {
   document.getElementById('victory-screen').style.display = 'none';
   GAME.state = 'playing';
 };
+
+const btnVictoryCredits = document.getElementById('victory-credits');
+if (btnVictoryCredits) {
+  btnVictoryCredits.onclick = () => {
+    document.getElementById('victory-screen').style.display = 'none';
+    const ec = document.getElementById('ending-credits-screen');
+    const track = document.getElementById('credits-scroll-track');
+    if (track) {
+      track.style.animation = 'none';
+      track.offsetHeight;
+      track.style.animation = '';
+    }
+    if (ec) ec.style.display = 'flex';
+  };
+}
+
+const btnCloseEndingCredits = document.getElementById('btn-close-ending-credits');
+if (btnCloseEndingCredits) {
+  btnCloseEndingCredits.onclick = () => {
+    const ec = document.getElementById('ending-credits-screen');
+    if (ec) ec.style.display = 'none';
+    GAME.state = 'playing';
+  };
+}
 
 // ============================================================
 // 18. CINEMATIC BUTTERFLY SPLASH & MAIN MENU SYSTEM
