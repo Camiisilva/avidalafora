@@ -1669,14 +1669,6 @@ button { font-family: inherit; }
       </div>
     </div>
 
-    <!-- 3D Rotation Controls Bar for Preview -->
-    <div class="preview-controls-bar">
-      <span class="preview-hint">Girar Modelo 3D:</span>
-      <button class="preview-btn" id="btn-rot-left" title="Girar Esquerda">⟲ Esquerda</button>
-      <button class="preview-btn" id="btn-rot-right" title="Girar Direita">Direita ⟳</button>
-      <button class="preview-btn" id="btn-cam-zoom" title="Alternar Zoom">🔍 Zoom</button>
-    </div>
-
     <!-- Confirm Button -->
     <button class="menu-btn primary start-adventure-btn" id="btn-confirm-customization">
       ▶ Começar Investigação
@@ -1745,6 +1737,20 @@ button { font-family: inherit; }
 
 <!-- HUD -->
 <div id="hud">
+  <!-- Closable Bottom Controls Tutorial Bar -->
+  <div id="controls-tutorial-bar" style="position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:120; display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; padding:9px 16px; border-radius:14px; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.45); box-shadow:0 6px 20px rgba(0,0,0,0.45); color:#f7f2ff; font-size:0.78rem; backdrop-filter:blur(6px); max-width:94vw;">
+    <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas <em style="color:#ffb38a;">(a câmera acompanha você)</em></span>
+    <span style="opacity:0.45;">|</span>
+    <span><strong>Correr:</strong> Shift &nbsp;|&nbsp; <strong>Pular:</strong> Espaço</span>
+    <span style="opacity:0.45;">|</span>
+    <span><strong>Interagir:</strong> E</span>
+    <span style="opacity:0.45;">|</span>
+    <span><strong>Zoom:</strong> Roda do Mouse (Scroll)</span>
+    <span style="opacity:0.45;">|</span>
+    <span><strong>Pistas / Celular / Mapa:</strong> I / P / M</span>
+    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-left:4px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">Entendi ✕</button>
+  </div>
+  <button id="btn-reopen-controls-tutorial" title="Mostrar Controles" onclick="document.getElementById('controls-tutorial-bar').style.display='flex'; this.style.display='none';" style="position:fixed; bottom:14px; right:14px; z-index:120; display:none; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.55); color:#ffb38a; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">?</button>
   <div id="hud-avatar-card">
     <canvas id="hud-avatar-canvas" width="60" height="60"></canvas>
     <div class="avatar-info">
@@ -8906,8 +8912,10 @@ function updateClueCounter() {
 // ============================================================
 const camState = {
   yaw: 0,
-  pitch: 0.4,
-  distance: 18,
+  pitch: 0.36,
+  distance: 10,
+  lookOffsetYaw: 0,
+  lookOffsetPitch: 0,
   targetPos: new THREE.Vector3(),
   currentPos: new THREE.Vector3(),
   isDragging: false,
@@ -8918,8 +8926,9 @@ const camState = {
 
 function initCamera() {
   const canvas = renderer.domElement;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('mousedown', e => {
-    if (e.button === 0 || e.button === 2) {
+    if (e.button === 2) {
       camState.isDragging = true;
       camState.lastMX = e.clientX;
       camState.lastMY = e.clientY;
@@ -8929,8 +8938,8 @@ function initCamera() {
     if (!camState.isDragging) return;
     const dx = e.clientX - camState.lastMX;
     const dy = e.clientY - camState.lastMY;
-    camState.yaw   -= dx * 0.005;
-    camState.pitch  = Math.max(0.15, Math.min(1.2, camState.pitch - dy * 0.005));
+    camState.lookOffsetYaw   = Math.max(-1.6, Math.min(1.6, camState.lookOffsetYaw - dx * 0.005));
+    camState.lookOffsetPitch = Math.max(-0.2, Math.min(0.65, camState.lookOffsetPitch - dy * 0.004));
     camState.lastMX = e.clientX;
     camState.lastMY = e.clientY;
   });
@@ -8938,8 +8947,8 @@ function initCamera() {
   // Global window zoom listener - works on canvas, UI overlay, and in all locations
   window.addEventListener('wheel', e => {
     if (GAME.state === 'playing') {
-      const zoomSpeed = 0.015;
-      camState.distance = Math.max(2.5, Math.min(45, camState.distance + e.deltaY * zoomSpeed));
+      const zoomSpeed = 0.012;
+      camState.distance = Math.max(3.0, Math.min(28.0, camState.distance + e.deltaY * zoomSpeed));
       e.preventDefault();
     }
   }, { passive: false });
@@ -8996,16 +9005,36 @@ function updateCamera(dt) {
     houseRoof.visible = !isInsideHome;
   }
 
-  const effDist = isInsideHome ? Math.max(2.5, Math.min(camState.distance, 10.0)) :
-                  (isInsideCafeteria ? Math.max(3.0, Math.min(camState.distance, 12.0)) : Math.max(3.5, Math.min(camState.distance, 45.0)));
-  const camYOffset = isInsideHome ? 1.3 : 2.0;
+  const effDist = isInsideHome ? Math.max(2.8, Math.min(camState.distance, 10.0)) :
+                  (isInsideCafeteria ? Math.max(3.0, Math.min(camState.distance, 12.0)) : Math.max(3.0, Math.min(camState.distance, 28.0)));
+  const camYOffset = isInsideHome ? 1.3 : 1.9;
 
-  const targetX = px + Math.sin(camState.yaw) * effDist * Math.cos(camState.pitch);
-  const targetY = py + Math.sin(camState.pitch) * effDist + camYOffset;
-  const targetZ = pz + Math.cos(camState.yaw) * effDist * Math.cos(camState.pitch);
+  // Smoothly align camera behind Laila's facing direction
+  const desiredYaw = player.rotation.y + Math.PI;
+  const yawDiff = Math.atan2(Math.sin(desiredYaw - camState.yaw), Math.cos(desiredYaw - camState.yaw));
+  camState.yaw += yawDiff * 0.1;
+
+  // Gently return optional right-click look-around offset when Laila moves
+  const isMoving = INPUT.keys.w || INPUT.keys.s || INPUT.keys.a || INPUT.keys.d ||
+                   INPUT.keys.up || INPUT.keys.down || INPUT.keys.left || INPUT.keys.right;
+  if (!camState.isDragging && isMoving) {
+    camState.lookOffsetYaw *= 0.88;
+    camState.lookOffsetPitch *= 0.88;
+  }
+
+  const activeYaw = camState.yaw + camState.lookOffsetYaw;
+  const activePitch = Math.max(0.15, Math.min(1.1, camState.pitch + camState.lookOffsetPitch));
+
+  const targetX = px + Math.sin(activeYaw) * effDist * Math.cos(activePitch);
+  let targetY = py + Math.sin(activePitch) * effDist + camYOffset;
+  const targetZ = pz + Math.cos(activeYaw) * effDist * Math.cos(activePitch);
+
+  // Prevent camera clipping below ground
+  const minGroundY = getGroundHeight(targetX, targetZ) + 0.6;
+  if (targetY < minGroundY) targetY = minGroundY;
 
   // Smooth camera follow
-  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.12);
+  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.14);
   camera.position.copy(camState.currentPos);
   camera.lookAt(px, py + (isInsideHome ? 1.05 : 1.4), pz);
 }
