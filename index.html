@@ -1577,25 +1577,10 @@ button { font-family: inherit; }
       <div class="custom-tab-pane" id="pane-outfit">
         <label class="custom-label">Traje Principal (Modelagem 3D)</label>
         <div class="style-cards-grid">
-          <div class="style-card selected" data-type="outfitStyle" data-val="jardineira">
-            <span class="style-icon">👖</span>
-            <div class="style-name">Jardineira Jeans</div>
-            <div class="style-desc">Overall jeans com fivelas douradas e camiseta clássica</div>
-          </div>
-          <div class="style-card" data-type="outfitStyle" data-val="jaqueta_saia">
-            <span class="style-icon">🧥</span>
-            <div class="style-name">Jaqueta & Saia</div>
-            <div class="style-desc">Jaqueta casual aberta sobre camiseta e saia plissada</div>
-          </div>
-          <div class="style-card" data-type="outfitStyle" data-val="hoodie_casual">
-            <span class="style-icon">👕</span>
-            <div class="style-name">Moletom Casual</div>
-            <div class="style-desc">Hoodie relaxado com capuz 3D, bolso frontal e calça</div>
-          </div>
-          <div class="style-card" data-type="outfitStyle" data-val="camisa_social">
-            <span class="style-icon">👔</span>
-            <div class="style-name">Camisa & Calça</div>
-            <div class="style-desc">Camisa de botão com gola, cinto e calça estilosa</div>
+          <div class="style-card selected" data-type="outfitStyle" data-val="uniforme_afesu">
+            <span class="style-icon">🏫</span>
+            <div class="style-name">Uniforme da AFESU Veleiros</div>
+            <div class="style-desc">Camiseta branca oficial com emblema AfesuVeleiros e calça roxo-violeta escura</div>
           </div>
         </div>
 
@@ -1983,7 +1968,7 @@ const GAME = {
   hairStyle: 'wavy_long',     // wavy_long | chic_bob | curly_updo | twin_braids
   hairColor: 'dark',
   hairShade: 'dark',
-  outfitStyle: 'jardineira',  // jardineira | jaqueta_saia | hoodie_casual | camisa_social
+  outfitStyle: 'uniforme_afesu',  // uniforme_afesu
   outfitColor: 'classic',
   denimWash: 'classic',
   tshirtColor: 'white',
@@ -7833,7 +7818,30 @@ function buildProtagonistModel() {
   player.add(crossH);
 
   // 4. TORSO & OUTFIT (Genuine 3D Variations)
-  if (GAME.outfitStyle === 'jaqueta_saia') {
+  if (GAME.outfitStyle === 'uniforme_afesu') {
+    // === UNIFORME OFICIAL DA AFESU VELEIROS ===
+    const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+    const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
+
+    const torsoShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.218, 0.46, 10), whiteUniformMat);
+    torsoShirt.position.set(0, 1.25, 0);
+    player.add(torsoShirt);
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 16), whiteUniformMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 1.472, 0);
+    player.add(collar);
+
+    const lailaEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+    lailaEmblem.position.set(0.105, 1.32, 0.228);
+    lailaEmblem.rotation.y = 0.22;
+    player.add(lailaEmblem);
+
+    const pants = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.245, 0.32, 10), purplePantsMat);
+    pants.position.set(0, 0.94, 0);
+    player.add(pants);
+
+  } else if (GAME.outfitStyle === 'jaqueta_saia') {
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.32), outfitMainMat);
     torso.position.set(0, 1.25, 0);
     player.add(torso);
