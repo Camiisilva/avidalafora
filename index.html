@@ -8456,12 +8456,31 @@ function updatePlayer(dt) {
     const targetY = groundY + 0.005 - hipDip;
 
     // Acompanhamento vertical e gravidade precisos e firmes, subindo degraus e calçadas com suavidade
-    player.position.y += (targetY - player.position.y) * Math.min(1.0, dt * 26.0);
+    if (player.userData.isGrounded === false) {
+      player.userData.vy = (player.userData.vy || 0) - 18.0 * dt;
+      player.position.y += player.userData.vy * dt;
+      if (player.position.y <= groundY + 0.005) {
+        player.position.y = groundY + 0.005;
+        player.userData.vy = 0;
+        player.userData.isGrounded = true;
+      }
+    } else {
+      player.position.y += (targetY - player.position.y) * Math.min(1.0, dt * 26.0);
+    }
 
   } else {
     // Parada: ambos os pés 100% apoiados e nivelados na superfície exata do chão
     player.userData.idleTimer = (player.userData.idleTimer || 0) + dt;
     const t = player.userData.idleTimer;
+    if (player.userData.isGrounded === false) {
+      player.userData.vy = (player.userData.vy || 0) - 18.0 * dt;
+      player.position.y += player.userData.vy * dt;
+      if (player.position.y <= groundY + 0.005) {
+        player.position.y = groundY + 0.005;
+        player.userData.vy = 0;
+        player.userData.isGrounded = true;
+      }
+    }
 
     // Assentamento perfeito da sola na altura exata da superfície (solado em -0.005 relativo ao pivô)
     const targetY = groundY + 0.005;
@@ -9150,6 +9169,12 @@ function initInput() {
         togglePhone();
       } else if ((code === 'KeyT' || key === 't') && !GAME.dialogueActive && GAME.state === 'playing') {
         trySkipToMorning();
+      } else if ((code === 'Space' || key === ' ') && !GAME.dialogueActive && GAME.state === 'playing') {
+        if (player && player.userData.isGrounded !== false) {
+          player.userData.vy = 6.2;
+          player.userData.isGrounded = false;
+        }
+        e.preventDefault();
       } else if (code === 'Escape' || key === 'escape') {
         handleEscape();
       }
