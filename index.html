@@ -7428,6 +7428,72 @@ let player;
 const PLAYER_SPEED = 8.5;
 const PLAYER_RUN_SPEED = 15;
 
+// Cached AfesuVeleiros chest emblem material for school uniform t-shirts
+let _afesuEmblemMat = null;
+function getAfesuUniformEmblemMaterial() {
+  if (_afesuEmblemMat) return _afesuEmblemMat;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  // 1. Pink/magenta dot above the wing icon
+  ctx.beginPath();
+  ctx.arc(128, 42, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#E91E63';
+  ctx.fill();
+
+  // 2. Warm orange-to-yellow upper-left wing shape
+  const orangeGrad = ctx.createLinearGradient(58, 56, 134, 136);
+  orangeGrad.addColorStop(0, '#FFB800');
+  orangeGrad.addColorStop(1, '#FF6D00');
+  ctx.beginPath();
+  ctx.moveTo(64, 62);
+  ctx.quadraticCurveTo(118, 58, 132, 118);
+  ctx.quadraticCurveTo(96, 132, 68, 102);
+  ctx.quadraticCurveTo(54, 82, 64, 62);
+  ctx.closePath();
+  ctx.fillStyle = orangeGrad;
+  ctx.fill();
+
+  // 3. Vibrant pink-to-magenta lower-right wing shape
+  const pinkGrad = ctx.createLinearGradient(118, 86, 198, 152);
+  pinkGrad.addColorStop(0, '#FF2E93');
+  pinkGrad.addColorStop(1, '#C2185B');
+  ctx.beginPath();
+  ctx.moveTo(192, 74);
+  ctx.quadraticCurveTo(140, 76, 124, 132);
+  ctx.quadraticCurveTo(162, 146, 188, 114);
+  ctx.quadraticCurveTo(202, 94, 192, 74);
+  ctx.closePath();
+  ctx.fillStyle = pinkGrad;
+  ctx.fill();
+
+  // 4. Crisp "AfesuVeleiros" lettering below with orange-to-pink gradient
+  const textGrad = ctx.createLinearGradient(24, 180, 232, 180);
+  textGrad.addColorStop(0, '#FF7A00');
+  textGrad.addColorStop(0.5, '#F0386B');
+  textGrad.addColorStop(1, '#C2185B');
+  ctx.font = '800 31px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = textGrad;
+  ctx.fillText('AfesuVeleiros', 128, 186);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  _afesuEmblemMat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1
+  });
+  return _afesuEmblemMat;
+}
+
 function createPlayer() {
   buildProtagonistModel();
   const initY = (typeof getGroundHeight === 'function') ? getGroundHeight(24, -38) : 0.045;
@@ -7835,6 +7901,12 @@ function buildProtagonistModel() {
     const torsoShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.218, 0.46, 10), outfitUnderMat);
     torsoShirt.position.set(0, 1.25, 0);
     player.add(torsoShirt);
+
+    // AfesuVeleiros emblem on left chest of white uniform t-shirt
+    const lailaEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+    lailaEmblem.position.set(0.105, 1.32, 0.228);
+    lailaEmblem.rotation.y = 0.22;
+    player.add(lailaEmblem);
 
     // Gola da camisa branca
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 16), outfitUnderMat);
@@ -8461,19 +8533,25 @@ function createNPCs() {
 
     // 1. VESTIMENTAS E SILHUETA
     if (isSabine) {
-      // SABINE (Referência visual: Regata canelada azul-marinho gola alta, calça cargo preta larga, óculos pretos, bolsa tiracolo preta)
-      const navyTopMat = new THREE.MeshLambertMaterial({ color: 0x222a38 });
-      const blackCargoMat = new THREE.MeshLambertMaterial({ color: 0x18181c });
+      // SABINE (Uniforme escolar AfesuVeleiros: camiseta branca com emblema no peito esquerdo, calça roxo-violeta escura)
+      const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+      const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
       const shoeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf5f5f7 });
 
-      // Regata gola alta
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.44, 10), navyTopMat);
+      // Camiseta branca do uniforme
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.44, 10), whiteUniformMat);
       torso.position.y = 1.25;
       group.add(torso);
-      const highCollar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 14), navyTopMat);
+      const highCollar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 14), whiteUniformMat);
       highCollar.rotation.x = Math.PI / 2;
       highCollar.position.y = 1.46;
       group.add(highCollar);
+
+      // Emblema AfesuVeleiros no peito esquerdo
+      const sabineEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+      sabineEmblem.position.set(0.10, 1.32, 0.215);
+      sabineEmblem.rotation.y = 0.22;
+      group.add(sabineEmblem);
 
       // Cinto preto com fivela prateada
       const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.05, 10), new THREE.MeshLambertMaterial({ color: 0x111114 }));
@@ -8483,18 +8561,18 @@ function createNPCs() {
       beltBuckle.position.set(0, 1.05, 0.23);
       group.add(beltBuckle);
 
-      // Calça cargo preta larga
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.32, 10), blackCargoMat);
+      // Calça roxo-violeta escura
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.32, 10), purplePantsMat);
       pelvis.position.y = 0.92;
       group.add(pelvis);
 
       // Pernas largas com bolsos laterais cargo
       [-0.14, 0.14].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.65, 8), blackCargoMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.65, 8), purplePantsMat);
         leg.position.set(lx, 0.45, 0);
         group.add(leg);
 
-        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.12), blackCargoMat);
+        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.12), purplePantsMat);
         pocket.position.set(lx * 1.8, 0.50, 0);
         group.add(pocket);
 
@@ -8520,17 +8598,22 @@ function createNPCs() {
       });
 
     } else if (isAmelie) {
-      // AMELIE (Referência visual: Cardigan branco com estampa de laranjas sobre blusa amarela, calça jeans reta azul clara, tênis brancos)
+      // AMELIE (Uniforme escolar AfesuVeleiros: camiseta branca com emblema, cardigan com estampa de laranjas, calça roxo-violeta escura)
       const cardiganMat = new THREE.MeshLambertMaterial({ color: 0xfaf9f5 });
-      const yellowShirtMat = new THREE.MeshLambertMaterial({ color: 0xf5b041 });
-      const denimLightMat = new THREE.MeshLambertMaterial({ color: 0x5b82a6 });
+      const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+      const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
       const shoeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       const orangeDotMat = new THREE.MeshBasicMaterial({ color: 0xf39c12 });
 
-      // Blusa amarela interna
-      const innerTee = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.42, 0.16), yellowShirtMat);
-      innerTee.position.set(0, 1.25, 0.06);
+      // Camiseta branca do uniforme interna
+      const innerTee = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.16), whiteUniformMat);
+      innerTee.position.set(0, 1.25, 0.075);
       group.add(innerTee);
+
+      // Emblema AfesuVeleiros no peito esquerdo da camiseta branca
+      const amelieEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.095, 0.095), getAfesuUniformEmblemMaterial());
+      amelieEmblem.position.set(0.065, 1.32, 0.158);
+      group.add(amelieEmblem);
 
       // Cardigan branco aberto
       const cardigan = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.30), cardiganMat);
@@ -8544,13 +8627,13 @@ function createNPCs() {
         group.add(dot);
       });
 
-      // Calça jeans reta azul clara
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 10), denimLightMat);
+      // Calça roxo-violeta escura
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 10), purplePantsMat);
       pelvis.position.y = 0.92;
       group.add(pelvis);
 
       [-0.13, 0.13].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.65, 8), denimLightMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.65, 8), purplePantsMat);
         leg.position.set(lx, 0.45, 0);
         group.add(leg);
 
