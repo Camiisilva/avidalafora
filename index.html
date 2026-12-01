@@ -1753,7 +1753,7 @@ button { font-family: inherit; }
     <span><strong>Zoom:</strong> Roda do Mouse (Scroll)</span>
     <span style="opacity:0.45;">|</span>
     <span><strong>Pistas / Celular / Mapa:</strong> I / P / M</span>
-    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-left:4px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">Entendi ✕</button>
+    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-left:4px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:8px; padding:4px 12px; font-size:0.75rem; font-weight:700; cursor:pointer;">Tudo bem!</button>
   </div>
   <button id="btn-reopen-controls-tutorial" title="Mostrar Controles" onclick="document.getElementById('controls-tutorial-bar').style.display='flex'; this.style.display='none';" style="position:fixed; bottom:14px; right:14px; z-index:120; display:none; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.55); color:#ffb38a; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">?</button>
   <div id="hud-avatar-card">
@@ -7758,17 +7758,11 @@ function buildProtagonistModel() {
 
   } else {
     // Signature 'wavy_long' estilizado - Refinado para Laila (mechas abertas e sem invasão no rosto)
-    // Cobertura completa do crânio sem frestas
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 20), hairMat);
-    crown.position.set(0, 0.06, -0.04);
-    crown.scale.set(1.08, 1.05, 1.10);
+    // Cobertura do crânio posicionada atrás do rosto para manter 100% da face visível
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.33, 20, 20), hairMat);
+    crown.position.set(0, 0.07, -0.10);
+    crown.scale.set(1.04, 1.02, 0.92);
     hairGroup.add(crown);
-
-    // Volume superior e lateral
-    const hairTopLayer = new THREE.Mesh(new THREE.SphereGeometry(0.355, 16, 16), hairMat);
-    hairTopLayer.position.set(0, 0.08, -0.02);
-    hairTopLayer.scale.set(1.06, 1.02, 1.08);
-    hairGroup.add(hairTopLayer);
 
     // Franja aberta/dividida delicada que NÃO tapa os olhos nem os óculos
     [-0.18, -0.11, 0.11, 0.18].forEach(fx => {
@@ -8053,7 +8047,8 @@ function buildProtagonistModel() {
     player.userData.arms.push(armGroup);
 
     const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.082, 0.18, 8),
-      GAME.outfitStyle === 'jardineira' ? outfitUnderMat : outfitMainMat);
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0xf8f9fa }) :
+      (GAME.outfitStyle === 'jardineira' ? outfitUnderMat : outfitMainMat));
     sleeve.position.set(0, -0.09, 0);
     armGroup.add(sleeve);
 
@@ -8084,8 +8079,9 @@ function buildProtagonistModel() {
     player.userData.legs.push(legGroup);
 
     const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.28, 8),
-      (GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat :
-      (GAME.outfitStyle === 'jardineira' ? outfitMainMat : skinMat));
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0x3b2454 }) :
+      ((GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat :
+      (GAME.outfitStyle === 'jardineira' ? outfitMainMat : skinMat)));
     upperLeg.position.set(0, -0.14, 0);
     legGroup.add(upperLeg);
 
@@ -8097,7 +8093,8 @@ function buildProtagonistModel() {
     }
 
     const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.080, 0.36, 8),
-      (GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat : skinMat);
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0x3b2454 }) :
+      ((GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat : skinMat));
     lowerLeg.position.set(0, -0.44, 0);
     legGroup.add(lowerLeg);
 
