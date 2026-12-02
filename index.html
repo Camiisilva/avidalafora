@@ -531,7 +531,8 @@ canvas { display: block; }
 .style-card .style-name { font-size: 0.78rem; font-weight: 700; color: #fff; }
 .style-card .style-desc { font-size: 0.67rem; color: var(--text-dim); line-height: 1.25; }
 .color-palette-grid {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 6px; overflow: visible;
 }
 .color-swatch {
   width: 32px; height: 32px; border-radius: 50%;
@@ -1823,7 +1824,12 @@ button { font-family: inherit; }
       <div class="custom-tab-pane" id="pane-outfit">
         <label class="custom-label">Traje Principal (Modelagem 3D)</label>
         <div class="style-cards-grid">
-          <div class="style-card selected" data-type="outfitStyle" data-val="jardineira">
+          <div class="style-card selected" data-type="outfitStyle" data-val="uniforme_afesu">
+            <span class="style-icon">🏫</span>
+            <div class="style-name">Uniforme da AFESU Veleiros</div>
+            <div class="style-desc">Camiseta branca oficial com emblema AfesuVeleiros e calça roxo-violeta escura</div>
+          </div>
+          <div class="style-card" data-type="outfitStyle" data-val="jardineira">
             <span class="style-icon">👖</span>
             <div class="style-name">Jardineira Jeans</div>
             <div class="style-desc">Overall jeans com fivelas douradas e camiseta clássica</div>
@@ -1915,14 +1921,6 @@ button { font-family: inherit; }
       </div>
     </div>
 
-    <!-- 3D Rotation Controls Bar for Preview -->
-    <div class="preview-controls-bar">
-      <span class="preview-hint">Girar Modelo 3D:</span>
-      <button class="preview-btn" id="btn-rot-left" title="Girar Esquerda">⟲ Esquerda</button>
-      <button class="preview-btn" id="btn-rot-right" title="Girar Direita">Direita ⟳</button>
-      <button class="preview-btn" id="btn-cam-zoom" title="Alternar Zoom">🔍 Zoom</button>
-    </div>
-
     <!-- Confirm Button -->
     <button class="menu-btn primary start-adventure-btn" id="btn-confirm-customization">
       ▶ Começar Investigação
@@ -1991,39 +1989,50 @@ button { font-family: inherit; }
 
 <!-- HUD -->
 <div id="hud">
+  <!-- Closable Medium Centered Controls Tutorial Popup (positioned cleanly above Ir Rápido bar) -->
+  <div id="controls-tutorial-bar" style="position:fixed; bottom:76px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 22px; border-radius:16px; background:rgba(22, 12, 38, 0.95); border:1.5px solid rgba(255, 126, 95, 0.65); box-shadow:0 8px 28px rgba(0,0,0,0.55); color:#ffffff; font-size:0.82rem; line-height:1.45; backdrop-filter:blur(8px); max-width:540px; width:90vw; text-align:center; pointer-events:auto;">
+    <div style="font-weight:800; color:#ffb38a; font-size:0.88rem; letter-spacing:0.3px;">🎮 Controles do Jogo</div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px;">
+      <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas</span>
+      <span><strong>Correr:</strong> Shift &nbsp;|&nbsp; <strong>Pular:</strong> Espaço</span>
+      <span><strong>Interagir:</strong> E &nbsp;|&nbsp; <strong>Zoom:</strong> Scroll</span>
+      <span><strong>Mapa / Celular / Pistas:</strong> M / P / I</span>
+    </div>
+    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-top:2px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:10px; padding:6px 18px; font-size:0.80rem; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(224,86,156,0.4);">Tudo bem!</button>
+  </div>
+  <button id="btn-reopen-controls-tutorial" title="Mostrar Controles" onclick="document.getElementById('controls-tutorial-bar').style.display='flex'; this.style.display='none';" style="position:fixed; bottom:14px; right:14px; z-index:120; display:none; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.55); color:#ffb38a; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">?</button>
   <div id="hud-avatar-card">
     <canvas id="hud-avatar-canvas" width="60" height="60"></canvas>
-    <div class="avatar-info">
+    <div class="avatar-info" style="display:flex; align-items:center; justify-content:center;">
       <span class="avatar-name" id="hud-avatar-name">Laila</span>
-      <span class="avatar-role">Investigadora</span>
     </div>
   </div>
   <div id="hud-clock">
     <div class="time-val" id="hud-time">07:00</div>
     <div class="day-val"  id="hud-day">Segunda-feira</div>
   </div>
-  <div id="hud-location">Casa da Protagonista</div>
+  <div id="hud-location" style="display:none;">Casa da Laila</div>
   <div id="hud-objectives">
     <h4>🔍 Objetivos</h4>
     <div id="objectives-list"></div>
   </div>
-  <div id="hud-actions-bar">
-    <button class="hud-action-btn" id="hud-btn-map" title="Abrir Mapa (M)">🗺️ Mapa</button>
-    <button class="hud-action-btn" id="hud-btn-inv" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
-    <button class="hud-action-btn" id="hud-btn-connections" title="Quadro de Investigação">🔍 Conexões</button>
-    <button class="hud-action-btn" id="hud-btn-phone" title="Abrir Celular (P)">📱 Celular [P]</button>
+  <div id="hud-actions-bar" style="position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:95; width:fit-content; padding:6px 10px; display:flex; align-items:center; justify-content:center; gap:8px;">
+    <button class="hud-action-btn" id="hud-btn-map" onclick="this.blur(); toggleMap();" title="Abrir Mapa (M)">🗺️ Mapa</button>
+    <button class="hud-action-btn" id="hud-btn-inv" onclick="this.blur(); openInvAt('pistas');" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
+    <button class="hud-action-btn" id="hud-btn-connections" onclick="this.blur(); openInvAt('conexoes');" title="Quadro de Investigação">🔍 Conexões</button>
+    <button class="hud-action-btn" id="hud-btn-phone" onclick="this.blur(); if(typeof togglePhone==='function')togglePhone();" title="Abrir Celular (P)">📱 Celular [P]</button>
   </div>
   <div id="minimap"><canvas id="minimap-canvas" width="160" height="160"></canvas></div>
   <div id="interact-prompt">Pressione <span class="kbd">E</span> para interagir</div>
   <div id="clue-counter"><span id="clue-count">0</span> Pistas</div>
-  <div id="quick-teleport-bar" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:8px; background:rgba(44,21,59,0.92); padding:7px 16px; border-radius:24px; border:1px solid rgba(255,126,95,0.45); backdrop-filter:blur(8px); box-shadow:0 4px 20px rgba(0,0,0,0.5);">
-    <span style="font-size:0.75rem; color:#FEB47B; font-weight:700; margin-right:4px;">📍 Ir Rápido:</span>
-    <button onclick="teleportTo('instituto')" style="background:rgba(255,126,95,0.25); border:1px solid #FF7E5F; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">🏫 AFESU Veleiros</button>
-    <button onclick="teleportTo('biblioteca')" style="background:rgba(254,180,123,0.25); border:1px solid #FEB47B; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">📚 Biblioteca</button>
-    <button onclick="teleportTo('cafeteria')" style="background:rgba(200,75,17,0.3); border:1px solid #c84b11; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">☕ Cafeteria</button>
-    <button onclick="teleportTo('home')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🏠 Casa</button>
-    <button onclick="teleportTo('praca')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🌳 Praça</button>
-    <button onclick="teleportTo('centro')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🏙️ Centro</button>
+  <div id="quick-teleport-bar" style="position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:5px; background:rgba(44,21,59,0.90); padding:4px 10px; border-radius:18px; border:1px solid rgba(255,126,95,0.45); backdrop-filter:blur(8px); box-shadow:0 4px 16px rgba(0,0,0,0.45);">
+    <span style="font-size:0.68rem; color:#FEB47B; font-weight:700; margin-right:2px;">📍 Ir Rápido:</span>
+    <button onclick="teleportTo('instituto')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">🏫 AFESU</button>
+    <button onclick="teleportTo('biblioteca')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">📚 Biblioteca</button>
+    <button onclick="teleportTo('cafeteria')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">☕ Cafeteria</button>
+    <button onclick="teleportTo('home')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">🏠 Casa</button>
+    <button onclick="teleportTo('praca')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">🌳 Praça</button>
+    <button onclick="teleportTo('centro')" onmouseover="this.style.background='rgba(255,126,95,0.3)';this.style.borderColor='#FF7E5F'" onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.2)'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#f0e8ff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:600; transition:all 0.15s;">🏙️ Centro</button>
   </div>
 </div>
 <div id="clue-flash"></div>
@@ -2034,6 +2043,7 @@ button { font-family: inherit; }
 <div id="dialogue-panel">
   <div class="dlg-inner">
     <div class="dlg-portrait-card">
+      <img id="dlg-portrait-img" style="display:none; width:128px; height:150px; object-fit:cover; object-position:top center; border-radius:10px;" alt="Retrato" />
       <canvas id="dlg-portrait-canvas" width="128" height="150"></canvas>
       <div class="dlg-portrait-badge" id="dlg-portrait-badge">NPC</div>
     </div>
@@ -2055,6 +2065,7 @@ button { font-family: inherit; }
     <div class="inv-title">🔍 Investigação</div>
     <div class="inv-tabs">
       <div class="inv-tab active" data-tab="pistas">Pistas</div>
+      <div class="inv-tab" data-tab="mapa">Mapa</div>
       <div class="inv-tab" data-tab="pessoas">Pessoas</div>
       <div class="inv-tab" data-tab="locais">Locais</div>
       <div class="inv-tab" data-tab="timeline">Linha do Tempo</div>
@@ -2223,7 +2234,7 @@ const GAME = {
   hairStyle: 'wavy_long',     // wavy_long | chic_bob | curly_updo | twin_braids
   hairColor: 'dark',
   hairShade: 'dark',
-  outfitStyle: 'jardineira',  // jardineira | jaqueta_saia | hoodie_casual | camisa_social
+  outfitStyle: 'uniforme_afesu',  // uniforme_afesu
   outfitColor: 'classic',
   denimWash: 'classic',
   tshirtColor: 'white',
@@ -2401,7 +2412,7 @@ function onResize() {
 // 3. WORLD CREATION
 // ============================================================
 const ZONES = [
-  { id:'home',      name:'Casa da Protagonista', x:-54, z:-57, w:25, d:23, color:0xc4693b, height:6,  type:'building' },
+  { id:'home',      name:'Casa da Laila', x:-54, z:-57, w:25, d:23, color:0xc4693b, height:6,  type:'building' },
   { id:'instituto', name:'AFESU Veleiros',       x: 20, z:-55, w:36, d:24, color:0x4a6fa5, height:10, type:'building' },
   { id:'biblioteca',name:'Biblioteca',           x: 55, z:  5, w:20, d:24, color:0x5c4a8a, height:14, type:'building' },
   { id:'cafeteria', name:'Cafeteria Aurora',     x:-55, z:  5, w:18, d:16, color:0xc84b11, height:6,  type:'building' },
@@ -3889,12 +3900,13 @@ function createProtagonistHouse(zone) {
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 3.8, 8), woodDarkerMat);
   trunk.position.set(0, 1.9, 0);
   treeGroup.add(trunk);
+  const greenTreeMat = new THREE.MeshLambertMaterial({ color: 0x5da84f });
   [
     { y: 3.8, r: 2.4, scY: 0.8 },
     { y: 4.8, r: 2.1, scY: 0.9 },
     { y: 5.6, r: 1.5, scY: 0.85 }
   ].forEach(layer => {
-    const foliage = new THREE.Mesh(new THREE.SphereGeometry(layer.r, 12, 10), cherryBlossomMat);
+    const foliage = new THREE.Mesh(new THREE.SphereGeometry(layer.r, 12, 10), greenTreeMat);
     foliage.position.set(0, layer.y, 0);
     foliage.scale.set(1.1, layer.scY, 1.05);
     treeGroup.add(foliage);
@@ -3926,7 +3938,7 @@ function createProtagonistHouse(zone) {
     col.position.set(cx, 2.0, cz);
     col.userData = {
       zoneId: 'home',
-      zoneName: 'Casa da Protagonista',
+      zoneName: 'Casa da Laila',
       collidable: true,
       w: cw,
       d: cd
@@ -4035,13 +4047,13 @@ function createAfesuSignTexture() {
 
   // "AFESU"
   ctx.fillStyle = '#0b203c';
-  ctx.font = 'bold 96px "Segoe UI", system-ui, -apple-system, sans-serif';
-  ctx.fillText('AFESU', 600, 122);
+  ctx.font = '800 84px "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.fillText('AFESU', 515, 118);
 
   // "VELEIROS"
   ctx.fillStyle = '#173c68';
-  ctx.font = '700 66px "Segoe UI", system-ui, -apple-system, sans-serif';
-  ctx.fillText('VELEIROS', 600, 236);
+  ctx.font = '700 54px "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.fillText('VELEIROS', 515, 212);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.minFilter = THREE.LinearFilter;
@@ -7674,6 +7686,72 @@ let player;
 const PLAYER_SPEED = 8.5;
 const PLAYER_RUN_SPEED = 15;
 
+// Cached AfesuVeleiros chest emblem material for school uniform t-shirts
+let _afesuEmblemMat = null;
+function getAfesuUniformEmblemMaterial() {
+  if (_afesuEmblemMat) return _afesuEmblemMat;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  // 1. Pink/magenta dot above the wing icon
+  ctx.beginPath();
+  ctx.arc(128, 42, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#E91E63';
+  ctx.fill();
+
+  // 2. Warm orange-to-yellow upper-left wing shape
+  const orangeGrad = ctx.createLinearGradient(58, 56, 134, 136);
+  orangeGrad.addColorStop(0, '#FFB800');
+  orangeGrad.addColorStop(1, '#FF6D00');
+  ctx.beginPath();
+  ctx.moveTo(64, 62);
+  ctx.quadraticCurveTo(118, 58, 132, 118);
+  ctx.quadraticCurveTo(96, 132, 68, 102);
+  ctx.quadraticCurveTo(54, 82, 64, 62);
+  ctx.closePath();
+  ctx.fillStyle = orangeGrad;
+  ctx.fill();
+
+  // 3. Vibrant pink-to-magenta lower-right wing shape
+  const pinkGrad = ctx.createLinearGradient(118, 86, 198, 152);
+  pinkGrad.addColorStop(0, '#FF2E93');
+  pinkGrad.addColorStop(1, '#C2185B');
+  ctx.beginPath();
+  ctx.moveTo(192, 74);
+  ctx.quadraticCurveTo(140, 76, 124, 132);
+  ctx.quadraticCurveTo(162, 146, 188, 114);
+  ctx.quadraticCurveTo(202, 94, 192, 74);
+  ctx.closePath();
+  ctx.fillStyle = pinkGrad;
+  ctx.fill();
+
+  // 4. Crisp "AfesuVeleiros" lettering below with orange-to-pink gradient
+  const textGrad = ctx.createLinearGradient(24, 180, 232, 180);
+  textGrad.addColorStop(0, '#FF7A00');
+  textGrad.addColorStop(0.5, '#F0386B');
+  textGrad.addColorStop(1, '#C2185B');
+  ctx.font = '800 31px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = textGrad;
+  ctx.fillText('AfesuVeleiros', 128, 186);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  _afesuEmblemMat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1
+  });
+  return _afesuEmblemMat;
+}
+
 function createPlayer() {
   buildProtagonistModel();
   const initY = (typeof getGroundHeight === 'function') ? getGroundHeight(24, -38) : 0.045;
@@ -7926,54 +8004,87 @@ function buildProtagonistModel() {
     });
 
   } else {
-    // Signature 'wavy_long' estilizado - Refinado para Laila (mechas abertas e sem invasão no rosto)
-    // Cobertura completa do crânio sem frestas
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 20), hairMat);
-    crown.position.set(0, 0.06, -0.04);
-    crown.scale.set(1.08, 1.05, 1.10);
+    // Volumetric 'wavy_long' - Soft rounded 3D curls, curtain locks, and half-up bun (zero forehead spikes)
+    const hairHighlightMat = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(hairMat.color).offsetHSL(0.01, 0.05, 0.07)
+    });
+
+    // 1. Smooth crown positioned behind the face
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), hairMat);
+    crown.position.set(0, 0.07, -0.10);
+    crown.scale.set(1.03, 1.00, 0.90);
     hairGroup.add(crown);
 
-    // Volume superior e lateral
-    const hairTopLayer = new THREE.Mesh(new THREE.SphereGeometry(0.355, 16, 16), hairMat);
-    hairTopLayer.position.set(0, 0.08, -0.02);
-    hairTopLayer.scale.set(1.06, 1.02, 1.08);
-    hairGroup.add(hairTopLayer);
-
-    // Franja aberta/dividida delicada que NÃO tapa os olhos nem os óculos
-    [-0.18, -0.11, 0.11, 0.18].forEach(fx => {
-      const bang = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 7), hairMat);
-      bang.position.set(fx, 0.165, 0.26);
-      bang.rotation.x = 0.35;
-      bang.rotation.z = (fx < 0 ? -0.22 : 0.22);
-      bang.scale.set(1.1, 1.0, 0.65);
-      hairGroup.add(bang);
+    // 2. High-top messy half-up bun (visible from front, side, and back like reference)
+    [
+      [0, 0.36, -0.13, 0.13, hairMat],
+      [-0.07, 0.34, -0.16, 0.095, hairHighlightMat],
+      [0.07, 0.35, -0.11, 0.09, hairMat],
+      [0, 0.42, -0.14, 0.085, hairHighlightMat]
+    ].forEach(([bx, by, bz, br, bMat]) => {
+      const bunPart = new THREE.Mesh(new THREE.SphereGeometry(br, 10, 10), bMat);
+      bunPart.position.set(bx, by, bz);
+      hairGroup.add(bunPart);
     });
+    const hairClip = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.016, 6, 14), goldMat);
+    hairClip.position.set(0, 0.29, -0.13);
+    hairClip.rotation.x = Math.PI / 2 - 0.25;
+    hairGroup.add(hairClip);
 
-    // Mechas laterais onduladas posicionadas para FORA do rosto (caindo pelas laterais dos ombros)
+    // 3. Center-parted wavy curtain bangs + spiral wavy locks framing the face & shoulders
     [-1, 1].forEach(side => {
-      for (let w = 0; w < 4; w++) {
-        const lock = new THREE.Mesh(new THREE.ConeGeometry(0.062 - w * 0.007, 0.36, 8), hairMat);
-        // Deslocamento em X aumentado para 0.28..0.34 garantindo 100% de visibilidade facial
-        lock.position.set(side * (0.28 + w * 0.025), -0.02 - w * 0.20, 0.06 - w * 0.03);
-        lock.rotation.z = side * (-0.18 + w * 0.05);
-        lock.rotation.x = 0.08;
-        lock.scale.set(1.2, 1.0, 0.85);
-        hairGroup.add(lock);
-      }
+      // Soft S-curve curtain bang framing forehead & temple
+      const bangCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.03, 0.28, 0.14),
+        new THREE.Vector3(side * 0.14, 0.22, 0.21),
+        new THREE.Vector3(side * 0.22, 0.10, 0.18),
+        new THREE.Vector3(side * 0.25, -0.04, 0.11)
+      ]);
+      const bangMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(bangCurve, 10, 0.036, 6, false),
+        hairHighlightMat
+      );
+      hairGroup.add(bangMesh);
+
+      // 3 layered wavy spiral strands cascading down each side over the shoulders
+      [0, 1, 2].forEach(idx => {
+        const xBase = side * (0.25 + idx * 0.035);
+        const zBase = 0.06 - idx * 0.08;
+        const pts = [];
+        for (let s = 0; s <= 5; s++) {
+          const t = s / 5;
+          pts.push(new THREE.Vector3(
+            xBase + Math.sin(t * Math.PI * 2.5 + idx) * 0.025 * side,
+            0.12 - t * 0.72,
+            zBase + Math.cos(t * Math.PI * 2.5 + idx) * 0.025
+          ));
+        }
+        const strandCurve = new THREE.CatmullRomCurve3(pts);
+        const strand = new THREE.Mesh(
+          new THREE.TubeGeometry(strandCurve, 12, 0.044 - idx * 0.004, 6, false),
+          idx % 2 === 0 ? hairMat : hairHighlightMat
+        );
+        hairGroup.add(strand);
+      });
     });
 
-    // Cascata traseira volumosa ondulada descendo até a cintura
-    const hairBackMain = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 16), hairMat);
-    hairBackMain.position.set(0, -0.12, -0.16);
-    hairBackMain.scale.set(1.12, 1.60, 0.95);
-    hairGroup.add(hairBackMain);
-
-    [-0.20, -0.10, 0, 0.10, 0.20].forEach(bx => {
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.36, 7), hairMat);
-      tip.position.set(bx, -0.74, -0.16);
-      tip.rotation.x = -0.14;
-      tip.scale.set(1.2, 1.0, 0.8);
-      hairGroup.add(tip);
+    // 4. Abundant wavy/curly strands cascading down the back
+    [-0.16, -0.06, 0.06, 0.16].forEach((bx, idx) => {
+      const pts = [];
+      for (let s = 0; s <= 5; s++) {
+        const t = s / 5;
+        pts.push(new THREE.Vector3(
+          bx + Math.sin(t * Math.PI * 2.5 + idx) * 0.03,
+          0.16 - t * 0.80,
+          -0.22 - Math.sin(t * Math.PI) * 0.06 + Math.cos(t * Math.PI * 2.5 + idx) * 0.02
+        ));
+      }
+      const backCurve = new THREE.CatmullRomCurve3(pts);
+      const backStrand = new THREE.Mesh(
+        new THREE.TubeGeometry(backCurve, 12, 0.052, 6, false),
+        idx % 2 === 0 ? hairMat : hairHighlightMat
+      );
+      hairGroup.add(backStrand);
     });
   }
 
@@ -8007,7 +8118,30 @@ function buildProtagonistModel() {
   player.add(crossH);
 
   // 4. TORSO & OUTFIT (Genuine 3D Variations)
-  if (GAME.outfitStyle === 'jaqueta_saia') {
+  if (GAME.outfitStyle === 'uniforme_afesu') {
+    // === UNIFORME OFICIAL DA AFESU VELEIROS ===
+    const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+    const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
+
+    const torsoShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.218, 0.46, 10), whiteUniformMat);
+    torsoShirt.position.set(0, 1.25, 0);
+    player.add(torsoShirt);
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 16), whiteUniformMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 1.472, 0);
+    player.add(collar);
+
+    const lailaEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+    lailaEmblem.position.set(0.105, 1.32, 0.228);
+    lailaEmblem.rotation.y = 0.22;
+    player.add(lailaEmblem);
+
+    const pants = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.245, 0.32, 10), purplePantsMat);
+    pants.position.set(0, 0.94, 0);
+    player.add(pants);
+
+  } else if (GAME.outfitStyle === 'jaqueta_saia') {
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.32), outfitMainMat);
     torso.position.set(0, 1.25, 0);
     player.add(torso);
@@ -8081,6 +8215,12 @@ function buildProtagonistModel() {
     const torsoShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.218, 0.46, 10), outfitUnderMat);
     torsoShirt.position.set(0, 1.25, 0);
     player.add(torsoShirt);
+
+    // AfesuVeleiros emblem on left chest of white uniform t-shirt
+    const lailaEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+    lailaEmblem.position.set(0.105, 1.32, 0.228);
+    lailaEmblem.rotation.y = 0.22;
+    player.add(lailaEmblem);
 
     // Gola da camisa branca
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 16), outfitUnderMat);
@@ -8193,7 +8333,8 @@ function buildProtagonistModel() {
     player.userData.arms.push(armGroup);
 
     const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.082, 0.18, 8),
-      GAME.outfitStyle === 'jardineira' ? outfitUnderMat : outfitMainMat);
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0xf8f9fa }) :
+      (GAME.outfitStyle === 'jardineira' ? outfitUnderMat : outfitMainMat));
     sleeve.position.set(0, -0.09, 0);
     armGroup.add(sleeve);
 
@@ -8224,8 +8365,9 @@ function buildProtagonistModel() {
     player.userData.legs.push(legGroup);
 
     const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.28, 8),
-      (GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat :
-      (GAME.outfitStyle === 'jardineira' ? outfitMainMat : skinMat));
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0x3b2454 }) :
+      ((GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat :
+      (GAME.outfitStyle === 'jardineira' ? outfitMainMat : skinMat)));
     upperLeg.position.set(0, -0.14, 0);
     legGroup.add(upperLeg);
 
@@ -8237,7 +8379,8 @@ function buildProtagonistModel() {
     }
 
     const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.080, 0.36, 8),
-      (GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat : skinMat);
+      GAME.outfitStyle === 'uniforme_afesu' ? new THREE.MeshLambertMaterial({ color: 0x3b2454 }) :
+      ((GAME.outfitStyle === 'hoodie_casual' || GAME.outfitStyle === 'camisa_social') ? outfitTrimMat : skinMat));
     lowerLeg.position.set(0, -0.44, 0);
     legGroup.add(lowerLeg);
 
@@ -8503,7 +8646,7 @@ function updatePlayer(dt) {
   if (GAME.state !== 'playing') return;
 
   const speed = INPUT.keys.shift ? PLAYER_RUN_SPEED : PLAYER_SPEED;
-  const camYaw = camState.yaw;
+  const camYaw = (camState.yaw || 0) + (camState.lookOffsetYaw || 0);
 
   // Direction relative to camera view
   const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
@@ -8596,12 +8739,31 @@ function updatePlayer(dt) {
     const targetY = groundY + 0.005 - hipDip;
 
     // Acompanhamento vertical e gravidade precisos e firmes, subindo degraus e calçadas com suavidade
-    player.position.y += (targetY - player.position.y) * Math.min(1.0, dt * 26.0);
+    if (player.userData.isGrounded === false) {
+      player.userData.vy = (player.userData.vy || 0) - 18.0 * dt;
+      player.position.y += player.userData.vy * dt;
+      if (player.position.y <= groundY + 0.005) {
+        player.position.y = groundY + 0.005;
+        player.userData.vy = 0;
+        player.userData.isGrounded = true;
+      }
+    } else {
+      player.position.y += (targetY - player.position.y) * Math.min(1.0, dt * 26.0);
+    }
 
   } else {
     // Parada: ambos os pés 100% apoiados e nivelados na superfície exata do chão
     player.userData.idleTimer = (player.userData.idleTimer || 0) + dt;
     const t = player.userData.idleTimer;
+    if (player.userData.isGrounded === false) {
+      player.userData.vy = (player.userData.vy || 0) - 18.0 * dt;
+      player.position.y += player.userData.vy * dt;
+      if (player.position.y <= groundY + 0.005) {
+        player.position.y = groundY + 0.005;
+        player.userData.vy = 0;
+        player.userData.isGrounded = true;
+      }
+    }
 
     // Assentamento perfeito da sola na altura exata da superfície (solado em -0.005 relativo ao pivô)
     const targetY = groundY + 0.005;
@@ -8682,9 +8844,10 @@ function checkZone() {
 // 5. NPC SYSTEM
 // ============================================================
 const NPC_DEFS = [
-  // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie
+  // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie, 3. Yudi
   { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x: -55, z:   5, patrols:[{x:-55,z:5},{x:-48,z:10},{x:-55,z:15}] },
   { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  55, z: -55, patrols:[{x:55,z:-55},{x:48,z:-48},{x:55,z:-42}] },
+  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x: -18, z:  12, patrols:[{x:-18,z:12},{x:-12,z:14},{x:-18,z:18}] },
   { id:'helena',  name:'Prof. Helena', color:0x7788aa, initial:'H', x:  20, z: -55, patrols:[{x:20,z:-55},{x:26,z:-48},{x:20,z:-45}] },
   { id:'carol',   name:'Carol',        color:0xd48b38, initial:'C', x:  -8, z:  12, patrols:[{x:-8,z:12},{x:-5,z:16},{x:-10,z:14}] },
   { id:'davi',    name:'Davi',         color:0x2d7a3a, initial:'D', x:   0, z: -25, patrols:[{x:0,z:-25},{x:6,z:-20},{x:-6,z:-20}] },
@@ -8698,6 +8861,7 @@ function createNPCs() {
 
     const isSabine = (def.id === 'sabine');
     const isAmelie = (def.id === 'amelie');
+    const isYudi   = (def.id === 'yudi');
 
     // Paletas de materiais fiéis às referências visuais
     const skinColor = isAmelie ? 0xfbf0e8 : (isSabine ? 0xf5dfd5 : 0xe8c7b0);
@@ -8707,19 +8871,25 @@ function createNPCs() {
 
     // 1. VESTIMENTAS E SILHUETA
     if (isSabine) {
-      // SABINE (Referência visual: Regata canelada azul-marinho gola alta, calça cargo preta larga, óculos pretos, bolsa tiracolo preta)
-      const navyTopMat = new THREE.MeshLambertMaterial({ color: 0x222a38 });
-      const blackCargoMat = new THREE.MeshLambertMaterial({ color: 0x18181c });
+      // SABINE (Uniforme escolar AfesuVeleiros: camiseta branca com emblema no peito esquerdo, calça roxo-violeta escura)
+      const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+      const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
       const shoeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf5f5f7 });
 
-      // Regata gola alta
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.44, 10), navyTopMat);
+      // Camiseta branca do uniforme
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.44, 10), whiteUniformMat);
       torso.position.y = 1.25;
       group.add(torso);
-      const highCollar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 14), navyTopMat);
+      const highCollar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 14), whiteUniformMat);
       highCollar.rotation.x = Math.PI / 2;
       highCollar.position.y = 1.46;
       group.add(highCollar);
+
+      // Emblema AfesuVeleiros no peito esquerdo
+      const sabineEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), getAfesuUniformEmblemMaterial());
+      sabineEmblem.position.set(0.10, 1.32, 0.215);
+      sabineEmblem.rotation.y = 0.22;
+      group.add(sabineEmblem);
 
       // Cinto preto com fivela prateada
       const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.05, 10), new THREE.MeshLambertMaterial({ color: 0x111114 }));
@@ -8729,18 +8899,18 @@ function createNPCs() {
       beltBuckle.position.set(0, 1.05, 0.23);
       group.add(beltBuckle);
 
-      // Calça cargo preta larga
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.32, 10), blackCargoMat);
+      // Calça roxo-violeta escura
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.32, 10), purplePantsMat);
       pelvis.position.y = 0.92;
       group.add(pelvis);
 
       // Pernas largas com bolsos laterais cargo
       [-0.14, 0.14].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.65, 8), blackCargoMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.65, 8), purplePantsMat);
         leg.position.set(lx, 0.45, 0);
         group.add(leg);
 
-        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.12), blackCargoMat);
+        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.12), purplePantsMat);
         pocket.position.set(lx * 1.8, 0.50, 0);
         group.add(pocket);
 
@@ -8766,17 +8936,22 @@ function createNPCs() {
       });
 
     } else if (isAmelie) {
-      // AMELIE (Referência visual: Cardigan branco com estampa de laranjas sobre blusa amarela, calça jeans reta azul clara, tênis brancos)
+      // AMELIE (Uniforme escolar AfesuVeleiros: camiseta branca com emblema, cardigan com estampa de laranjas, calça roxo-violeta escura)
       const cardiganMat = new THREE.MeshLambertMaterial({ color: 0xfaf9f5 });
-      const yellowShirtMat = new THREE.MeshLambertMaterial({ color: 0xf5b041 });
-      const denimLightMat = new THREE.MeshLambertMaterial({ color: 0x5b82a6 });
+      const whiteUniformMat = new THREE.MeshLambertMaterial({ color: 0xf8f9fa });
+      const purplePantsMat = new THREE.MeshLambertMaterial({ color: 0x3b2454 });
       const shoeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       const orangeDotMat = new THREE.MeshBasicMaterial({ color: 0xf39c12 });
 
-      // Blusa amarela interna
-      const innerTee = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.42, 0.16), yellowShirtMat);
-      innerTee.position.set(0, 1.25, 0.06);
+      // Camiseta branca do uniforme interna
+      const innerTee = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.16), whiteUniformMat);
+      innerTee.position.set(0, 1.25, 0.075);
       group.add(innerTee);
+
+      // Emblema AfesuVeleiros no peito esquerdo da camiseta branca
+      const amelieEmblem = new THREE.Mesh(new THREE.PlaneGeometry(0.095, 0.095), getAfesuUniformEmblemMaterial());
+      amelieEmblem.position.set(0.065, 1.32, 0.158);
+      group.add(amelieEmblem);
 
       // Cardigan branco aberto
       const cardigan = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.30), cardiganMat);
@@ -8790,13 +8965,13 @@ function createNPCs() {
         group.add(dot);
       });
 
-      // Calça jeans reta azul clara
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 10), denimLightMat);
+      // Calça roxo-violeta escura
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 10), purplePantsMat);
       pelvis.position.y = 0.92;
       group.add(pelvis);
 
       [-0.13, 0.13].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.65, 8), denimLightMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.65, 8), purplePantsMat);
         leg.position.set(lx, 0.45, 0);
         group.add(leg);
 
@@ -9069,8 +9244,10 @@ function updateClueCounter() {
 // ============================================================
 const camState = {
   yaw: 0,
-  pitch: 0.4,
-  distance: 18,
+  pitch: 0.36,
+  distance: 10,
+  lookOffsetYaw: 0,
+  lookOffsetPitch: 0,
   targetPos: new THREE.Vector3(),
   currentPos: new THREE.Vector3(),
   isDragging: false,
@@ -9081,6 +9258,7 @@ const camState = {
 
 function initCamera() {
   const canvas = renderer.domElement;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('mousedown', e => {
     if (e.button === 0 || e.button === 2) {
       camState.isDragging = true;
@@ -9092,8 +9270,8 @@ function initCamera() {
     if (!camState.isDragging) return;
     const dx = e.clientX - camState.lastMX;
     const dy = e.clientY - camState.lastMY;
-    camState.yaw   -= dx * 0.005;
-    camState.pitch  = Math.max(0.15, Math.min(1.2, camState.pitch - dy * 0.005));
+    camState.lookOffsetYaw = Math.max(-1.4, Math.min(1.4, (camState.lookOffsetYaw || 0) - dx * 0.003));
+    camState.pitch = Math.max(0.18, Math.min(1.15, camState.pitch - dy * 0.003));
     camState.lastMX = e.clientX;
     camState.lastMY = e.clientY;
   });
@@ -9101,8 +9279,8 @@ function initCamera() {
   // Global window zoom listener - works on canvas, UI overlay, and in all locations
   window.addEventListener('wheel', e => {
     if (GAME.state === 'playing') {
-      const zoomSpeed = 0.015;
-      camState.distance = Math.max(2.5, Math.min(45, camState.distance + e.deltaY * zoomSpeed));
+      const zoomSpeed = 0.012;
+      camState.distance = Math.max(3.0, Math.min(28.0, camState.distance + e.deltaY * zoomSpeed));
       e.preventDefault();
     }
   }, { passive: false });
@@ -9159,18 +9337,53 @@ function updateCamera(dt) {
     houseRoof.visible = !isInsideHome;
   }
 
-  const effDist = isInsideHome ? Math.max(2.5, Math.min(camState.distance, 10.0)) :
-                  (isInsideCafeteria ? Math.max(3.0, Math.min(camState.distance, 12.0)) : Math.max(3.5, Math.min(camState.distance, 45.0)));
-  const camYOffset = isInsideHome ? 1.3 : 2.0;
+  const effDist = isInsideHome ? Math.max(2.8, Math.min(camState.distance, 10.0)) :
+                  (isInsideCafeteria ? Math.max(3.0, Math.min(camState.distance, 12.0)) : Math.max(3.0, Math.min(camState.distance, 28.0)));
+  const camYOffset = isInsideHome ? 1.3 : 1.9;
 
-  const targetX = px + Math.sin(camState.yaw) * effDist * Math.cos(camState.pitch);
-  const targetY = py + Math.sin(camState.pitch) * effDist + camYOffset;
-  const targetZ = pz + Math.cos(camState.yaw) * effDist * Math.cos(camState.pitch);
+  // Smoothly align camera straight behind Laila
+  const desiredYaw = player.rotation.y + Math.PI;
+  const yawDiff = Math.atan2(Math.sin(desiredYaw - camState.yaw), Math.cos(desiredYaw - camState.yaw));
+  camState.yaw += yawDiff * 0.055;
+
+  const isMoving = INPUT.keys.w || INPUT.keys.s || INPUT.keys.a || INPUT.keys.d ||
+                   INPUT.keys.up || INPUT.keys.down || INPUT.keys.left || INPUT.keys.right;
+  if (!camState.isDragging && isMoving && camState.lookOffsetYaw) {
+    camState.lookOffsetYaw *= 0.92;
+  }
+
+  const activeYaw = (camState.yaw || 0) + (camState.lookOffsetYaw || 0);
+  const targetX = px + Math.sin(activeYaw) * effDist * Math.cos(camState.pitch);
+  let targetY = py + Math.sin(camState.pitch) * effDist + camYOffset;
+  const targetZ = pz + Math.cos(activeYaw) * effDist * Math.cos(camState.pitch);
+
+  // Prevent camera clipping below ground
+  const minGroundY = getGroundHeight(targetX, targetZ) + 0.6;
+  if (targetY < minGroundY) targetY = minGroundY;
 
   // Smooth camera follow
   camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.12);
   camera.position.copy(camState.currentPos);
   camera.lookAt(px, py + (isInsideHome ? 1.05 : 1.4), pz);
+
+  // Guarantee HUD & Sims-style top bar + controls tutorial are visible during gameplay
+  const hudEl = document.getElementById('hud');
+  if (hudEl && hudEl.style.display !== 'block') hudEl.style.display = 'block';
+
+  // Dynamic in-game clock & sky color progression
+  if (!window._gameMinutes) window._gameMinutes = 17 * 60 + 30;
+  window._gameMinutes = (window._gameMinutes + (dt || 0.016) * 2.0) % (24 * 60);
+  const hh = Math.floor(window._gameMinutes / 60);
+  const mm = Math.floor(window._gameMinutes % 60);
+  const timeEl = document.getElementById('hud-clock-time');
+  const periodEl = document.getElementById('hud-clock-period');
+  if (timeEl) timeEl.textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  if (periodEl) {
+    if (hh >= 6 && hh < 12) { periodEl.textContent = 'Manhã'; scene.background.setHex(0x87ceeb); }
+    else if (hh >= 12 && hh < 17) { periodEl.textContent = 'Tarde'; scene.background.setHex(0x6eb5ff); }
+    else if (hh >= 17 && hh < 19) { periodEl.textContent = 'Entardecer'; scene.background.setHex(0x3b2d5e); }
+    else { periodEl.textContent = 'Noite'; scene.background.setHex(0x16224a); }
+  }
 }
 
 function teleportTo(zoneId) {
@@ -9266,9 +9479,15 @@ function initInput() {
       } else if ((code === 'KeyP' || key === 'p') && !GAME.dialogueActive && GAME.state === 'playing') {
         togglePhone();
       } else if ((code === 'KeyM' || key === 'm') && !GAME.dialogueActive && GAME.state === 'playing') {
-        openCityMap();
+        if (typeof toggleMap === 'function') toggleMap(); else openCityMap();
       } else if ((code === 'KeyT' || key === 't') && !GAME.dialogueActive && GAME.state === 'playing') {
         trySkipToMorning();
+      } else if ((code === 'Space' || key === ' ') && !GAME.dialogueActive && GAME.state === 'playing') {
+        if (player && player.userData.isGrounded !== false) {
+          player.userData.vy = 6.2;
+          player.userData.isGrounded = false;
+        }
+        e.preventDefault();
       } else if (code === 'Escape' || key === 'escape') {
         handleEscape();
       }
@@ -9415,7 +9634,7 @@ function handleEscape() {
 }
 
 function trySkipToMorning() {
-  const inHome = GAME.currentLocation === 'Casa da Protagonista';
+  const inHome = GAME.currentLocation === 'Casa da Laila';
   if (inHome && GAME.state === 'playing') {
     GAME.gameTime = 7 * 60;
     GAME.day = (GAME.day + 1) % 7;
@@ -9659,7 +9878,22 @@ function startDialogue(npc) {
 // Suporta estados emocionais: neutral, curious, surprised, thoughtful
 // ============================================================
 function drawCharacterPortrait(charId, emotion = 'neutral') {
+  const img = document.getElementById('dlg-portrait-img');
   const canvas = document.getElementById('dlg-portrait-canvas');
+  const mainPortraits = {
+    laila: 'assets/portraits/laila.jpg',
+    sabine: 'assets/portraits/sabine.jpg',
+    amelie: 'assets/portraits/amelie.jpg',
+    yudi: 'assets/portraits/yudi.jpg'
+  };
+  if (img && canvas && mainPortraits[charId]) {
+    img.src = mainPortraits[charId];
+    img.style.display = 'block';
+    canvas.style.display = 'none';
+    return;
+  }
+  if (img) img.style.display = 'none';
+  if (canvas) canvas.style.display = 'block';
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
@@ -10022,6 +10256,22 @@ function markCluesAsRead() {
   GAME.clues.forEach(c => c.isNew = false);
 }
 
+function openInvAt(tab) {
+  if (GAME.invOpen && activeInvTab === tab) {
+    toggleInvPanel();
+    return;
+  }
+  activeInvTab = tab;
+  if (!GAME.invOpen) toggleInvPanel();
+  else renderInvTab(tab);
+}
+window.openInvAt = openInvAt;
+
+function toggleMap() {
+  openInvAt('mapa');
+}
+window.toggleMap = toggleMap;
+
 function renderInvTab(tab) {
   activeInvTab = tab;
   document.querySelectorAll('.inv-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
@@ -10029,10 +10279,91 @@ function renderInvTab(tab) {
   body.innerHTML = '';
 
   if (tab === 'pistas') renderPistas(body);
+  else if (tab === 'mapa') renderMapa(body);
   else if (tab === 'pessoas') renderPessoas(body);
   else if (tab === 'locais') renderLocais(body);
   else if (tab === 'timeline') renderTimeline(body);
   else if (tab === 'conexoes') renderConexoes(body);
+}
+
+function renderMapa(body) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:12px;';
+  wrap.innerHTML = '<div style="font-size:0.85rem; color:#FEB47B; font-weight:700;">🗺️ Mapa da Cidade — Clique em um local para ir até lá</div>';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 520;
+  canvas.height = 340;
+  canvas.style.cssText = 'width:100%; max-width:520px; border-radius:14px; border:1.5px solid rgba(255,126,95,0.45); background:#181028; cursor:pointer;';
+  const ctx = canvas.getContext('2d');
+
+  // Background & roads
+  ctx.fillStyle = '#1f3328';
+  ctx.fillRect(0, 0, 520, 340);
+  ctx.fillStyle = '#33303d';
+  ctx.fillRect(0, 160, 520, 22);
+  ctx.fillRect(248, 0, 24, 340);
+
+  const toMapX = x => 260 + x * 2.1;
+  const toMapY = z => 170 + z * 1.8;
+
+  const pins = [
+    { id: 'home', name: 'Casa da Laila', x: -56, z: -48.5, color: '#ff7e5f' },
+    { id: 'instituto', name: 'AFESU Veleiros', x: 24, z: -38, color: '#58a6ff' },
+    { id: 'biblioteca', name: 'Biblioteca', x: 55, z: -2, color: '#feb47b' },
+    { id: 'cafeteria', name: 'Cafeteria', x: -55, z: -6.5, color: '#e67e22' },
+    { id: 'praca', name: 'Praça', x: 0, z: 20, color: '#5da84f' },
+    { id: 'centro', name: 'Centro', x: 0, z: -12, color: '#c084fc' }
+  ];
+
+  pins.forEach(p => {
+    const mx = toMapX(p.x);
+    const my = toMapY(p.z);
+    ctx.beginPath();
+    ctx.arc(mx, my, 9, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, mx, my - 13);
+  });
+
+  // Laila's current position
+  if (player) {
+    const lx = toMapX(player.position.x);
+    const ly = toMapY(player.position.z);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fill();
+    ctx.strokeStyle = '#140c24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillText('Você (Laila)', lx, ly + 18);
+  }
+
+  canvas.onclick = e => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (const p of pins) {
+      if (Math.hypot(cx - toMapX(p.x), cy - toMapY(p.z)) < 22) {
+        toggleInvPanel();
+        teleportTo(p.id);
+        break;
+      }
+    }
+  };
+
+  wrap.appendChild(canvas);
+  body.appendChild(wrap);
 }
 
 function renderPistas(body) {
@@ -11729,6 +12060,16 @@ function startGame(loadSaveData) {
   buildProtagonistModel();
 
   document.getElementById('hud').style.display = 'block';
+  if (player) {
+    camState.yaw = player.rotation.y + Math.PI * 0.85;
+    camState.pitch = 0.28;
+    camState.distance = 11.5;
+    camState.currentPos.set(
+      player.position.x + Math.sin(camState.yaw) * camState.distance * Math.cos(camState.pitch),
+      player.position.y + Math.sin(camState.pitch) * camState.distance + 1.9,
+      player.position.z + Math.cos(camState.yaw) * camState.distance * Math.cos(camState.pitch)
+    );
+  }
   initHUD();
   renderObjectives();
   updateClueCounter();
