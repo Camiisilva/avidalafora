@@ -2282,11 +2282,12 @@ const GAME = {
     'Capítulo 3 — O Que Ficou'
   ],
   objectives: [
-    { id:'goto_inst',  chapter:1, text:'Vá até a escola (AFESU Veleiros)', done:false },
-    { id:'talk3',      chapter:1, text:'Converse com Sabine e Amelie no pátio', done:false },
-    { id:'find2clues', chapter:2, text:'Investigue o registro antigo do Projeto Asas', done:false },
-    { id:'connect',    chapter:3, text:'Conecte as perspectivas no quadro de Conexões', done:false },
-    { id:'solve',      chapter:3, text:'Conclua o que ficou do Projeto Asas', done:false },
+    { id:'leave_home', chapter:1, text:'Sair de casa e ir para a escola (AFESU Veleiros)', done:false },
+    { id:'goto_inst',  chapter:1, text:'Entrar na AFESU Veleiros e achar o caderno', done:false },
+    { id:'talk3',      chapter:1, text:'Conversar com Sabine e Amelie na escola', done:false },
+    { id:'find2clues', chapter:2, text:'Investigar o registro antigo do Projeto Asas', done:false },
+    { id:'connect',    chapter:3, text:'Conectar as perspectivas no quadro de Conexões', done:false },
+    { id:'solve',      chapter:3, text:'Concluir a história do Projeto Asas', done:false },
   ],
   talkCount: 0,
   physicalClueCount: 0,
@@ -9692,34 +9693,42 @@ const DIALOGUES = {
   sabine: {
     stages: [
       {
-        text: "Oi, Laila! Estava desenhando umas borboletas do pátio. O que é esse caderno antigo aí?",
+        text: "Oi, Laila! Estava tentando desenhar uma borboleta azul que pousou ali nas plantas. Que caderno antigo é esse?",
         emotion: "neutral",
         choices: [
-          { text: "Achei na escola com uma foto e esse símbolo de borboleta.", next: 1, trust: +15 },
-          { text: "Você conhece algo chamado 'Projeto Asas'?", next: 2, trust: +10 }
+          { text: "Achei na escola! Tem uma foto com símbolo de borboleta.", next: 1, trust: +15 },
+          { text: "Você sabe o que foi o Projeto Asas?", next: 2, trust: +10 },
+          { text: "Você sempre desenha plantas e animais assim? (Papo cotidiano)", next: 4, trust: +10 }
         ]
       },
       {
-        text: "Nossa... essa borboleta é idêntica à dos arquivos antigos da AFESU!",
+        text: "Nossa... essa borboleta na foto é igualzinha à dos arquivos antigos da AFESU!",
         emotion: "surprised",
         clue: "foto_asas",
         choices: [
-          { text: "Sabe de quem era esse caderno?", next: 2, trust: +10 }
+          { text: "O que era esse projeto?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Era o Projeto Asas, de anos atrás. Reuniam histórias e sonhos das alunas.",
+        text: "Era o Projeto Asas, de anos atrás. As alunas escreviam sonhos e histórias pessoais para uma mostra.",
         emotion: "thoughtful",
         clue: "sabine_dep",
         choices: [
-          { text: "Por que foi interrompido?", next: 3, trust: +10 }
+          { text: "E por que parou do nada?", next: 3, trust: +10 }
         ]
       },
       {
-        text: "Alguns relatos pessoais foram compartilhados sem pedir permissão antes. Muita gente se sentiu exposta.",
+        text: "Alguns relatos foram expostos sem pedir permissão antes. Mesmo com boa intenção, muita gente se sentiu ferida.",
         emotion: "thoughtful",
         choices: [
-          { text: "Entendi... vou conversar com a Amelie e o Yudi também.", next: -1, trust: +10 }
+          { text: "Entendi... responsabilidade e consentimento importam muito.", next: -1, trust: +15 }
+        ]
+      },
+      {
+        text: "Amo biologia e natureza! Não sou nenhuma especialista, mas desenhar borboletas e flores me acalma nos intervalos.",
+        emotion: "neutral",
+        choices: [
+          { text: "Ficou lindo! Vamos continuar investigando o caderno.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -9727,34 +9736,42 @@ const DIALOGUES = {
   amelie: {
     stages: [
       {
-        text: "E aí, Laila. Tá parecendo personagem de RPG em missão secreta com esse caderno.",
+        text: "Mon dieu, Laila! Tá treinando pra ser detetive de RPG com esse caderno velho?",
         emotion: "neutral",
         choices: [
-          { text: "É sério, Amelie! Olha essa foto do Projeto Asas.", next: 1, trust: +15 },
-          { text: "O pessoal daqui lembra bem do que aconteceu?", next: 2, trust: +10 }
+          { text: "Olha essa foto com a borboleta, Amelie!", next: 1, trust: +15 },
+          { text: "Por que você tá falando com sotaque francês?", next: 4, trust: +10 },
+          { text: "O que você lembra do Projeto Asas?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Ah, o famoso Projeto Asas... Cada pessoa conta uma versão diferente dessa história.",
-        emotion: "thoughtful",
+        text: "Ok, confesso que isso parece pista de campanha secreta. É do antigo Projeto Asas.",
+        emotion: "surprised",
         clue: "amelie_dep",
         choices: [
-          { text: "Como assim versões diferentes?", next: 2, trust: +10 }
+          { text: "O pessoal lembra da mesma forma?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Uns achavam que mostrar as histórias ia inspirar outros alunos. Outros só sentiram que invadiram a privacidade deles.",
+        text: "Que nada! Uns diziam que mostrar as histórias inspirava a escola. Outros só sentiram que invadiram a privacidade.",
         emotion: "thoughtful",
         clue: "ata_asas",
         choices: [
-          { text: "Seu irmão Yudi sabe de alguma coisa?", next: 3, trust: +10 }
+          { text: "Seu irmão Yudi sabe de algo?", next: 3, trust: +10 }
         ]
       },
       {
-        text: "O Yudi lembra da bagunça que deu na época. Vai lá falar com ele, mas não conta que eu mandei.",
+        text: "O Yudi lembra bem da confusão na época. Ele trabalha em home office aqui perto, vai lá trocar uma ideia com ele.",
         emotion: "neutral",
         choices: [
-          { text: "Pode deixar, Amelie!", next: -1, trust: +10 }
+          { text: "Valeu, Amelie!", next: -1, trust: +10 }
+        ]
+      },
+      {
+        text: "Avec plaisir! Tô ensaiando a voz do meu anão francês pro RPG de sexta. Acha que tá convincente?",
+        emotion: "neutral",
+        choices: [
+          { text: "Tá ótimo! Haha, depois me conta mais da campanha.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -9762,44 +9779,33 @@ const DIALOGUES = {
   yudi: {
     stages: [
       {
-        text: "Fala, Laila! A Amelie te mandou aqui, né? Esse caderno é do antigo Projeto Asas.",
+        text: "Fala, Laila! Dei uma pausa do trabalho remoto pra tomar um ar. A Amelie te mandou aqui?",
         emotion: "neutral",
         choices: [
-          { text: "Sim! O que realmente aconteceu naquela época?", next: 1, trust: +15 }
+          { text: "Sim! Ela disse que você lembra do Projeto Asas.", next: 1, trust: +15 },
+          { text: "Que som você tá ouvindo? (Papo cotidiano)", next: 3, trust: +10 }
         ]
       },
       {
-        text: "Não teve vilão, sabe? Só falta de cuidado. Divulgaram histórias pessoais sem consentimento e a confiança quebrou.",
+        text: "Lembro sim. Como não estudo aqui na escola só de meninas, eu via de fora pela Amelie.",
         emotion: "thoughtful",
         clue: "davi_dep",
         choices: [
-          { text: "Por isso os registros ficaram incompletos...", next: 2, trust: +10 }
+          { text: "O que deu errado naquele projeto?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Exato. O projeto parou, mas o que ficou foi a lição sobre respeito e responsabilidade.",
-        emotion: "neutral",
-        choices: [
-          { text: "Obrigada, Yudi. Agora tudo faz sentido.", next: -1, trust: +15 }
-        ]
-      }
-    ]
-  },
-  helena: {
-    stages: [
-      {
-        text: "Laila, fico feliz que tenha encontrado os registros do Projeto Asas.",
-        emotion: "neutral",
-        choices: [
-          { text: "Professora, o que a escola aprendeu com isso?", next: 1, trust: +15 }
-        ]
-      },
-      {
-        text: "Que dar voz às pessoas exige confiança e consentimento. Toda história merece ser cuidada.",
+        text: "Não teve vilão. Só faltou combinar os limites: boas intenções não apagam o peso de expor alguém sem consentimento.",
         emotion: "thoughtful",
-        clue: "helena_dep",
         choices: [
-          { text: "Obrigada, professora.", next: -1, trust: +10 }
+          { text: "Isso explica por que os registros ficaram incompletos. Valeu, Yudi!", next: -1, trust: +15 }
+        ]
+      },
+      {
+        text: "Tô ouvindo um rock clássico enquanto organizo umas fichas de RPG de mesa! Ajuda a clarear a mente.",
+        emotion: "neutral",
+        choices: [
+          { text: "Boa playlist! Qualquer coisa volto pra gente pensar nas pistas.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -9807,18 +9813,60 @@ const DIALOGUES = {
   carol: {
     stages: [
       {
-        text: "Oi, Laila! Na praça todo mundo comentava sobre os sonhos do Projeto Asas.",
-        emotion: "neutral",
+        text: "Menina, você não sabe! Dizem que esse caderno sumiu misteriosamente num dia de chuva na AFESU...",
+        emotion: "surprised",
         choices: [
-          { text: "Você lembra por que acabou?", next: 1, trust: +10 }
+          { text: "Sério? Quem te contou isso?", next: 1, trust: +10 },
+          { text: "E sobre as histórias do Projeto Asas?", next: 2, trust: +10 },
+          { text: "Como tá sua semana de provas? (Papo cotidiano)", next: 4, trust: +5 }
         ]
       },
       {
-        text: "Faltou combinar direito o que podia ser mostrado. Mas a ideia original era linda.",
-        emotion: "thoughtful",
+        text: "Ah, ouvi comentarem no corredor... Não sei, só sei que foi assim!",
+        emotion: "neutral",
         clue: "carol_dep",
         choices: [
-          { text: "Valeu, Carol!", next: -1, trust: +5 }
+          { text: "Acho que isso é boato, Carol...", next: 3, trust: +10 }
+        ]
+      },
+      {
+        text: "Dizem que tinha até carta secreta escondida! Mas cada um aumenta um ponto, né? Não sei, só sei que foi assim!",
+        emotion: "thoughtful",
+        choices: [
+          { text: "Melhor eu checar os fatos com a Sabine e a Prof. Helena.", next: -1, trust: +5 }
+        ]
+      },
+      {
+        text: "Tá bom, confesso que alguns boatos meus estavam errados! É engraçado como fofoca cresce quando falta informação.",
+        emotion: "neutral",
+        choices: [
+          { text: "Haha, pelo menos você admite! Valeu, Carol.", next: -1, trust: +10 }
+        ]
+      },
+      {
+        text: "Correria total com os trabalhos da escola! Mas sempre sobra um tempinho pra saber das novidades.",
+        emotion: "neutral",
+        choices: [
+          { text: "Bons estudos pra gente!", next: -1, trust: +5 }
+        ]
+      }
+    ]
+  },
+  helena: {
+    stages: [
+      {
+        text: "Olá, Laila. Vi que encontrou o antigo caderno do Projeto Asas.",
+        emotion: "neutral",
+        choices: [
+          { text: "Professora, por que o projeto foi interrompido?", next: 1, trust: +15 }
+        ]
+      },
+      {
+        text: "Queríamos dar visibilidade às alunas, mas erramos ao não garantir consentimento claro. O que ficou foi o dever de respeitar cada história.",
+        emotion: "thoughtful",
+        clue: "helena_dep",
+        choices: [
+          { text: "Obrigada por compartilhar essa perspectiva, professora.", next: -1, trust: +15 }
         ]
       }
     ]
@@ -9826,10 +9874,10 @@ const DIALOGUES = {
   davi: {
     stages: [
       {
-        text: "E aí, Laila! Achei uns papéis antigos da biblioteca sobre o Projeto Asas.",
+        text: "E aí, Laila! Achei uns registros antigos na biblioteca sobre o Projeto Asas.",
         emotion: "neutral",
         choices: [
-          { text: "Valeu, Davi! Isso ajuda muito.", next: -1, trust: +10 }
+          { text: "Valeu, Davi! Vai ajudar a entender tudo.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -10638,12 +10686,17 @@ function showLocationNotif(msg) {
   locNotifTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
 }
 
+let timeTickAccum = 0;
 function updateTime(dt) {
   if (!GAME.timePaused) {
-    GAME.gameTime += dt * 4;
-    if (GAME.gameTime >= 24 * 60) {
-      GAME.gameTime -= 24 * 60;
-      GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+    timeTickAccum += dt;
+    if (timeTickAccum >= 10) {
+      timeTickAccum -= 10;
+      GAME.gameTime += 10;
+      if (GAME.gameTime >= 24 * 60) {
+        GAME.gameTime -= 24 * 60;
+        GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+      }
     }
   }
   const hrs = Math.floor(GAME.gameTime / 60);
@@ -10670,12 +10723,13 @@ function updateMinimap() {
   const pz = player.position.z;
 
   // Update current location & discover zones
+  if (px > -40 || pz > -44) markObjectiveDone('leave_home');
   let locName = 'Ruas da Cidade';
   ZONES.forEach(z => {
     if (Math.abs(px - z.x) < z.w / 2 + 4 && Math.abs(pz - z.z) < z.d / 2 + 4) {
       locName = z.name;
       GAME.discoveredLocations.add(z.id);
-      if (z.id === 'instituto') markObjectiveDone('goto_inst');
+      if (z.id === 'instituto') { markObjectiveDone('leave_home'); markObjectiveDone('goto_inst'); }
     }
   });
   GAME.currentLocation = locName;
