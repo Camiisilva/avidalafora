@@ -3652,12 +3652,13 @@ function createProtagonistHouse(zone) {
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 3.8, 8), woodDarkerMat);
   trunk.position.set(0, 1.9, 0);
   treeGroup.add(trunk);
+  const greenTreeMat = new THREE.MeshLambertMaterial({ color: 0x5da84f });
   [
     { y: 3.8, r: 2.4, scY: 0.8 },
     { y: 4.8, r: 2.1, scY: 0.9 },
     { y: 5.6, r: 1.5, scY: 0.85 }
   ].forEach(layer => {
-    const foliage = new THREE.Mesh(new THREE.SphereGeometry(layer.r, 12, 10), cherryBlossomMat);
+    const foliage = new THREE.Mesh(new THREE.SphereGeometry(layer.r, 12, 10), greenTreeMat);
     foliage.position.set(0, layer.y, 0);
     foliage.scale.set(1.1, layer.scY, 1.05);
     treeGroup.add(foliage);
@@ -11182,7 +11183,9 @@ function startGame(loadSaveData) {
 
   document.getElementById('hud').style.display = 'block';
   if (player) {
-    camState.yaw = player.rotation.y + Math.PI / 2;
+    camState.yaw = player.rotation.y + Math.PI * 0.85;
+    camState.pitch = 0.28;
+    camState.distance = 11.5;
     camState.currentPos.set(
       player.position.x + Math.sin(camState.yaw) * camState.distance * Math.cos(camState.pitch),
       player.position.y + Math.sin(camState.pitch) * camState.distance + 1.9,
