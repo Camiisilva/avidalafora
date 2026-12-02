@@ -9227,6 +9227,8 @@ function initInput() {
         toggleInvPanel();
       } else if ((code === 'KeyP' || key === 'p') && !GAME.dialogueActive && GAME.state === 'playing') {
         togglePhone();
+      } else if ((code === 'KeyM' || key === 'm') && !GAME.dialogueActive && GAME.state === 'playing') {
+        if (typeof toggleMap === 'function') toggleMap();
       } else if ((code === 'KeyT' || key === 't') && !GAME.dialogueActive && GAME.state === 'playing') {
         trySkipToMorning();
       } else if ((code === 'Space' || key === ' ') && !GAME.dialogueActive && GAME.state === 'playing') {
@@ -11179,6 +11181,14 @@ function startGame(loadSaveData) {
   buildProtagonistModel();
 
   document.getElementById('hud').style.display = 'block';
+  if (player) {
+    camState.yaw = player.rotation.y + Math.PI / 2;
+    camState.currentPos.set(
+      player.position.x + Math.sin(camState.yaw) * camState.distance * Math.cos(camState.pitch),
+      player.position.y + Math.sin(camState.pitch) * camState.distance + 1.9,
+      player.position.z + Math.cos(camState.yaw) * camState.distance * Math.cos(camState.pitch)
+    );
+  }
   initHUD();
   renderObjectives();
   updateClueCounter();
