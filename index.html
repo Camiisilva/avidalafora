@@ -2247,6 +2247,7 @@ button { font-family: inherit; }
 
 <!-- Three.js r128 Browser CDNs -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="assets/audio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
@@ -2282,12 +2283,16 @@ const GAME = {
     'Capítulo 3 — O Que Ficou'
   ],
   objectives: [
-    { id:'leave_home', chapter:1, text:'Sair de casa e ir para a escola (AFESU Veleiros)', done:false },
-    { id:'goto_inst',  chapter:1, text:'Entrar na AFESU Veleiros e achar o caderno', done:false },
-    { id:'talk3',      chapter:1, text:'Conversar com Sabine e Amelie na escola', done:false },
-    { id:'find2clues', chapter:2, text:'Investigar o registro antigo do Projeto Asas', done:false },
-    { id:'connect',    chapter:3, text:'Conectar as perspectivas no quadro de Conexões', done:false },
-    { id:'solve',      chapter:3, text:'Concluir a história do Projeto Asas', done:false },
+    { id:'leave_home',       chapter:1, text:'Saia de casa.', done:false },
+    { id:'goto_inst',        chapter:1, text:'Vá até a AFESU.', done:false },
+    { id:'see_school',       chapter:1, text:'Veja o que há de novo na escola.', done:false },
+    { id:'find_notebook',    chapter:1, text:'Encontre o caderno.', done:false },
+    { id:'discover_notebook',chapter:1, text:'Descubra o que é esse caderno.', done:false },
+    { id:'talk_cap1',        chapter:1, text:'Converse com Sabine e Amelie.', done:false },
+    { id:'find2clues',       chapter:2, text:'Investigue os registros do Projeto Asas.', done:false },
+    { id:'talk_cap2',        chapter:2, text:'Converse com Yudi e Prof. Helena.', done:false },
+    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro de Conexões.', done:false },
+    { id:'solve',            chapter:3, text:'Conclua a história do Projeto Asas.', done:false },
   ],
   talkCount: 0,
   physicalClueCount: 0,
@@ -2450,7 +2455,7 @@ const ZONES = [
   { id:'instituto', name:'AFESU Veleiros',       x: 20, z:-55, w:36, d:24, color:0x4a6fa5, height:10, type:'building' },
   { id:'biblioteca',name:'Biblioteca',           x: 55, z:  5, w:20, d:24, color:0x5c4a8a, height:14, type:'building' },
   { id:'cafeteria', name:'Cafeteria Aurora',     x:-55, z:  5, w:18, d:16, color:0xc84b11, height:6,  type:'building' },
-  { id:'praca',     name:'Praça Central',        x:  0, z: 10, w:30, d:24, color:0x2d6a2d, height:0.3,type:'park' },
+  { id:'praca',     name:'Praça Central',        x:  0, z: 18, w:30, d:20, color:0x2d6a2d, height:0.3,type:'park' },
   { id:'centro',    name:'Centro da Cidade',     x:  0, z:-25, w:26, d:20, color:0x3a3a5c, height:8,  type:'building' },
 ];
 
@@ -2532,8 +2537,7 @@ function createWorld() {
   // Extra city buildings for decoration
   createExtraBuildings();
 
-  // Decorative plaza terrace & warm street lamps for main menu spawn
-  createMenuPlaza();
+  // MenuPlaza desativada para não sobrepor a Praça Central
 
   // Trees along roads
   createTrees();
@@ -8657,7 +8661,7 @@ function getGroundHeight(x, z) {
   }
 
   // 7. Praça Central (Grama da praça)
-  if (x >= -15.0 && x <= 15.0 && z >= -2.0 && z <= 22.0) {
+  if (x >= -15.0 && x <= 15.0 && z >= 8.0 && z <= 28.0) {
     return 0.05;
   }
 
@@ -9262,6 +9266,7 @@ function collectClue(clueId) {
   }
 
   updateClueCounter();
+  if (window.gameAudio) window.gameAudio.playClueCollect();
   showCluePickup(def.name, def.icon);
   addPhoneNote(`Pista coletada: ${def.name}`, def.desc);
   autoSave();
@@ -10167,6 +10172,38 @@ function drawCharacterPortrait(charId, emotion = 'neutral') {
   ctx.strokeRect(1, 1, w - 2, h - 2);
 }
 
+function startDialogue(npc) {
+  if (!npc) return;
+  if (window.gameAudio) window.gameAudio.playTone(440, 0.08, 'sine', 0.07);
+  GAME.dialogueActive = true;
+  GAME.state = 'dialogue';
+  resetInputKeys();
+
+  const panel = document.getElementById('dialogue-panel');
+  if (panel) panel.style.display = 'block';
+
+  const charId = npc.id || (npc.def && npc.def.id) || 'npc';
+  const charName = npc.name || (npc.def && npc.def.name) || 'Personagem';
+  const roleTitle = (charId === 'sabine') ? 'Colega • AFESU' :
+                    (charId === 'amelie') ? 'Amiga • AFESU' :
+                    (charId === 'yudi')   ? 'Irmão da Amelie' :
+                    (charId === 'helena') ? 'Professora' :
+                    (charId === 'carol')  ? 'Estudante' : 'AFESU Veleiros';
+
+  const badge = document.getElementById('dlg-portrait-badge');
+  if (badge) badge.textContent = charName.toUpperCase();
+  const tag = document.getElementById('dlg-status-tag');
+  if (tag) tag.textContent = roleTitle;
+  const nameEl = document.getElementById('dlg-name');
+  if (nameEl) nameEl.textContent = charName;
+
+  if (typeof drawCharacterPortrait === 'function') {
+    drawCharacterPortrait(charId, 'neutral');
+  }
+
+  showDialogueStage(npc, npc.dialogueState || 0);
+}
+
 function showDialogueStage(npc, stageIdx) {
   const dialogue = DIALOGUES[npc.id];
   if (!dialogue) { closeDialogue(); return; }
@@ -10248,6 +10285,7 @@ let draggingNode = null;
 function toggleInvPanel() {
   GAME.invOpen = !GAME.invOpen;
   const panel = document.getElementById('inv-panel');
+  if (window.gameAudio) window.gameAudio.playTone(580, 0.06, 'sine', 0.05);
   panel.style.display = GAME.invOpen ? 'flex' : 'none';
   resetInputKeys();
   if (GAME.invOpen) {
@@ -10538,6 +10576,18 @@ const CANONICAL_LINKS = [
   }
 ];
 
+let gameAudio = null;
+function ensureAudio() {
+  if (!gameAudio && typeof AudioManager !== 'undefined') {
+    gameAudio = new AudioManager();
+    gameAudio.init();
+    window.gameAudio = gameAudio;
+  }
+  if (gameAudio) gameAudio.resume();
+}
+window.addEventListener('pointerdown', ensureAudio, { once: true });
+window.addEventListener('keydown', ensureAudio, { once: true });
+
 function initHUD() {
   const btnMap = document.getElementById('hud-btn-map');
   if (btnMap) btnMap.onclick = () => { if (typeof toggleMap === 'function') toggleMap(); else openCityMap(); };
@@ -10642,6 +10692,7 @@ function showChapterBanner(chNum) {
   const parts = full.split(' — ');
   if (kicker) kicker.textContent = parts[0] || ('CAPÍTULO ' + chNum);
   if (title) title.textContent = parts[1] || full;
+  if (window.gameAudio) window.gameAudio.playDiscovery();
   el.classList.add('visible');
   if (chapterBannerTimer) clearTimeout(chapterBannerTimer);
   chapterBannerTimer = setTimeout(() => el.classList.remove('visible'), 3200);
@@ -10729,7 +10780,7 @@ function updateMinimap() {
     if (Math.abs(px - z.x) < z.w / 2 + 4 && Math.abs(pz - z.z) < z.d / 2 + 4) {
       locName = z.name;
       GAME.discoveredLocations.add(z.id);
-      if (z.id === 'instituto') { markObjectiveDone('leave_home'); markObjectiveDone('goto_inst'); }
+      if (z.id === 'instituto') { markObjectiveDone('leave_home'); markObjectiveDone('goto_inst'); if (pz < -48) markObjectiveDone('see_school'); }
     }
   });
   GAME.currentLocation = locName;
@@ -10886,6 +10937,7 @@ window.closePhone = closePhone;
 function togglePhone(startScreen) {
   GAME.phoneOpen = !GAME.phoneOpen;
   const ui = document.getElementById('phone-ui');
+  if (window.gameAudio) window.gameAudio.playTone(620, 0.06, 'sine', 0.05);
   if (ui) ui.style.display = GAME.phoneOpen ? 'flex' : 'none';
   resetInputKeys();
   if (GAME.phoneOpen) {
