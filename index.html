@@ -8699,16 +8699,7 @@ function updatePlayer(dt) {
   const isMoving = moveDir.lengthSq() > 0.0001;
   player.userData.isMoving = isMoving;
 
-  if (isMoving && player.userData.isGrounded !== false) {
-    player.userData._stepTimer = (player.userData._stepTimer || 0) + dt;
-    if (player.userData._stepTimer >= (INPUT.keys.shift ? 0.28 : 0.38)) {
-      player.userData._stepTimer = 0;
-      if (typeof gameAudio !== 'undefined' && gameAudio && gameAudio.playFootstep) {
-        gameAudio.resume();
-        gameAudio.playFootstep();
-      }
-    }
-  }
+  if (isMoving) {
     moveDir.normalize().multiplyScalar(speed * dt);
     const newPos = player.position.clone().add(moveDir);
 
