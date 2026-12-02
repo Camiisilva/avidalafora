@@ -1743,8 +1743,8 @@ button { font-family: inherit; }
 
 <!-- HUD -->
 <div id="hud">
-  <!-- Sims-Inspired Top Bar: Clock, Map (M), Phone (P), Clues (I) -->
-  <div id="sims-top-hud" style="position:fixed; top:14px; right:16px; z-index:9999; display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:22px; background:rgba(28, 16, 46, 0.92); border:1px solid rgba(255, 126, 95, 0.55); box-shadow:0 4px 16px rgba(0,0,0,0.45); color:#f7f2ff; font-size:0.80rem; font-weight:700; backdrop-filter:blur(6px); pointer-events:auto;">
+  <!-- Sims-Inspired Top Bar: Clock, Map (M), Phone (P), Clues (I) - Centered cleanly below top HUD row -->
+  <div id="sims-top-hud" style="position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; align-items:center; gap:10px; padding:6px 16px; border-radius:22px; background:rgba(22, 12, 38, 0.94); border:1.5px solid rgba(255, 126, 95, 0.6); box-shadow:0 4px 18px rgba(0,0,0,0.5); color:#ffffff; font-size:0.80rem; font-weight:700; backdrop-filter:blur(6px); pointer-events:auto;">
     <span style="color:#ffb38a;">🌅</span>
     <span id="hud-clock-time">17:30</span>
     <span style="opacity:0.4;">•</span>
@@ -1753,18 +1753,16 @@ button { font-family: inherit; }
     <button onclick="if(window.togglePhone) togglePhone();" title="Celular (P)" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,179,138,0.35); color:#fff; border-radius:14px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">📱 Celular (P)</button>
     <button onclick="if(window.toggleInvPanel) toggleInvPanel();" title="Pistas (I)" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,179,138,0.35); color:#fff; border-radius:14px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔎 Pistas (I)</button>
   </div>
-  <!-- Closable Bottom Controls Tutorial Bar -->
-  <div id="controls-tutorial-bar" style="position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; padding:9px 16px; border-radius:14px; background:rgba(28, 16, 46, 0.92); border:1px solid rgba(255, 126, 95, 0.55); box-shadow:0 6px 20px rgba(0,0,0,0.45); color:#f7f2ff; font-size:0.78rem; backdrop-filter:blur(6px); max-width:94vw; pointer-events:auto;">
-    <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas <em style="color:#ffb38a;">(a câmera acompanha você)</em></span>
-    <span style="opacity:0.45;">|</span>
-    <span><strong>Correr:</strong> Shift &nbsp;|&nbsp; <strong>Pular:</strong> Espaço</span>
-    <span style="opacity:0.45;">|</span>
-    <span><strong>Interagir:</strong> E</span>
-    <span style="opacity:0.45;">|</span>
-    <span><strong>Zoom:</strong> Roda do Mouse (Scroll)</span>
-    <span style="opacity:0.45;">|</span>
-    <span><strong>Pistas / Celular / Mapa:</strong> I / P / M</span>
-    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-left:4px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:8px; padding:4px 12px; font-size:0.75rem; font-weight:700; cursor:pointer;">Tudo bem!</button>
+  <!-- Closable Medium Centered Controls Tutorial Popup -->
+  <div id="controls-tutorial-bar" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 22px; border-radius:16px; background:rgba(22, 12, 38, 0.95); border:1.5px solid rgba(255, 126, 95, 0.65); box-shadow:0 8px 28px rgba(0,0,0,0.55); color:#ffffff; font-size:0.82rem; line-height:1.45; backdrop-filter:blur(8px); max-width:540px; width:90vw; text-align:center; pointer-events:auto;">
+    <div style="font-weight:800; color:#ffb38a; font-size:0.88rem; letter-spacing:0.3px;">🎮 Controles do Jogo</div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px;">
+      <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas</span>
+      <span><strong>Correr:</strong> Shift &nbsp;|&nbsp; <strong>Pular:</strong> Espaço</span>
+      <span><strong>Interagir:</strong> E &nbsp;|&nbsp; <strong>Zoom:</strong> Scroll</span>
+      <span><strong>Mapa / Celular / Pistas:</strong> M / P / I</span>
+    </div>
+    <button id="btn-close-controls-tutorial" onclick="document.getElementById('controls-tutorial-bar').style.display='none'; document.getElementById('btn-reopen-controls-tutorial').style.display='flex';" style="margin-top:2px; background:linear-gradient(135deg,#ff7e5f,#e0569c); color:#fff; border:none; border-radius:10px; padding:6px 18px; font-size:0.80rem; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(224,86,156,0.4);">Tudo bem!</button>
   </div>
   <button id="btn-reopen-controls-tutorial" title="Mostrar Controles" onclick="document.getElementById('controls-tutorial-bar').style.display='flex'; this.style.display='none';" style="position:fixed; bottom:14px; right:14px; z-index:120; display:none; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.55); color:#ffb38a; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">?</button>
   <div id="hud-avatar-card">
