@@ -1154,6 +1154,29 @@ button { font-family: inherit; }
   backdrop-filter: blur(16px);
   opacity: 0; transition: opacity 0.4s ease;
 }
+#chapter-banner {
+  position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
+  z-index: 270; pointer-events: none; text-align: center;
+  padding: 20px 42px; border-radius: 20px;
+  background: linear-gradient(145deg, rgba(32, 12, 48, 0.90), rgba(16, 6, 26, 0.94));
+  border: 1.5px solid rgba(254, 180, 123, 0.55);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.7), 0 0 32px rgba(255, 126, 95, 0.30);
+  backdrop-filter: blur(12px);
+  opacity: 0; transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#chapter-banner.visible {
+  opacity: 1; transform: translate(-50%, -50%) scale(1);
+}
+#chapter-banner .ch-kicker {
+  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; color: #FEB47B; margin-bottom: 6px;
+}
+#chapter-banner .ch-title {
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem); font-weight: 900; letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #ff4da6, #FF7E5F, #FEB47B);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
 #location-notif {
   position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
   z-index: 85; pointer-events: none;
@@ -2041,6 +2064,7 @@ button { font-family: inherit; }
 <div id="clue-flash"></div>
 <div id="clue-pickup-msg"></div>
 <div id="location-notif"></div>
+<div id="chapter-banner"><div class="ch-kicker" id="ch-banner-kicker">CAPÍTULO 1</div><div class="ch-title" id="ch-banner-title">O Que Encontramos</div></div>
 
 <!-- DIALOGUE PANEL -->
 <div id="dialogue-panel">
@@ -2258,11 +2282,11 @@ const GAME = {
     'Capítulo 3 — O Que Ficou'
   ],
   objectives: [
-    { id:'goto_inst',  text:'Cap. 1: Ir à AFESU Veleiros e achar o caderno com a foto', done:false },
-    { id:'talk3',      text:'Cap. 1: Conversar com Sabine e Amelie sobre a borboleta', done:false },
-    { id:'find2clues', text:'Cap. 2: Investigar o registro antigo do Projeto Asas', done:false },
-    { id:'connect',    text:'Cap. 3: Conectar as perspectivas no quadro de Conexões', done:false },
-    { id:'solve',      text:'Cap. 3: Compreender o que ficou do Projeto Asas', done:false },
+    { id:'goto_inst',  chapter:1, text:'Vá até a escola (AFESU Veleiros)', done:false },
+    { id:'talk3',      chapter:1, text:'Converse com Sabine e Amelie no pátio', done:false },
+    { id:'find2clues', chapter:2, text:'Investigue o registro antigo do Projeto Asas', done:false },
+    { id:'connect',    chapter:3, text:'Conecte as perspectivas no quadro de Conexões', done:false },
+    { id:'solve',      chapter:3, text:'Conclua o que ficou do Projeto Asas', done:false },
   ],
   talkCount: 0,
   physicalClueCount: 0,
@@ -8854,9 +8878,9 @@ function checkZone() {
 // ============================================================
 const NPC_DEFS = [
   // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie, 3. Yudi
-  { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x: -55, z:   5, patrols:[{x:-55,z:5},{x:-48,z:10},{x:-55,z:15}] },
-  { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  55, z: -55, patrols:[{x:55,z:-55},{x:48,z:-48},{x:55,z:-42}] },
-  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x: -18, z:  12, patrols:[{x:-18,z:12},{x:-12,z:14},{x:-18,z:18}] },
+  { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x:  15, z: -44, patrols:[{x:15,z:-44},{x:19,z:-44},{x:16,z:-48}] },
+  { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  25, z: -48, patrols:[{x:25,z:-48},{x:22,z:-51},{x:27,z:-49}] },
+  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x:  10, z: -43, patrols:[{x:10,z:-43},{x:12,z:-46},{x:9,z:-44}] },
   { id:'helena',  name:'Prof. Helena', color:0x7788aa, initial:'H', x:  20, z: -55, patrols:[{x:20,z:-55},{x:26,z:-48},{x:20,z:-45}] },
   { id:'carol',   name:'Carol',        color:0xd48b38, initial:'C', x:  -8, z:  12, patrols:[{x:-8,z:12},{x:-5,z:16},{x:-10,z:14}] },
   { id:'davi',    name:'Davi',         color:0x2d7a3a, initial:'D', x:   0, z: -25, patrols:[{x:0,z:-25},{x:6,z:-20},{x:-6,z:-20}] },
@@ -10553,15 +10577,35 @@ function openCityMap() {
   }
 }
 
+let chapterBannerTimer = null;
+function showChapterBanner(chNum) {
+  const el = document.getElementById('chapter-banner');
+  const kicker = document.getElementById('ch-banner-kicker');
+  const title = document.getElementById('ch-banner-title');
+  if (!el || !GAME.chapterTitles) return;
+  const full = GAME.chapterTitles[chNum - 1] || '';
+  const parts = full.split(' — ');
+  if (kicker) kicker.textContent = parts[0] || ('CAPÍTULO ' + chNum);
+  if (title) title.textContent = parts[1] || full;
+  el.classList.add('visible');
+  if (chapterBannerTimer) clearTimeout(chapterBannerTimer);
+  chapterBannerTimer = setTimeout(() => el.classList.remove('visible'), 3200);
+}
+
 function renderObjectives() {
-  const doneCount = GAME.objectives.filter(o => o.done).length;
-  GAME.chapter = doneCount >= 3 ? 3 : (doneCount >= 2 ? 2 : 1);
+  const cap1Done = GAME.objectives.filter(o => o.chapter === 1).every(o => o.done);
+  const cap2Done = GAME.objectives.filter(o => o.chapter === 2).every(o => o.done);
+  const nextCh = cap1Done ? (cap2Done ? 3 : 2) : 1;
+  if (nextCh !== GAME.chapter) {
+    GAME.chapter = nextCh;
+    if (GAME.state === 'playing') showChapterBanner(GAME.chapter);
+  }
   const h4 = document.querySelector('#hud-objectives h4');
   if (h4 && GAME.chapterTitles) h4.textContent = '📖 ' + GAME.chapterTitles[GAME.chapter - 1];
   const list = document.getElementById('objectives-list');
   if (!list) return;
   list.innerHTML = '';
-  GAME.objectives.forEach(obj => {
+  GAME.objectives.filter(o => o.chapter === GAME.chapter).forEach(obj => {
     const div = document.createElement('div');
     div.className = 'obj-item' + (obj.done ? ' done' : '');
     div.innerHTML = '<span>' + (obj.done ? '✅' : '○') + '</span><span>' + obj.text + '</span>';
@@ -12027,6 +12071,7 @@ function startGame(loadSaveData) {
   initHUD();
   renderObjectives();
   updateClueCounter();
+  setTimeout(() => showChapterBanner(GAME.chapter || 1), 350);
 
   // Clear focused input elements so WASD and Arrow keys work immediately
   if (document.activeElement && document.activeElement.blur) {
