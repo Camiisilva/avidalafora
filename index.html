@@ -1765,7 +1765,7 @@ button { font-family: inherit; }
     <div class="time-val" id="hud-time">07:00</div>
     <div class="day-val"  id="hud-day">Segunda-feira</div>
   </div>
-  <div id="hud-location">Casa da Protagonista</div>
+  <div id="hud-location" style="display:none;">Casa da Laila</div>
   <div id="hud-objectives">
     <h4>🔍 Objetivos</h4>
     <div id="objectives-list"></div>
@@ -2165,7 +2165,7 @@ function onResize() {
 // 3. WORLD CREATION
 // ============================================================
 const ZONES = [
-  { id:'home',      name:'Casa da Protagonista', x:-54, z:-57, w:25, d:23, color:0xc4693b, height:6,  type:'building' },
+  { id:'home',      name:'Casa da Laila', x:-54, z:-57, w:25, d:23, color:0xc4693b, height:6,  type:'building' },
   { id:'instituto', name:'AFESU Veleiros',       x: 20, z:-55, w:36, d:24, color:0x4a6fa5, height:10, type:'building' },
   { id:'biblioteca',name:'Biblioteca',           x: 55, z:  5, w:20, d:24, color:0x5c4a8a, height:14, type:'building' },
   { id:'cafeteria', name:'Cafeteria Aurora',     x:-55, z:  5, w:18, d:16, color:0xc84b11, height:6,  type:'building' },
@@ -3691,7 +3691,7 @@ function createProtagonistHouse(zone) {
     col.position.set(cx, 2.0, cz);
     col.userData = {
       zoneId: 'home',
-      zoneName: 'Casa da Protagonista',
+      zoneName: 'Casa da Laila',
       collidable: true,
       w: cw,
       d: cd
@@ -9387,7 +9387,7 @@ function handleEscape() {
 }
 
 function trySkipToMorning() {
-  const inHome = GAME.currentLocation === 'Casa da Protagonista';
+  const inHome = GAME.currentLocation === 'Casa da Laila';
   if (inHome && GAME.state === 'playing') {
     GAME.gameTime = 7 * 60;
     GAME.day = (GAME.day + 1) % 7;
