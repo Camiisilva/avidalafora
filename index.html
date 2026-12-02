@@ -8399,7 +8399,7 @@ function updatePlayer(dt) {
   if (GAME.state !== 'playing') return;
 
   const speed = INPUT.keys.shift ? PLAYER_RUN_SPEED : PLAYER_SPEED;
-  const camYaw = camState.yaw;
+  const camYaw = (camState.yaw || 0) + (camState.lookOffsetYaw || 0);
 
   // Direction relative to camera view
   const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
@@ -9094,18 +9094,18 @@ function updateCamera(dt) {
                   (isInsideCafeteria ? Math.max(3.0, Math.min(camState.distance, 12.0)) : Math.max(3.0, Math.min(camState.distance, 28.0)));
   const camYOffset = isInsideHome ? 1.3 : 1.9;
 
-  // Smoothly align camera straight behind Laila so W/Up always walks straight without circling
+  // Smoothly align camera straight behind Laila
   const desiredYaw = player.rotation.y + Math.PI;
   const yawDiff = Math.atan2(Math.sin(desiredYaw - camState.yaw), Math.cos(desiredYaw - camState.yaw));
-  camState.yaw += yawDiff * 0.045;
+  camState.yaw += yawDiff * 0.055;
 
   const isMoving = INPUT.keys.w || INPUT.keys.s || INPUT.keys.a || INPUT.keys.d ||
                    INPUT.keys.up || INPUT.keys.down || INPUT.keys.left || INPUT.keys.right;
   if (!camState.isDragging && isMoving && camState.lookOffsetYaw) {
-    camState.lookOffsetYaw *= 0.94;
+    camState.lookOffsetYaw *= 0.92;
   }
 
-  const activeYaw = camState.yaw + (camState.lookOffsetYaw || 0);
+  const activeYaw = (camState.yaw || 0) + (camState.lookOffsetYaw || 0);
   const targetX = px + Math.sin(activeYaw) * effDist * Math.cos(camState.pitch);
   let targetY = py + Math.sin(camState.pitch) * effDist + camYOffset;
   const targetZ = pz + Math.cos(activeYaw) * effDist * Math.cos(camState.pitch);
@@ -9114,8 +9114,8 @@ function updateCamera(dt) {
   const minGroundY = getGroundHeight(targetX, targetZ) + 0.6;
   if (targetY < minGroundY) targetY = minGroundY;
 
-  // Smooth, buttery camera follow
-  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.085);
+  // Smooth camera follow
+  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.12);
   camera.position.copy(camState.currentPos);
   camera.lookAt(px, py + (isInsideHome ? 1.05 : 1.4), pz);
 
