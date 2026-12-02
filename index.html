@@ -9181,7 +9181,7 @@ function updateNPCs(dt, gameMin) {
 // ============================================================
 const CLUE_DEFS = [
   // Pistas físicas do Projeto Asas
-  { id:'foto_asas',   name:'Fotografia de 5 Anos Atrás', desc:'Foto autêntica das estudantes fundadoras do Projeto Asas com a frase: "Nem toda história termina quando deixam de contá-la."', icon:'📷', x:26.2, z:-38.2, physical:true },
+  { id:'foto_asas',   name:'Fotografia de 5 Anos Atrás', desc:'Foto autêntica das estudantes fundadoras do Projeto Asas com a frase: "Nem toda história termina quando deixam de contá-la."', icon:'📷', x:28.5, z:-41.5, physical:true },
   { id:'carta_asas',  name:'Edital do Projeto Asas',     desc:'Documento arquivado no mural da AFESU detalhando a iniciativa de valorização e transformação social.',                         icon:'📄', x:24.0, z:-46.0, physical:true },
   { id:'ata_asas',    name:'Ata Histórica Preservada',   desc:'Registro da reunião onde o grupo decidiu pausar a apresentação pública por respeito à privacidade das participantes.',       icon:'📜', x:55.0, z:2.0,   physical:true },
   { id:'simbolo_borb',name:'Emblema da Borboleta',       desc:'Símbolo do Projeto Asas em relevo dourado representando metamorfose, memória e empatia.',                                     icon:'🦋', x:-48.0, z:12.0,  physical:true },
@@ -12054,7 +12054,8 @@ function createIntroNotebook() {
   // Escala geral ligeiramente maior (mais presença)
   notebookMesh.scale.set(1.35, 1.35, 1.35);
 
-  notebookMesh.position.set(24.8, 0.88, -38.2);
+  const nbGroundY = (typeof getGroundHeight === 'function') ? getGroundHeight(24.8, -38.2) : 0.045;
+  notebookMesh.position.set(24.8, nbGroundY + 0.01, -38.2);
   notebookMesh.rotation.y = 0.25;
   scene.add(notebookMesh);
 }
@@ -12102,10 +12103,11 @@ function showIntroScene(stage) {
     camera.lookAt(24, 2, -42);
 
   } else if (stage === 3) {
-    // SCENE 3 — THE MYSTERY (Layla's Notebook close-up)
+    // SCENE 3 — THE MYSTERY (Layla's Notebook close-up on the ground)
     if (btnNext) btnNext.textContent = 'Continuar ▸';
-    camera.position.set(24.2, 1.6, -37.2);
-    camera.lookAt(24.8, 0.9, -38.2);
+    const nbGy = (typeof getGroundHeight === 'function') ? getGroundHeight(24.8, -38.2) : 0.045;
+    camera.position.set(24.2, nbGy + 0.95, -36.9);
+    camera.lookAt(24.8, nbGy + 0.06, -38.2);
 
     introMysteryLineIdx = 0;
     updateMysteryDialogueText();
