@@ -9001,12 +9001,7 @@ function createNPCs() {
         group.add(cardiganSide);
       });
 
-      // Detalhes da estampa de laranja no cardigan
-      [[-0.14, 1.34, 0.16], [0.14, 1.30, 0.16], [-0.12, 1.15, 0.16], [0.15, 1.12, 0.16]].forEach(([ox, oy, oz]) => {
-        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.028, 8), orangeDotMat);
-        dot.position.set(ox, oy, oz);
-        group.add(dot);
-      });
+      // (Sem manchas amarelas no uniforme branco da Amelie)
 
       // Calça roxo-violeta escura
       const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 10), purplePantsMat);
@@ -9186,7 +9181,7 @@ function updateNPCs(dt, gameMin) {
 // ============================================================
 const CLUE_DEFS = [
   // Pistas físicas do Projeto Asas
-  { id:'foto_asas',   name:'Fotografia de 5 Anos Atrás', desc:'Foto autêntica das estudantes fundadoras do Projeto Asas com a frase: "Nem toda história termina quando deixam de contá-la."', icon:'📷', x:24.8, z:-38.2, physical:true },
+  { id:'foto_asas',   name:'Fotografia de 5 Anos Atrás', desc:'Foto autêntica das estudantes fundadoras do Projeto Asas com a frase: "Nem toda história termina quando deixam de contá-la."', icon:'📷', x:26.2, z:-38.2, physical:true },
   { id:'carta_asas',  name:'Edital do Projeto Asas',     desc:'Documento arquivado no mural da AFESU detalhando a iniciativa de valorização e transformação social.',                         icon:'📄', x:24.0, z:-46.0, physical:true },
   { id:'ata_asas',    name:'Ata Histórica Preservada',   desc:'Registro da reunião onde o grupo decidiu pausar a apresentação pública por respeito à privacidade das participantes.',       icon:'📜', x:55.0, z:2.0,   physical:true },
   { id:'simbolo_borb',name:'Emblema da Borboleta',       desc:'Símbolo do Projeto Asas em relevo dourado representando metamorfose, memória e empatia.',                                     icon:'🦋', x:-48.0, z:12.0,  physical:true },
@@ -12055,11 +12050,6 @@ function createIntroNotebook() {
     ring.position.set(0, 0.068, -0.22 + i * 0.073);
     notebookMesh.add(ring);
   }
-
-  // Marcador de página rosa na lateral direita
-  const bookmark = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.008, 0.04), tabMat);
-  bookmark.position.set(0.47, 0.048, 0.06);
-  notebookMesh.add(bookmark);
 
   // Escala geral ligeiramente maior (mais presença)
   notebookMesh.scale.set(1.35, 1.35, 1.35);
