@@ -1770,23 +1770,23 @@ button { font-family: inherit; }
     <h4>🔍 Objetivos</h4>
     <div id="objectives-list"></div>
   </div>
-  <div id="hud-actions-bar">
-    <button class="hud-action-btn" id="hud-btn-map" title="Abrir Mapa (M)">🗺️ Mapa</button>
-    <button class="hud-action-btn" id="hud-btn-inv" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
-    <button class="hud-action-btn" id="hud-btn-connections" title="Quadro de Investigação">🔍 Conexões</button>
-    <button class="hud-action-btn" id="hud-btn-phone" title="Abrir Celular (P)">📱 Celular [P]</button>
+  <div id="hud-actions-bar" style="position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:95;">
+    <button class="hud-action-btn" id="hud-btn-map" onclick="if(typeof toggleMap==='function'){toggleMap();}else{if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'mapa\']')?.click();}" title="Abrir Mapa (M)">🗺️ Mapa</button>
+    <button class="hud-action-btn" id="hud-btn-inv" onclick="if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'pistas\']')?.click();" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
+    <button class="hud-action-btn" id="hud-btn-connections" onclick="if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'conexoes\']')?.click();" title="Quadro de Investigação">🔍 Conexões</button>
+    <button class="hud-action-btn" id="hud-btn-phone" onclick="if(typeof togglePhone==='function')togglePhone();" title="Abrir Celular (P)">📱 Celular [P]</button>
   </div>
   <div id="minimap"><canvas id="minimap-canvas" width="160" height="160"></canvas></div>
   <div id="interact-prompt">Pressione <span class="kbd">E</span> para interagir</div>
   <div id="clue-counter"><span id="clue-count">0</span> Pistas</div>
-  <div id="quick-teleport-bar" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:8px; background:rgba(44,21,59,0.92); padding:7px 16px; border-radius:24px; border:1px solid rgba(255,126,95,0.45); backdrop-filter:blur(8px); box-shadow:0 4px 20px rgba(0,0,0,0.5);">
-    <span style="font-size:0.75rem; color:#FEB47B; font-weight:700; margin-right:4px;">📍 Ir Rápido:</span>
-    <button onclick="teleportTo('instituto')" style="background:rgba(255,126,95,0.25); border:1px solid #FF7E5F; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">🏫 AFESU Veleiros</button>
-    <button onclick="teleportTo('biblioteca')" style="background:rgba(254,180,123,0.25); border:1px solid #FEB47B; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">📚 Biblioteca</button>
-    <button onclick="teleportTo('cafeteria')" style="background:rgba(200,75,17,0.3); border:1px solid #c84b11; color:#fff; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer; font-weight:700;">☕ Cafeteria</button>
-    <button onclick="teleportTo('home')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🏠 Casa</button>
-    <button onclick="teleportTo('praca')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🌳 Praça</button>
-    <button onclick="teleportTo('centro')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:14px; padding:5px 12px; font-size:0.75rem; cursor:pointer;">🏙️ Centro</button>
+  <div id="quick-teleport-bar" style="position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:5px; background:rgba(44,21,59,0.90); padding:4px 10px; border-radius:18px; border:1px solid rgba(255,126,95,0.45); backdrop-filter:blur(8px); box-shadow:0 4px 16px rgba(0,0,0,0.45);">
+    <span style="font-size:0.68rem; color:#FEB47B; font-weight:700; margin-right:2px;">📍 Ir Rápido:</span>
+    <button onclick="teleportTo('instituto')" style="background:rgba(255,126,95,0.25); border:1px solid #FF7E5F; color:#fff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:700;">🏫 AFESU</button>
+    <button onclick="teleportTo('biblioteca')" style="background:rgba(254,180,123,0.25); border:1px solid #FEB47B; color:#fff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:700;">📚 Biblioteca</button>
+    <button onclick="teleportTo('cafeteria')" style="background:rgba(200,75,17,0.3); border:1px solid #c84b11; color:#fff; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer; font-weight:700;">☕ Cafeteria</button>
+    <button onclick="teleportTo('home')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer;">🏠 Casa</button>
+    <button onclick="teleportTo('praca')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer;">🌳 Praça</button>
+    <button onclick="teleportTo('centro')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#ddd; border-radius:11px; padding:3px 8px; font-size:0.68rem; cursor:pointer;">🏙️ Centro</button>
   </div>
 </div>
 <div id="clue-flash"></div>
