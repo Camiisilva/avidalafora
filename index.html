@@ -9023,8 +9023,8 @@ function initCamera() {
     if (!camState.isDragging) return;
     const dx = e.clientX - camState.lastMX;
     const dy = e.clientY - camState.lastMY;
-    camState.lookOffsetYaw = Math.max(-2.2, Math.min(2.2, (camState.lookOffsetYaw || 0) - dx * 0.005));
-    camState.pitch = Math.max(0.15, Math.min(1.25, camState.pitch - dy * 0.005));
+    camState.lookOffsetYaw = Math.max(-1.4, Math.min(1.4, (camState.lookOffsetYaw || 0) - dx * 0.003));
+    camState.pitch = Math.max(0.18, Math.min(1.15, camState.pitch - dy * 0.003));
     camState.lastMX = e.clientX;
     camState.lastMY = e.clientY;
   });
@@ -9097,12 +9097,12 @@ function updateCamera(dt) {
   // Smoothly align camera straight behind Laila so W/Up always walks straight without circling
   const desiredYaw = player.rotation.y + Math.PI;
   const yawDiff = Math.atan2(Math.sin(desiredYaw - camState.yaw), Math.cos(desiredYaw - camState.yaw));
-  camState.yaw += yawDiff * 0.08;
+  camState.yaw += yawDiff * 0.045;
 
   const isMoving = INPUT.keys.w || INPUT.keys.s || INPUT.keys.a || INPUT.keys.d ||
                    INPUT.keys.up || INPUT.keys.down || INPUT.keys.left || INPUT.keys.right;
   if (!camState.isDragging && isMoving && camState.lookOffsetYaw) {
-    camState.lookOffsetYaw *= 0.88;
+    camState.lookOffsetYaw *= 0.94;
   }
 
   const activeYaw = camState.yaw + (camState.lookOffsetYaw || 0);
@@ -9114,8 +9114,8 @@ function updateCamera(dt) {
   const minGroundY = getGroundHeight(targetX, targetZ) + 0.6;
   if (targetY < minGroundY) targetY = minGroundY;
 
-  // Smooth, responsive camera follow
-  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.25);
+  // Smooth, buttery camera follow
+  camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.085);
   camera.position.copy(camState.currentPos);
   camera.lookAt(px, py + (isInsideHome ? 1.05 : 1.4), pz);
 
