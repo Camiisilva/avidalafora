@@ -1797,6 +1797,7 @@ button { font-family: inherit; }
 <div id="dialogue-panel">
   <div class="dlg-inner">
     <div class="dlg-portrait-card">
+      <img id="dlg-portrait-img" style="display:none; width:128px; height:150px; object-fit:cover; object-position:top center; border-radius:10px;" alt="Retrato" />
       <canvas id="dlg-portrait-canvas" width="128" height="150"></canvas>
       <div class="dlg-portrait-badge" id="dlg-portrait-badge">NPC</div>
     </div>
@@ -8596,9 +8597,10 @@ function checkZone() {
 // 5. NPC SYSTEM
 // ============================================================
 const NPC_DEFS = [
-  // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie
+  // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie, 3. Yudi
   { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x: -55, z:   5, patrols:[{x:-55,z:5},{x:-48,z:10},{x:-55,z:15}] },
   { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  55, z: -55, patrols:[{x:55,z:-55},{x:48,z:-48},{x:55,z:-42}] },
+  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x: -18, z:  12, patrols:[{x:-18,z:12},{x:-12,z:14},{x:-18,z:18}] },
   { id:'helena',  name:'Prof. Helena', color:0x7788aa, initial:'H', x:  20, z: -55, patrols:[{x:20,z:-55},{x:26,z:-48},{x:20,z:-45}] },
   { id:'carol',   name:'Carol',        color:0xd48b38, initial:'C', x:  -8, z:  12, patrols:[{x:-8,z:12},{x:-5,z:16},{x:-10,z:14}] },
   { id:'davi',    name:'Davi',         color:0x2d7a3a, initial:'D', x:   0, z: -25, patrols:[{x:0,z:-25},{x:6,z:-20},{x:-6,z:-20}] },
@@ -8612,6 +8614,7 @@ function createNPCs() {
 
     const isSabine = (def.id === 'sabine');
     const isAmelie = (def.id === 'amelie');
+    const isYudi   = (def.id === 'yudi');
 
     // Paletas de materiais fiéis às referências visuais
     const skinColor = isAmelie ? 0xfbf0e8 : (isSabine ? 0xf5dfd5 : 0xe8c7b0);
@@ -9628,7 +9631,22 @@ function startDialogue(npc) {
 // Suporta estados emocionais: neutral, curious, surprised, thoughtful
 // ============================================================
 function drawCharacterPortrait(charId, emotion = 'neutral') {
+  const img = document.getElementById('dlg-portrait-img');
   const canvas = document.getElementById('dlg-portrait-canvas');
+  const mainPortraits = {
+    laila: 'assets/portraits/laila.jpg',
+    sabine: 'assets/portraits/sabine.jpg',
+    amelie: 'assets/portraits/amelie.jpg',
+    yudi: 'assets/portraits/yudi.jpg'
+  };
+  if (img && canvas && mainPortraits[charId]) {
+    img.src = mainPortraits[charId];
+    img.style.display = 'block';
+    canvas.style.display = 'none';
+    return;
+  }
+  if (img) img.style.display = 'none';
+  if (canvas) canvas.style.display = 'block';
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
