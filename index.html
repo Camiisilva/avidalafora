@@ -10699,26 +10699,14 @@ function showChapterBanner(chNum) {
 }
 
 function renderObjectives() {
-  const cap1Done = GAME.objectives.filter(o => o.chapter === 1).every(o => o.done);
-  const cap2Done = GAME.objectives.filter(o => o.chapter === 2).every(o => o.done);
-  const nextCh = cap1Done ? (cap2Done ? 3 : 2) : 1;
-  if (nextCh !== GAME.chapter) {
-    GAME.chapter = nextCh;
-    if (GAME.state === 'playing') showChapterBanner(GAME.chapter);
-  }
-  const h4 = document.querySelector('#hud-objectives h4');
-  if (h4 && GAME.chapterTitles) h4.textContent = '📖 ' + GAME.chapterTitles[GAME.chapter - 1];
-  const list = document.getElementById('objectives-list');
-  if (!list) return;
-  list.innerHTML = '';
-  GAME.objectives.filter(o => o.chapter === GAME.chapter).forEach(obj => {
+  const cap1Done = const currentObj = GAME.objectives.find(o => !o.done);
+  if (currentObj) {
     const div = document.createElement('div');
-    div.className = 'obj-item' + (obj.done ? ' done' : '');
-    div.innerHTML = '<span>' + (obj.done ? '✅' : '○') + '</span><span>' + obj.text + '</span>';
+    div.className = 'obj-item';
+    div.innerHTML = '<span>▸</span><span>' + currentObj.text + '</span>';
     list.appendChild(div);
-  });
+  }
 }
-
 function markObjectiveDone(id) {
   const obj = GAME.objectives.find(o => o.id === id);
   if (obj && !obj.done) {
