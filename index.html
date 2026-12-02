@@ -7769,53 +7769,76 @@ function buildProtagonistModel() {
     crown.scale.set(1.03, 1.00, 0.90);
     hairGroup.add(crown);
 
-    // 2. Messy, rounded 3D half-up bun on the back-top + golden hair clip
+    // 2. High-top messy half-up bun (visible from front, side, and back like reference)
     [
-      [0, 0.30, -0.23, 0.13, hairMat],
-      [-0.07, 0.28, -0.25, 0.095, hairHighlightMat],
-      [0.07, 0.31, -0.21, 0.09, hairMat]
+      [0, 0.36, -0.13, 0.13, hairMat],
+      [-0.07, 0.34, -0.16, 0.095, hairHighlightMat],
+      [0.07, 0.35, -0.11, 0.09, hairMat],
+      [0, 0.42, -0.14, 0.085, hairHighlightMat]
     ].forEach(([bx, by, bz, br, bMat]) => {
       const bunPart = new THREE.Mesh(new THREE.SphereGeometry(br, 10, 10), bMat);
       bunPart.position.set(bx, by, bz);
       hairGroup.add(bunPart);
     });
-    const hairClip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.030, 0.03), goldMat);
-    hairClip.position.set(0.08, 0.23, -0.20);
-    hairClip.rotation.z = -0.25;
+    const hairClip = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.016, 6, 14), goldMat);
+    hairClip.position.set(0, 0.29, -0.13);
+    hairClip.rotation.x = Math.PI / 2 - 0.25;
     hairGroup.add(hairClip);
 
-    // 3. Soft rounded curtain bangs & side-swept locks (no sharp cones/spikes)
+    // 3. Center-parted wavy curtain bangs + spiral wavy locks framing the face & shoulders
     [-1, 1].forEach(side => {
-      const topSweep = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), hairHighlightMat);
-      topSweep.position.set(side * 0.14, 0.22, 0.14);
-      topSweep.scale.set(1.25, 0.75, 0.85);
-      topSweep.rotation.z = side * -0.35;
-      hairGroup.add(topSweep);
+      // Soft S-curve curtain bang framing forehead & temple
+      const bangCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.03, 0.28, 0.14),
+        new THREE.Vector3(side * 0.14, 0.22, 0.21),
+        new THREE.Vector3(side * 0.22, 0.10, 0.18),
+        new THREE.Vector3(side * 0.25, -0.04, 0.11)
+      ]);
+      const bangMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(bangCurve, 10, 0.036, 6, false),
+        hairHighlightMat
+      );
+      hairGroup.add(bangMesh);
 
-      // Cascading rounded wavy locks framing the sides of her face & ears
-      for (let w = 0; w < 4; w++) {
-        const lock = new THREE.Mesh(
-          new THREE.SphereGeometry(0.085 - w * 0.008, 10, 10),
-          w % 2 === 0 ? hairMat : hairHighlightMat
+      // 3 layered wavy spiral strands cascading down each side over the shoulders
+      [0, 1, 2].forEach(idx => {
+        const xBase = side * (0.25 + idx * 0.035);
+        const zBase = 0.06 - idx * 0.08;
+        const pts = [];
+        for (let s = 0; s <= 5; s++) {
+          const t = s / 5;
+          pts.push(new THREE.Vector3(
+            xBase + Math.sin(t * Math.PI * 2.5 + idx) * 0.025 * side,
+            0.12 - t * 0.72,
+            zBase + Math.cos(t * Math.PI * 2.5 + idx) * 0.025
+          ));
+        }
+        const strandCurve = new THREE.CatmullRomCurve3(pts);
+        const strand = new THREE.Mesh(
+          new THREE.TubeGeometry(strandCurve, 12, 0.044 - idx * 0.004, 6, false),
+          idx % 2 === 0 ? hairMat : hairHighlightMat
         );
-        lock.position.set(side * (0.27 + w * 0.015), 0.02 - w * 0.17, 0.04 - w * 0.03);
-        lock.scale.set(0.85, 1.45, 0.90);
-        lock.rotation.z = side * (-0.12 + w * 0.04);
-        hairGroup.add(lock);
-      }
+        hairGroup.add(strand);
+      });
     });
 
-    // 4. Abundant layered wavy/curly back length
-    [-0.14, 0, 0.14].forEach((bx, idx) => {
-      for (let row = 0; row < 3; row++) {
-        const backCurl = new THREE.Mesh(
-          new THREE.SphereGeometry(0.12 - row * 0.01, 10, 10),
-          (idx + row) % 2 === 0 ? hairMat : hairHighlightMat
-        );
-        backCurl.position.set(bx, -0.05 - row * 0.19, -0.24 - (row === 1 ? 0.02 : 0));
-        backCurl.scale.set(1.05, 1.35, 0.85);
-        hairGroup.add(backCurl);
+    // 4. Abundant wavy/curly strands cascading down the back
+    [-0.16, -0.06, 0.06, 0.16].forEach((bx, idx) => {
+      const pts = [];
+      for (let s = 0; s <= 5; s++) {
+        const t = s / 5;
+        pts.push(new THREE.Vector3(
+          bx + Math.sin(t * Math.PI * 2.5 + idx) * 0.03,
+          0.16 - t * 0.80,
+          -0.22 - Math.sin(t * Math.PI) * 0.06 + Math.cos(t * Math.PI * 2.5 + idx) * 0.02
+        ));
       }
+      const backCurve = new THREE.CatmullRomCurve3(pts);
+      const backStrand = new THREE.Mesh(
+        new THREE.TubeGeometry(backCurve, 12, 0.052, 6, false),
+        idx % 2 === 0 ? hairMat : hairHighlightMat
+      );
+      hairGroup.add(backStrand);
     });
   }
 
