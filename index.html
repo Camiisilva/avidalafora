@@ -8737,16 +8737,17 @@ function updatePlayer(dt) {
   const groundY = getGroundHeight(player.position.x, player.position.z);
 
   // Walking vs Idle Animation
-  if (isMoving && player.userData.isGrounded !== false) {
-    player.userData._stepTimer = (player.userData._stepTimer || 0) + dt;
-    if (player.userData._stepTimer >= (INPUT.keys.shift ? 0.28 : 0.38)) {
-      player.userData._stepTimer = 0;
-      if (typeof gameAudio !== 'undefined' && gameAudio && gameAudio.playFootstep) {
-        gameAudio.resume();
-        gameAudio.playFootstep();
+  if (isMoving) {
+    if (player.userData.isGrounded !== false) {
+      player.userData._stepTimer = (player.userData._stepTimer || 0) + dt;
+      if (player.userData._stepTimer >= (INPUT.keys.shift ? 0.28 : 0.38)) {
+        player.userData._stepTimer = 0;
+        if (typeof gameAudio !== 'undefined' && gameAudio && gameAudio.playFootstep) {
+          gameAudio.resume();
+          gameAudio.playFootstep();
+        }
       }
     }
-  }
     const cycleSpeed = INPUT.keys.shift ? 13.0 : 9.2;
     player.userData.bobTime += dt * cycleSpeed;
     player.userData.idleTimer = 0;
