@@ -10699,7 +10699,19 @@ function showChapterBanner(chNum) {
 }
 
 function renderObjectives() {
-  const cap1Done = const currentObj = GAME.objectives.find(o => !o.done);
+  const cap1Done = GAME.objectives.filter(o => o.chapter === 1).every(o => o.done);
+  const cap2Done = GAME.objectives.filter(o => o.chapter === 2).every(o => o.done);
+  const nextCh = cap1Done ? (cap2Done ? 3 : 2) : 1;
+  if (nextCh !== GAME.chapter) {
+    GAME.chapter = nextCh;
+    if (GAME.state === 'playing') showChapterBanner(GAME.chapter);
+  }
+  const h4 = document.querySelector('#hud-objectives h4');
+  if (h4 && GAME.chapterTitles) h4.textContent = '📖 ' + GAME.chapterTitles[GAME.chapter - 1];
+  const list = document.getElementById('objectives-list');
+  if (!list) return;
+  list.innerHTML = '';
+  const currentObj = GAME.objectives.find(o => !o.done);
   if (currentObj) {
     const div = document.createElement('div');
     div.className = 'obj-item';
