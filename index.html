@@ -1154,6 +1154,29 @@ button { font-family: inherit; }
   backdrop-filter: blur(16px);
   opacity: 0; transition: opacity 0.4s ease;
 }
+#chapter-banner {
+  position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
+  z-index: 270; pointer-events: none; text-align: center;
+  padding: 20px 42px; border-radius: 20px;
+  background: linear-gradient(145deg, rgba(32, 12, 48, 0.90), rgba(16, 6, 26, 0.94));
+  border: 1.5px solid rgba(254, 180, 123, 0.55);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.7), 0 0 32px rgba(255, 126, 95, 0.30);
+  backdrop-filter: blur(12px);
+  opacity: 0; transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#chapter-banner.visible {
+  opacity: 1; transform: translate(-50%, -50%) scale(1);
+}
+#chapter-banner .ch-kicker {
+  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; color: #FEB47B; margin-bottom: 6px;
+}
+#chapter-banner .ch-title {
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem); font-weight: 900; letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #ff4da6, #FF7E5F, #FEB47B);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
 #location-notif {
   position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
   z-index: 85; pointer-events: none;
@@ -1339,6 +1362,255 @@ button { font-family: inherit; }
   color: #FF7E5F;
   background: rgba(255, 126, 95, 0.15);
 }
+
+
+/* ============================================================
+   HUD PANELS: MINIMAP, OBJECTIVES, INVENTARIO (PISTAS/CONEXOES) & CELULAR
+   ============================================================ */
+#hud-objectives {
+  position: fixed; top: 90px; left: 20px;
+  width: 260px; padding: 12px 14px;
+  background: rgba(24, 10, 36, 0.86);
+  border: 1px solid rgba(254, 180, 123, 0.35);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+#hud-objectives h4 {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #FEB47B; margin-bottom: 8px;
+}
+.obj-item {
+  font-size: 0.76rem; color: #f2e8f6; line-height: 1.4;
+  margin-bottom: 5px; display: flex; align-items: flex-start; gap: 6px;
+}
+.obj-item.done { color: #8c7a96; text-decoration: line-through; }
+
+#minimap {
+  position: fixed; bottom: 72px; right: 20px;
+  width: 164px; height: 164px; padding: 2px;
+  background: rgba(20, 8, 30, 0.9);
+  border: 1.5px solid rgba(254, 180, 123, 0.45);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.55);
+}
+#minimap-canvas { width: 160px; height: 160px; border-radius: 13px; display: block; }
+
+#location-notif {
+  position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+  padding: 9px 20px; border-radius: 999px;
+  background: rgba(34, 14, 50, 0.92);
+  border: 1.5px solid #FEB47B;
+  color: #fff4ee; font-size: 0.86rem; font-weight: 700;
+  box-shadow: 0 6px 24px rgba(255, 126, 95, 0.35);
+  z-index: 260; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+#clue-flash {
+  position: fixed; inset: 0; pointer-events: none; z-index: 240;
+  background: radial-gradient(circle, rgba(255,77,166,0.18), transparent 70%);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+#clue-pickup-msg {
+  position: fixed; top: 130px; left: 50%; transform: translateX(-50%);
+  padding: 12px 24px; border-radius: 16px;
+  background: rgba(34, 14, 50, 0.95);
+  border: 1.5px solid #ff4da6;
+  color: #fff; text-align: center; font-size: 0.92rem;
+  box-shadow: 0 8px 30px rgba(233, 30, 140, 0.45);
+  z-index: 265; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* INVESTIGATION PANEL (PISTAS, PESSOAS, LOCAIS, TIMELINE, CONEXOES) */
+#inv-panel {
+  position: fixed;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(740px, 90vw);
+  height: min(500px, 74vh);
+  z-index: 280; display: none; flex-direction: column;
+  background: linear-gradient(155deg, rgba(30, 14, 46, 0.96), rgba(16, 7, 26, 0.98));
+  border: 2px solid rgba(254, 180, 123, 0.5);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 36px rgba(255, 126, 95, 0.22);
+  backdrop-filter: blur(18px);
+}
+.inv-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid rgba(254, 180, 123, 0.25);
+  background: rgba(44, 21, 59, 0.75); flex-wrap: wrap;
+}
+.inv-title { font-size: 1.05rem; font-weight: 800; color: #FEB47B; letter-spacing: 0.04em; }
+.inv-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.inv-tab {
+  padding: 5px 11px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  color: #d7c4df; font-size: 0.76rem; font-weight: 700; transition: all 0.2s;
+}
+.inv-tab:hover { background: rgba(255, 126, 95, 0.2); color: #fff; }
+.inv-tab.active {
+  background: linear-gradient(135deg, #FF7E5F, #e91e8c);
+  border-color: #FEB47B; color: #fff;
+}
+#inv-close {
+  padding: 7px 14px; border-radius: 10px; cursor: pointer;
+  background: rgba(255, 126, 95, 0.16); border: 1px solid rgba(255, 126, 95, 0.4);
+  color: #FEB47B; font-weight: 700; font-size: 0.82rem;
+}
+#inv-close:hover { background: rgba(255, 126, 95, 0.35); color: #fff; }
+.inv-body {
+  flex: 1; padding: 16px 18px; overflow-y: auto; color: #f5ebf8;
+}
+
+.clues-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+}
+.clue-card {
+  background: rgba(44, 21, 59, 0.72);
+  border: 1.5px solid rgba(254, 180, 123, 0.28);
+  border-radius: 14px; padding: 14px 16px; cursor: pointer;
+  transition: all 0.2s ease; position: relative;
+}
+.clue-card:hover, .clue-card.selected {
+  border-color: #FEB47B; transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 126, 95, 0.25);
+}
+.clue-card.new-clue::after {
+  content: 'NOVA'; position: absolute; top: 10px; right: 12px;
+  font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 8px;
+  background: #e91e8c; color: #fff;
+}
+.clue-icon { font-size: 1.7rem; margin-bottom: 6px; }
+.clue-card-name { font-size: 0.96rem; font-weight: 800; color: #FEB47B; margin-bottom: 6px; }
+.clue-card-desc { font-size: 0.82rem; color: #dfd0e6; line-height: 1.45; }
+.clue-detail-banner {
+  margin-top: 16px; padding: 14px 18px; border-radius: 14px;
+  background: rgba(255, 126, 95, 0.14); border: 1.5px solid #FEB47B;
+}
+
+.people-list, .locations-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+}
+.person-card, .location-card {
+  background: rgba(44, 21, 59, 0.7); border: 1px solid rgba(254, 180, 123, 0.28);
+  border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center;
+}
+.location-card { flex-direction: column; align-items: flex-start; }
+.location-card.undiscovered { opacity: 0.55; }
+.person-avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-size: 1.1rem;
+}
+.person-name, .location-name { font-weight: 800; color: #FEB47B; font-size: 0.95rem; }
+.person-status, .location-notes { font-size: 0.78rem; color: #d6c5df; margin-top: 2px; line-height: 1.4; }
+.trust-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.trust-bar-bg { width: 120px; height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; }
+.trust-bar-fill { height: 100%; border-radius: 4px; }
+.trust-label { font-size: 0.72rem; color: #fff; font-weight: 700; }
+
+.timeline-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+.tl-item { display: flex; gap: 14px; align-items: flex-start; }
+.tl-time { width: 110px; flex-shrink: 0; font-size: 0.78rem; font-weight: 800; color: #FEB47B; text-align: right; padding-top: 2px; }
+.tl-line-col { display: flex; flex-direction: column; align-items: center; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: #FF7E5F; border: 2px solid #FEB47B; }
+.tl-dot.pending { background: #3b264c; border-color: #8a6c9e; }
+.tl-connector { width: 2px; height: 34px; background: rgba(254, 180, 123, 0.35); margin-top: 4px; }
+.tl-title { font-weight: 800; color: #fff; font-size: 0.94rem; }
+.tl-desc { font-size: 0.82rem; color: #d8c7e0; margin-top: 3px; line-height: 1.45; }
+
+/* CONEXOES BOARD */
+.conn-board { display: flex; flex-direction: column; gap: 18px; }
+.conn-section-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: #FEB47B; font-weight: 800; }
+.conn-links-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.conn-link-card {
+  background: rgba(44, 21, 59, 0.78); border: 1.5px solid rgba(74, 199, 212, 0.45);
+  border-radius: 14px; padding: 12px 14px;
+}
+.conn-link-card.locked { border-color: rgba(255,255,255,0.12); opacity: 0.6; }
+.conn-pair { font-weight: 800; color: #4ac7d4; font-size: 0.88rem; margin-bottom: 4px; }
+.conn-desc { font-size: 0.80rem; color: #e8daf0; line-height: 1.4; }
+.conn-nodes-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.conn-node-btn {
+  padding: 8px 14px; border-radius: 12px; cursor: pointer;
+  background: rgba(44, 21, 59, 0.85); border: 1.5px solid rgba(254, 180, 123, 0.35);
+  color: #fff; font-size: 0.82rem; font-weight: 700; transition: all 0.2s;
+}
+.conn-node-btn.picked {
+  background: rgba(255, 126, 95, 0.35); border-color: #FEB47B; box-shadow: 0 0 12px rgba(255,126,95,0.45);
+}
+
+/* PHONE UI */
+#phone-ui {
+  position: fixed; inset: 0; z-index: 290;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(10, 4, 18, 0.72); backdrop-filter: blur(8px);
+}
+.phone-frame {
+  width: 312px; height: 550px; border-radius: 36px; padding: 12px;
+  background: linear-gradient(145deg, #2b183d, #13091f);
+  border: 2.5px solid rgba(254, 180, 123, 0.55);
+  box-shadow: 0 22px 60px rgba(0,0,0,0.85), 0 0 30px rgba(255, 126, 95, 0.25);
+  display: flex; flex-direction: column; position: relative;
+}
+.phone-notch { display: flex; justify-content: center; margin-bottom: 6px; }
+.phone-notch-pill { width: 76px; height: 6px; border-radius: 4px; background: #0c0514; }
+.phone-screen {
+  flex: 1; border-radius: 24px; overflow: hidden; position: relative;
+  background: linear-gradient(180deg, #2C153B 0%, #170a24 100%);
+  display: flex; flex-direction: column;
+}
+.phone-home {
+  flex: 1; padding: 14px 16px; display: flex; flex-direction: column; align-items: center;
+}
+.phone-status-bar {
+  width: 100%; display: flex; justify-content: space-between;
+  font-size: 0.72rem; color: #e2d1ea; margin-bottom: 24px;
+}
+.phone-time-big { font-size: 2.4rem; font-weight: 800; color: #fff; letter-spacing: 0.04em; }
+.phone-date-small { font-size: 0.82rem; color: #FEB47B; margin-bottom: 34px; }
+.phone-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+.phone-app { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.phone-app-icon {
+  width: 58px; height: 58px; border-radius: 16px; position: relative;
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.45); transition: transform 0.18s;
+}
+.phone-app:hover .phone-app-icon { transform: scale(1.07); }
+.phone-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+  border-radius: 999px; background: #ff2e63; color: #fff; font-size: 0.68rem;
+  font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px;
+}
+.phone-app-label { font-size: 0.74rem; color: #f2e6f7; font-weight: 600; }
+
+.phone-sub-screen {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  background: #180b26; z-index: 3;
+}
+.phone-sub-header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: rgba(44, 21, 59, 0.9); border-bottom: 1px solid rgba(254, 180, 123, 0.25);
+}
+.phone-back {
+  background: transparent; border: none; color: #FEB47B;
+  font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.phone-sub-title { font-size: 0.90rem; font-weight: 800; color: #fff; }
+.phone-sub-content { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.phone-msg {
+  background: rgba(44, 21, 59, 0.85); border: 1px solid rgba(254, 180, 123, 0.3);
+  border-radius: 12px; padding: 10px 12px;
+}
+.phone-msg-sender { font-size: 0.74rem; font-weight: 800; color: #FEB47B; margin-bottom: 3px; }
+.phone-msg-text { font-size: 0.82rem; color: #f6edf9; line-height: 1.4; }
+.phone-msg-time { font-size: 0.66rem; color: #a792b5; margin-top: 4px; text-align: right; }
+.phone-close {
+  padding: 9px 22px; border-radius: 999px; cursor: pointer;
+  background: rgba(44, 21, 59, 0.92); border: 1.5px solid #FEB47B;
+  color: #FEB47B; font-weight: 700; font-size: 0.82rem;
+}
+.phone-close:hover { background: rgba(255, 126, 95, 0.3); color: #fff; }
 
 </style>
 </head>
@@ -1792,6 +2064,7 @@ button { font-family: inherit; }
 <div id="clue-flash"></div>
 <div id="clue-pickup-msg"></div>
 <div id="location-notif"></div>
+<div id="chapter-banner"><div class="ch-kicker" id="ch-banner-kicker">CAPÍTULO 1</div><div class="ch-title" id="ch-banner-title">O Que Encontramos</div></div>
 
 <!-- DIALOGUE PANEL -->
 <div id="dialogue-panel" style="z-index:10000;">
@@ -1825,7 +2098,7 @@ button { font-family: inherit; }
       <div class="inv-tab" data-tab="timeline">Linha do Tempo</div>
       <div class="inv-tab" data-tab="conexoes">Conexões</div>
     </div>
-    <button id="inv-close">✕ Fechar</button>
+    <button id="inv-close" type="button" onclick="closeInvPanel()">✕ Fechar</button>
   </div>
   <div class="inv-body" id="inv-body"></div>
 </div>
@@ -1841,15 +2114,15 @@ button { font-family: inherit; }
         <div class="phone-time-big" id="phone-big-time">07:00</div>
         <div class="phone-date-small" id="phone-big-date">Segunda-feira</div>
         <div class="phone-apps">
-          <div class="phone-app" id="app-msgs">
+          <div class="phone-app" id="app-msgs" onclick="openPhoneScreen('msgs')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#e91e8c,#ff4da6);">💬<div class="phone-badge" id="msg-badge">0</div></div>
             <div class="phone-app-label">Mensagens</div>
           </div>
-          <div class="phone-app" id="app-map">
+          <div class="phone-app" id="app-map" onclick="openPhoneScreen('map')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#00bcd4,#0097a7);">🗺️</div>
             <div class="phone-app-label">Mapa</div>
           </div>
-          <div class="phone-app" id="app-notes">
+          <div class="phone-app" id="app-notes" onclick="openPhoneScreen('notes')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#f5a623,#ef6c00);">📓</div>
             <div class="phone-app-label">Diário</div>
           </div>
@@ -1858,7 +2131,7 @@ button { font-family: inherit; }
       <!-- Messages app -->
       <div class="phone-sub-screen" id="phone-msgs-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="msgs-back">← Voltar</button>
+          <button type="button" class="phone-back" id="msgs-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Mensagens</div>
         </div>
         <div class="phone-sub-content" id="msgs-content"></div>
@@ -1866,7 +2139,7 @@ button { font-family: inherit; }
       <!-- Map app -->
       <div class="phone-sub-screen" id="phone-map-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="map-back">← Voltar</button>
+          <button type="button" class="phone-back" id="map-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Mapa da Cidade</div>
         </div>
         <div class="phone-sub-content" style="padding:0;">
@@ -1876,14 +2149,14 @@ button { font-family: inherit; }
       <!-- Notes app -->
       <div class="phone-sub-screen" id="phone-notes-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="notes-back">← Voltar</button>
+          <button type="button" class="phone-back" id="notes-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Diário</div>
         </div>
         <div class="phone-sub-content" id="notes-content"></div>
       </div>
     </div>
   </div>
-  <button class="phone-close" id="phone-close">✕ Fechar Celular</button>
+  <button type="button" class="phone-close" id="phone-close" onclick="closePhone()">✕ Fechar Celular</button>
 </div>
 
 <!-- ESC MENU -->
@@ -1903,7 +2176,7 @@ button { font-family: inherit; }
     <h1>Caso Resolvido!</h1>
     <h2>O Mistério do Crepúsculo: Projeto Asas</h2>
     <div class="victory-explanation" id="victory-text">
-      O caderno pessoal da Laila foi guardado com segurança na biblioteca após ser esquecido na mesa da AFESU antes do almoço. Lucas havia recolhido apenas uma folha de anotações que caiu no chão, e a aluna de jaleco branco levou o caderno para a sala de estudos para protegê-lo. A Professora Helena estava apenas focada na ordem das aulas. Com a colaboração de todos e dedução lógica, o caderno foi recuperado intacto com todas as anotações da Layla!
+      Capítulo 3 — O Que Ficou: Laila compreendeu que o Projeto Asas não teve um vilão, mas um conflito real entre inspirar pela visibilidade e proteger a privacidade. Quando histórias pessoais foram compartilhadas sem consentimento, a confiança se rompeu e o projeto parou. O que ficou foi a importância da responsabilidade, do respeito mútuo e de ouvir cada perspectiva.
     </div>
     <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
       <button class="victory-btn" id="victory-continue">Continuar</button>
@@ -1974,6 +2247,7 @@ button { font-family: inherit; }
 
 <!-- Three.js r128 Browser CDNs -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="assets/audio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
@@ -2002,12 +2276,23 @@ const GAME = {
   gameTime: 7 * 60 + 30, // 07:30 da manhã (hora de despertar e rotina matinal)
   timePaused: false,
   clues: [],
+  chapter: 1,
+  chapterTitles: [
+    'Capítulo 1 — O Que Encontramos',
+    'Capítulo 2 — Histórias Esquecidas',
+    'Capítulo 3 — O Que Ficou'
+  ],
   objectives: [
-    { id:'goto_inst',  text:'Tomar café da manhã e ir até a AFESU Veleiros', done:false },
-    { id:'talk3',      text:'Conversar com Sabine e Amelie sobre o Projeto Asas', done:false },
-    { id:'find2clues', text:'Encontrar os registros históricos da Mostra Cultural', done:false },
-    { id:'connect',    text:'Conectar as memórias no quadro de reflexão', done:false },
-    { id:'solve',      text:'Ressignificar o Projeto Asas no Crepúsculo', done:false },
+    { id:'leave_home',       chapter:1, text:'Saia de casa.', done:false },
+    { id:'goto_inst',        chapter:1, text:'Vá até a AFESU.', done:false },
+    { id:'see_school',       chapter:1, text:'Veja o que há de novo na escola.', done:false },
+    { id:'find_notebook',    chapter:1, text:'Encontre o caderno.', done:false },
+    { id:'discover_notebook',chapter:1, text:'Descubra o que é esse caderno.', done:false },
+    { id:'talk_cap1',        chapter:1, text:'Converse com Sabine e Amelie.', done:false },
+    { id:'find2clues',       chapter:2, text:'Investigue os registros do Projeto Asas.', done:false },
+    { id:'talk_cap2',        chapter:2, text:'Converse com Yudi e Prof. Helena.', done:false },
+    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro de Conexões.', done:false },
+    { id:'solve',            chapter:3, text:'Conclua a história do Projeto Asas.', done:false },
   ],
   talkCount: 0,
   physicalClueCount: 0,
@@ -2170,7 +2455,7 @@ const ZONES = [
   { id:'instituto', name:'AFESU Veleiros',       x: 20, z:-55, w:36, d:24, color:0x4a6fa5, height:10, type:'building' },
   { id:'biblioteca',name:'Biblioteca',           x: 55, z:  5, w:20, d:24, color:0x5c4a8a, height:14, type:'building' },
   { id:'cafeteria', name:'Cafeteria Aurora',     x:-55, z:  5, w:18, d:16, color:0xc84b11, height:6,  type:'building' },
-  { id:'praca',     name:'Praça Central',        x:  0, z: 10, w:30, d:24, color:0x2d6a2d, height:0.3,type:'park' },
+  { id:'praca',     name:'Praça Central',        x:  0, z: 18, w:30, d:20, color:0x2d6a2d, height:0.3,type:'park' },
   { id:'centro',    name:'Centro da Cidade',     x:  0, z:-25, w:26, d:20, color:0x3a3a5c, height:8,  type:'building' },
 ];
 
@@ -2252,8 +2537,7 @@ function createWorld() {
   // Extra city buildings for decoration
   createExtraBuildings();
 
-  // Decorative plaza terrace & warm street lamps for main menu spawn
-  createMenuPlaza();
+  // MenuPlaza desativada para não sobrepor a Praça Central
 
   // Trees along roads
   createTrees();
@@ -8377,7 +8661,7 @@ function getGroundHeight(x, z) {
   }
 
   // 7. Praça Central (Grama da praça)
-  if (x >= -15.0 && x <= 15.0 && z >= -2.0 && z <= 22.0) {
+  if (x >= -15.0 && x <= 15.0 && z >= 8.0 && z <= 28.0) {
     return 0.05;
   }
 
@@ -8599,9 +8883,9 @@ function checkZone() {
 // ============================================================
 const NPC_DEFS = [
   // ELENCO CANÔNICO OFICIAL: 1. Sabine, 2. Amelie, 3. Yudi
-  { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x: -55, z:   5, patrols:[{x:-55,z:5},{x:-48,z:10},{x:-55,z:15}] },
-  { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  55, z: -55, patrols:[{x:55,z:-55},{x:48,z:-48},{x:55,z:-42}] },
-  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x: -18, z:  12, patrols:[{x:-18,z:12},{x:-12,z:14},{x:-18,z:18}] },
+  { id:'sabine',  name:'Sabine',       color:0x1e88e5, initial:'S', x:  15, z: -44, patrols:[{x:15,z:-44},{x:19,z:-44},{x:16,z:-48}] },
+  { id:'amelie',  name:'Amelie',       color:0xf5b041, initial:'A', x:  25, z: -48, patrols:[{x:25,z:-48},{x:22,z:-51},{x:27,z:-49}] },
+  { id:'yudi',    name:'Yudi',         color:0x1c1d22, initial:'Y', x:  10, z: -43, patrols:[{x:10,z:-43},{x:12,z:-46},{x:9,z:-44}] },
   { id:'helena',  name:'Prof. Helena', color:0x7788aa, initial:'H', x:  20, z: -55, patrols:[{x:20,z:-55},{x:26,z:-48},{x:20,z:-45}] },
   { id:'carol',   name:'Carol',        color:0xd48b38, initial:'C', x:  -8, z:  12, patrols:[{x:-8,z:12},{x:-5,z:16},{x:-10,z:14}] },
   { id:'davi',    name:'Davi',         color:0x2d7a3a, initial:'D', x:   0, z: -25, patrols:[{x:0,z:-25},{x:6,z:-20},{x:-6,z:-20}] },
@@ -8848,7 +9132,11 @@ function createNPCs() {
     group.userData.npcId = def.id;
     group.userData.npcName = def.name;
     scene.add(group);
-    npcs.push({ def, mesh: group, patrols: def.patrols, patrolIndex: 0, waitTimer: 0 });
+    npcs.push({
+      id: def.id, name: def.name, color: def.color, initial: def.initial,
+      def, mesh: group, patrols: def.patrols, patrolIndex: 0, waitTimer: 0,
+      bobTime: 0, patrolTimer: 0, trust: 35, talked: false, dialogueState: 0
+    });
   });
 }
 
@@ -8872,11 +9160,14 @@ function updateNPCs(dt, gameMin) {
       npc.mesh.position.x += (dx / dist) * 1.5 * dt;
       npc.mesh.position.z += (dz / dist) * 1.5 * dt;
       npc.mesh.rotation.y = Math.atan2(dx, dz);
-      // Bob walk
-      npc.bobTime += dt * 6;
-      npc.mesh.position.y = Math.sin(npc.bobTime) * 0.04;
+      // Bob walk grounded safely
+      npc.bobTime = (npc.bobTime || 0) + dt * 6;
+      const npcGy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.mesh.position.x, npc.mesh.position.z) : 0.05;
+      npc.mesh.position.y = npcGy + Math.abs(Math.sin(npc.bobTime)) * 0.04;
     } else {
-      npc.patrolTimer += dt;
+      const npcGy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.mesh.position.x, npc.mesh.position.z) : 0.05;
+      npc.mesh.position.y = npcGy;
+      npc.patrolTimer = (npc.patrolTimer || 0) + dt;
       if (npc.patrolTimer > 3) {
         npc.patrolTimer = 0;
         npc.patrolIndex = (npc.patrolIndex + 1) % npc.patrols.length;
@@ -8975,6 +9266,7 @@ function collectClue(clueId) {
   }
 
   updateClueCounter();
+  if (window.gameAudio) window.gameAudio.playClueCollect();
   showCluePickup(def.name, def.icon);
   addPhoneNote(`Pista coletada: ${def.name}`, def.desc);
   autoSave();
@@ -9233,7 +9525,7 @@ function initInput() {
       } else if ((code === 'KeyP' || key === 'p') && !GAME.dialogueActive && GAME.state === 'playing') {
         togglePhone();
       } else if ((code === 'KeyM' || key === 'm') && !GAME.dialogueActive && GAME.state === 'playing') {
-        if (typeof toggleMap === 'function') toggleMap();
+        if (typeof toggleMap === 'function') toggleMap(); else openCityMap();
       } else if ((code === 'KeyT' || key === 't') && !GAME.dialogueActive && GAME.state === 'playing') {
         trySkipToMorning();
       } else if ((code === 'Space' || key === ' ') && !GAME.dialogueActive && GAME.state === 'playing') {
@@ -9423,56 +9715,42 @@ const DIALOGUES = {
   sabine: {
     stages: [
       {
-        text: "Oi, Laila! Você viu os arquivos antigos da AFESU hoje cedo?",
+        text: "Oi, Laila! Estava tentando desenhar uma borboleta azul que pousou ali nas plantas. Que caderno antigo é esse?",
         emotion: "neutral",
         choices: [
-          { text: "Arquivos? Sobre o que eram?", next: 1, trust: +15 },
-          { text: "Achei uma foto com o símbolo de borboleta...", next: 2, trust: +10 }
+          { text: "Achei na escola! Tem uma foto com símbolo de borboleta.", next: 1, trust: +15 },
+          { text: "Você sabe o que foi o Projeto Asas?", next: 2, trust: +10 },
+          { text: "Você sempre desenha plantas e animais assim? (Papo cotidiano)", next: 4, trust: +10 }
         ]
       },
       {
-        text: "Eram do 'Projeto Asas' de cinco anos atrás. Alguém reabriu as pastas na biblioteca.",
-        emotion: "thoughtful",
-        clue: "sabine_dep",
-        choices: [
-          { text: "Por que esse projeto parou?", next: 3, trust: +10 },
-          { text: "Quem participava dele?", next: 4, trust: +10 }
-        ]
-      },
-      {
-        text: "Essa foto é das alunas fundadoras! Atrás dela tem a frase que marcou o projeto.",
+        text: "Nossa... essa borboleta na foto é igualzinha à dos arquivos antigos da AFESU!",
         emotion: "surprised",
         clue: "foto_asas",
         choices: [
-          { text: "'Nem toda história termina quando deixam de contá-la'?", next: 5, trust: +15 }
+          { text: "O que era esse projeto?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Não foi proibição. Houve receio sobre expor relatos muito pessoais na cidade.",
+        text: "Era o Projeto Asas, de anos atrás. As alunas escreviam sonhos e histórias pessoais para uma mostra.",
+        emotion: "thoughtful",
+        clue: "sabine_dep",
+        choices: [
+          { text: "E por que parou do nada?", next: 3, trust: +10 }
+        ]
+      },
+      {
+        text: "Alguns relatos foram expostos sem pedir permissão antes. Mesmo com boa intenção, muita gente se sentiu ferida.",
         emotion: "thoughtful",
         choices: [
-          { text: "Entendi. Elas quiseram proteger a privacidade umas das outras.", next: 6, trust: +15 }
+          { text: "Entendi... responsabilidade e consentimento importam muito.", next: -1, trust: +15 }
         ]
       },
       {
-        text: "Eram estudantes da nossa escola. A Amelie estava guardando anotações daquele ano.",
+        text: "Amo biologia e natureza! Não sou nenhuma especialista, mas desenhar borboletas e flores me acalma nos intervalos.",
         emotion: "neutral",
         choices: [
-          { text: "Vou falar com a Amelie agora mesmo.", next: -1, trust: +10 }
-        ]
-      },
-      {
-        text: "Exatamente essa! As histórias delas merecem ser lembradas com respeito e cuidado.",
-        emotion: "neutral",
-        choices: [
-          { text: "Vou descobrir cada detalhe com muito respeito.", next: -1, trust: +10 }
-        ]
-      },
-      {
-        text: "Sim. A verdadeira união começou quando elas aprenderam a ouvir os limites de cada uma.",
-        emotion: "thoughtful",
-        choices: [
-          { text: "Obrigada, Sabine. Isso muda tudo.", next: -1, trust: +10 }
+          { text: "Ficou lindo! Vamos continuar investigando o caderno.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -9480,91 +9758,76 @@ const DIALOGUES = {
   amelie: {
     stages: [
       {
-        text: "Laila! Que bom te ver. Eu estava revendo memórias da AFESU.",
+        text: "Mon dieu, Laila! Tá treinando pra ser detetive de RPG com esse caderno velho?",
         emotion: "neutral",
         choices: [
-          { text: "Amelie, o que você lembra do Projeto Asas?", next: 1, trust: +15 },
-          { text: "A Sabine disse que você tem anotações...", next: 2, trust: +10 }
+          { text: "Olha essa foto com a borboleta, Amelie!", next: 1, trust: +15 },
+          { text: "Por que você tá falando com sotaque francês?", next: 4, trust: +10 },
+          { text: "O que você lembra do Projeto Asas?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Foi uma iniciativa linda! A borboleta simbolizava a transformação de cada aluna.",
-        emotion: "thoughtful",
+        text: "Ok, confesso que isso parece pista de campanha secreta. É do antigo Projeto Asas.",
+        emotion: "surprised",
         clue: "amelie_dep",
         choices: [
-          { text: "Por que as pastas foram arquivadas?", next: 3, trust: +10 },
-          { text: "Elas brigaram naquela época?", next: 4, trust: +10 }
+          { text: "O pessoal lembra da mesma forma?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Encontrei uma ata com o selo dourado de borboleta. As decisões foram unânimes.",
-        emotion: "surprised",
+        text: "Que nada! Uns diziam que mostrar as histórias inspirava a escola. Outros só sentiram que invadiram a privacidade.",
+        emotion: "thoughtful",
         clue: "ata_asas",
         choices: [
-          { text: "Elas decidiram juntas guardar o memorial?", next: 5, trust: +15 }
+          { text: "Seu irmão Yudi sabe de algo?", next: 3, trust: +10 }
         ]
       },
       {
-        text: "Algumas temiam o julgamento lá fora. Por isso pausaram a mostra pública.",
-        emotion: "thoughtful",
-        choices: [
-          { text: "Foi um gesto de proteção e maturidade.", next: 6, trust: +15 }
-        ]
-      },
-      {
-        text: "Nunca houve vilãs aqui. Apenas medo e falta de conversa no momento certo.",
-        emotion: "thoughtful",
-        choices: [
-          { text: "A empatia é a chave desse mistério.", next: 6, trust: +15 }
-        ]
-      },
-      {
-        text: "Sim! Guardaram até que todas se sentissem seguras e prontas para voar.",
+        text: "O Yudi lembra bem da confusão na época. Ele trabalha em home office aqui perto, vai lá trocar uma ideia com ele.",
         emotion: "neutral",
         choices: [
-          { text: "Que história emocionante, Amelie!", next: -1, trust: +10 }
+          { text: "Valeu, Amelie!", next: -1, trust: +10 }
         ]
       },
       {
-        text: "Com certeza, Laila. Agora você está unindo essas lembranças com carinho.",
+        text: "Avec plaisir! Tô ensaiando a voz do meu anão francês pro RPG de sexta. Acha que tá convincente?",
         emotion: "neutral",
         choices: [
-          { text: "Vou guardar tudo no Mural de Conexões.", next: -1, trust: +10 }
+          { text: "Tá ótimo! Haha, depois me conta mais da campanha.", next: -1, trust: +10 }
         ]
       }
     ]
   },
-  helena: {
+  yudi: {
     stages: [
       {
-        text: "Olá, Laila! Procurando os registros do Projeto Asas?",
+        text: "Fala, Laila! Dei uma pausa do trabalho remoto pra tomar um ar. A Amelie te mandou aqui?",
         emotion: "neutral",
         choices: [
-          { text: "Professora, o que a escola aprendeu com o projeto?", next: 1, trust: +15 },
-          { text: "A senhora conheceu o grupo da fotografia?", next: 2, trust: +10 }
+          { text: "Sim! Ela disse que você lembra do Projeto Asas.", next: 1, trust: +15 },
+          { text: "Que som você tá ouvindo? (Papo cotidiano)", next: 3, trust: +10 }
         ]
       },
       {
-        text: "Aprendemos que transformar vidas exige escuta, paciência e afeto mútuo.",
+        text: "Lembro sim. Como não estudo aqui na escola só de meninas, eu via de fora pela Amelie.",
         emotion: "thoughtful",
-        clue: "helena_dep",
+        clue: "davi_dep",
         choices: [
-          { text: "A borboleta no mural representa isso, né?", next: 3, trust: +10 }
+          { text: "O que deu errado naquele projeto?", next: 2, trust: +10 }
         ]
       },
       {
-        text: "Conheci cada uma delas. Meninas cheias de sonhos, exatamente como vocês hoje.",
+        text: "Não teve vilão. Só faltou combinar os limites: boas intenções não apagam o peso de expor alguém sem consentimento.",
         emotion: "thoughtful",
-        clue: "helena_dep",
         choices: [
-          { text: "Fico muito orgulhosa de estar aqui.", next: -1, trust: +10 }
+          { text: "Isso explica por que os registros ficaram incompletos. Valeu, Yudi!", next: -1, trust: +15 }
         ]
       },
       {
-        text: "Exatamente, Laila. O casulo é o aprendizado, e as asas são o futuro que vocês constroem.",
+        text: "Tô ouvindo um rock clássico enquanto organizo umas fichas de RPG de mesa! Ajuda a clarear a mente.",
         emotion: "neutral",
         choices: [
-          { text: "Muito obrigada pelas palavras, professora!", next: -1, trust: +10 }
+          { text: "Boa playlist! Qualquer coisa volto pra gente pensar nas pistas.", next: -1, trust: +10 }
         ]
       }
     ]
@@ -9572,26 +9835,60 @@ const DIALOGUES = {
   carol: {
     stages: [
       {
-        text: "Oi, Laila! Sabia que a praça central foi o ponto de partida do Projeto Asas?",
-        emotion: "neutral",
+        text: "Menina, você não sabe! Dizem que esse caderno sumiu misteriosamente num dia de chuva na AFESU...",
+        emotion: "surprised",
         choices: [
-          { text: "Na praça? O que elas faziam lá?", next: 1, trust: +10 },
-          { text: "Tem mais pistas por lá?", next: 2, trust: +10 }
+          { text: "Sério? Quem te contou isso?", next: 1, trust: +10 },
+          { text: "E sobre as histórias do Projeto Asas?", next: 2, trust: +10 },
+          { text: "Como tá sua semana de provas? (Papo cotidiano)", next: 4, trust: +5 }
         ]
       },
       {
-        text: "Elas ouviam a vizinhança e compartilhavam sonhos para transformar a comunidade.",
+        text: "Ah, ouvi comentarem no corredor... Não sei, só sei que foi assim!",
         emotion: "neutral",
         clue: "carol_dep",
         choices: [
-          { text: "Incrível! Vou visitar a praça.", next: -1, trust: +5 }
+          { text: "Acho que isso é boato, Carol...", next: 3, trust: +10 }
         ]
       },
       {
-        text: "O Davi estava olhando livros históricos na biblioteca agora mesmo!",
+        text: "Dizem que tinha até carta secreta escondida! Mas cada um aumenta um ponto, né? Não sei, só sei que foi assim!",
         emotion: "thoughtful",
         choices: [
-          { text: "Vou conversar com o Davi também.", next: -1, trust: +5 }
+          { text: "Melhor eu checar os fatos com a Sabine e a Prof. Helena.", next: -1, trust: +5 }
+        ]
+      },
+      {
+        text: "Tá bom, confesso que alguns boatos meus estavam errados! É engraçado como fofoca cresce quando falta informação.",
+        emotion: "neutral",
+        choices: [
+          { text: "Haha, pelo menos você admite! Valeu, Carol.", next: -1, trust: +10 }
+        ]
+      },
+      {
+        text: "Correria total com os trabalhos da escola! Mas sempre sobra um tempinho pra saber das novidades.",
+        emotion: "neutral",
+        choices: [
+          { text: "Bons estudos pra gente!", next: -1, trust: +5 }
+        ]
+      }
+    ]
+  },
+  helena: {
+    stages: [
+      {
+        text: "Olá, Laila. Vi que encontrou o antigo caderno do Projeto Asas.",
+        emotion: "neutral",
+        choices: [
+          { text: "Professora, por que o projeto foi interrompido?", next: 1, trust: +15 }
+        ]
+      },
+      {
+        text: "Queríamos dar visibilidade às alunas, mas erramos ao não garantir consentimento claro. O que ficou foi o dever de respeitar cada história.",
+        emotion: "thoughtful",
+        clue: "helena_dep",
+        choices: [
+          { text: "Obrigada por compartilhar essa perspectiva, professora.", next: -1, trust: +15 }
         ]
       }
     ]
@@ -9599,23 +9896,15 @@ const DIALOGUES = {
   davi: {
     stages: [
       {
-        text: "E aí, Laila! Procurando a história da borboleta azul?",
+        text: "E aí, Laila! Achei uns registros antigos na biblioteca sobre o Projeto Asas.",
         emotion: "neutral",
         choices: [
-          { text: "Davi! Você achou algum registro histórico?", next: 1, trust: +15 }
-        ]
-      },
-      {
-        text: "Achei cópias arquivadas na seção de história comunitária da biblioteca!",
-        emotion: "surprised",
-        clue: "davi_dep",
-        choices: [
-          { text: "Excelente! Vou examinar os arquivos.", next: -1, trust: +15 }
+          { text: "Valeu, Davi! Vai ajudar a entender tudo.", next: -1, trust: +10 }
         ]
       }
     ]
   }
-}
+};
 
 function startDialogue(npc) {
   GAME.dialogueActive = true;
@@ -9932,6 +10221,38 @@ function drawCharacterPortrait(charId, emotion = 'neutral') {
   ctx.strokeRect(1, 1, w - 2, h - 2);
 }
 
+function startDialogue(npc) {
+  if (!npc) return;
+  if (window.gameAudio) window.gameAudio.playTone(440, 0.08, 'sine', 0.07);
+  GAME.dialogueActive = true;
+  GAME.state = 'dialogue';
+  resetInputKeys();
+
+  const panel = document.getElementById('dialogue-panel');
+  if (panel) panel.style.display = 'block';
+
+  const charId = npc.id || (npc.def && npc.def.id) || 'npc';
+  const charName = npc.name || (npc.def && npc.def.name) || 'Personagem';
+  const roleTitle = (charId === 'sabine') ? 'Colega • AFESU' :
+                    (charId === 'amelie') ? 'Amiga • AFESU' :
+                    (charId === 'yudi')   ? 'Irmão da Amelie' :
+                    (charId === 'helena') ? 'Professora' :
+                    (charId === 'carol')  ? 'Estudante' : 'AFESU Veleiros';
+
+  const badge = document.getElementById('dlg-portrait-badge');
+  if (badge) badge.textContent = charName.toUpperCase();
+  const tag = document.getElementById('dlg-status-tag');
+  if (tag) tag.textContent = roleTitle;
+  const nameEl = document.getElementById('dlg-name');
+  if (nameEl) nameEl.textContent = charName;
+
+  if (typeof drawCharacterPortrait === 'function') {
+    drawCharacterPortrait(charId, 'neutral');
+  }
+
+  showDialogueStage(npc, npc.dialogueState || 0);
+}
+
 function showDialogueStage(npc, stageIdx) {
   const dialogue = DIALOGUES[npc.id];
   if (!dialogue) { closeDialogue(); return; }
@@ -10013,6 +10334,7 @@ let draggingNode = null;
 function toggleInvPanel() {
   GAME.invOpen = !GAME.invOpen;
   const panel = document.getElementById('inv-panel');
+  if (window.gameAudio) window.gameAudio.playTone(580, 0.06, 'sine', 0.05);
   panel.style.display = GAME.invOpen ? 'flex' : 'none';
   resetInputKeys();
   if (GAME.invOpen) {
@@ -10028,7 +10350,18 @@ function markCluesAsRead() {
   GAME.clues.forEach(c => c.isNew = false);
 }
 
+function closeInvPanel() {
+  GAME.invOpen = false;
+  const panel = document.getElementById('inv-panel');
+  if (panel) panel.style.display = 'none';
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+window.closeInvPanel = closeInvPanel;
+
 function openInvAt(tab) {
+  if (GAME.phoneOpen && typeof togglePhone === 'function') togglePhone();
   if (GAME.invOpen && activeInvTab === tab) {
     toggleInvPanel();
     return;
@@ -10194,21 +10527,45 @@ function renderMapa(body) {
 }
 
 function renderPistas(body) {
+  const header = document.createElement('div');
+  header.style.cssText = 'margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;';
+  header.innerHTML = '<span style="color:#FEB47B;font-weight:800;font-size:0.86rem;">📌 Pistas Coletadas: ' + GAME.clues.length + ' / ' + CLUE_DEFS.length + '</span>' +
+    '<span style="color:#c5a8b8;font-size:0.78rem;">Clique em uma pista para ver os detalhes</span>';
+  body.appendChild(header);
+
   if (GAME.clues.length === 0) {
-    body.innerHTML = '<p style="color:var(--text-dim);font-style:italic;">Nenhuma pista coletada ainda. Explore o mundo e fale com os personagens.</p>';
+    const p = document.createElement('p');
+    p.style.cssText = 'color:var(--text-dim);font-style:italic;line-height:1.6;';
+    p.textContent = 'Nenhuma pista coletada ainda. Explore a AFESU Veleiros, Biblioteca e Praça, ou converse com Sabine e Amelie (tecla E).';
+    body.appendChild(p);
     return;
   }
+
   const grid = document.createElement('div');
   grid.className = 'clues-grid';
+  const detailBanner = document.createElement('div');
+  detailBanner.className = 'clue-detail-banner';
+  detailBanner.style.display = 'none';
+
   GAME.clues.forEach(clue => {
     const card = document.createElement('div');
-    card.className = 'clue-card' + (clue.isNew ? ' new-clue' : '');
+    card.className = 'clue-card' + (clue.isNew ? ' new-clue' : '') + (selectedClueId === clue.id ? ' selected' : '');
+    const tipo = clue.physical ? 'Pista Física' : 'Depoimento';
     card.innerHTML = `<div class="clue-icon">${clue.icon}</div>
       <div class="clue-card-name">${clue.name}</div>
+      <div style="font-size:0.7rem;color:#4ac7d4;font-weight:700;margin-bottom:4px;text-transform:uppercase;">${tipo}</div>
       <div class="clue-card-desc">${clue.desc}</div>`;
+    card.onclick = () => {
+      selectedClueId = clue.id;
+      grid.querySelectorAll('.clue-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      detailBanner.style.display = 'block';
+      detailBanner.innerHTML = '<strong style="color:#FEB47B;">' + clue.icon + ' ' + clue.name + ' (' + tipo + ')</strong><br><span style="font-size:0.86rem;color:#fff;">' + clue.desc + '</span>';
+    };
     grid.appendChild(card);
   });
   body.appendChild(grid);
+  body.appendChild(detailBanner);
 }
 
 function renderPessoas(body) {
@@ -10290,6 +10647,553 @@ function buildTimeline() {
   if (GAME.clues.find(c => c.id === 'amelie_dep'))  base.push({ time:'Presente', status:'confirmed', title:'Reflexão com Amelie', desc:'Amelie confirma a importância da empatia e da valorização individual.' });
   if (GAME.clues.find(c => c.id === 'ata_asas'))    base.push({ time:'Conclusão', status:'confirmed', title:'O Resgate da Memória', desc:'A história do Projeto Asas é compreendida em sua plenitude humana.' });
   return base;
+}
+
+
+// ============================================================
+// 10B. HUD, MAPA, CONEXÕES, CELULAR & TEMPO
+// ============================================================
+let selectedClueId = null;
+let selectedConnNode = null;
+let locNotifTimer = null;
+
+const CANONICAL_LINKS = [
+  {
+    a: 'foto_asas', b: 'sabine_dep',
+    title: '📷 Fotografia ↔ 💬 Sabine',
+    desc: 'Sabine reconhece a foto do Projeto Asas de 5 anos atrás e a frase: "Nem toda história termina quando deixam de contá-la."'
+  },
+  {
+    a: 'ata_asas', b: 'amelie_dep',
+    title: '📜 Ata Histórica ↔ 💬 Amelie',
+    desc: 'Amelie confirma que as próprias estudantes decidiram arquivar o projeto com respeito à privacidade de cada colega.'
+  },
+  {
+    a: 'carta_asas', b: 'helena_dep',
+    title: '📄 Edital AFESU ↔ 👩‍🏫 Prof. Helena',
+    desc: 'A Professora Helena confirma que a borboleta simboliza transformação com escuta e empatia na AFESU Veleiros.'
+  },
+  {
+    a: 'simbolo_borb', b: 'carol_dep',
+    title: '🦋 Emblema da Borboleta ↔ 🌸 Carol',
+    desc: 'O emblema conecta as memórias da Praça Central às histórias preservadas pelas jovens da cidade.'
+  }
+];
+
+let gameAudio = null;
+function ensureAudio() {
+  if (!gameAudio && typeof AudioManager !== 'undefined') {
+    gameAudio = new AudioManager();
+    gameAudio.init();
+    window.gameAudio = gameAudio;
+  }
+  if (gameAudio) gameAudio.resume();
+}
+window.addEventListener('pointerdown', ensureAudio, { once: true });
+window.addEventListener('keydown', ensureAudio, { once: true });
+
+function initHUD() {
+  const btnMap = document.getElementById('hud-btn-map');
+  if (btnMap) btnMap.onclick = () => { if (typeof toggleMap === 'function') toggleMap(); else openCityMap(); };
+
+  const btnInv = document.getElementById('hud-btn-inv');
+  if (btnInv) btnInv.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'pistas';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'pistas') {
+      renderInvTab('pistas');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnConn = document.getElementById('hud-btn-connections');
+  if (btnConn) btnConn.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'conexoes';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'conexoes') {
+      renderInvTab('conexoes');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnPhone = document.getElementById('hud-btn-phone');
+  if (btnPhone) btnPhone.onclick = () => {
+    if (GAME.invOpen) toggleInvPanel();
+    togglePhone('home');
+  };
+
+  // Investigation tabs & close
+  document.querySelectorAll('.inv-tab').forEach(tabEl => {
+    tabEl.onclick = () => renderInvTab(tabEl.dataset.tab);
+  });
+  const invClose = document.getElementById('inv-close');
+  if (invClose) invClose.onclick = closeInvPanel;
+
+  // Phone navigation & apps
+  const appMsgs = document.getElementById('app-msgs');
+  if (appMsgs) appMsgs.onclick = () => openPhoneScreen('msgs');
+  const appMap = document.getElementById('app-map');
+  if (appMap) appMap.onclick = () => openPhoneScreen('map');
+  const appNotes = document.getElementById('app-notes');
+  if (appNotes) appNotes.onclick = () => openPhoneScreen('notes');
+
+  const msgsBack = document.getElementById('msgs-back');
+  if (msgsBack) msgsBack.onclick = () => openPhoneScreen('home');
+  const mapBack = document.getElementById('map-back');
+  if (mapBack) mapBack.onclick = () => openPhoneScreen('home');
+  const notesBack = document.getElementById('notes-back');
+  if (notesBack) notesBack.onclick = () => openPhoneScreen('home');
+  const phoneClose = document.getElementById('phone-close');
+  if (phoneClose) phoneClose.onclick = () => { if (GAME.phoneOpen) togglePhone(); };
+
+  const mapCanvas = document.getElementById('phone-map-canvas');
+  if (mapCanvas) {
+    mapCanvas.style.cursor = 'pointer';
+    mapCanvas.onclick = (e) => {
+      const rect = mapCanvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (mapCanvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (mapCanvas.height / rect.height);
+      const clickedZone = ZONES.find(z => {
+        const zx = (z.x + 85) / 170 * mapCanvas.width;
+        const zy = (z.z + 85) / 170 * mapCanvas.height;
+        return Math.hypot(cx - zx, cy - zy) < 24;
+      });
+      if (clickedZone) {
+        teleportTo(clickedZone.id);
+        togglePhone();
+      }
+    };
+  }
+}
+
+function openCityMap() {
+  if (GAME.invOpen) toggleInvPanel();
+  if (!GAME.phoneOpen) {
+    togglePhone('map');
+  } else {
+    const mapScreen = document.getElementById('phone-map-screen');
+    if (mapScreen && mapScreen.style.display === 'flex') {
+      togglePhone();
+    } else {
+      openPhoneScreen('map');
+    }
+  }
+}
+
+let chapterBannerTimer = null;
+function showChapterBanner(chNum) {
+  const el = document.getElementById('chapter-banner');
+  const kicker = document.getElementById('ch-banner-kicker');
+  const title = document.getElementById('ch-banner-title');
+  if (!el || !GAME.chapterTitles) return;
+  const full = GAME.chapterTitles[chNum - 1] || '';
+  const parts = full.split(' — ');
+  if (kicker) kicker.textContent = parts[0] || ('CAPÍTULO ' + chNum);
+  if (title) title.textContent = parts[1] || full;
+  if (window.gameAudio) window.gameAudio.playDiscovery();
+  el.classList.add('visible');
+  if (chapterBannerTimer) clearTimeout(chapterBannerTimer);
+  chapterBannerTimer = setTimeout(() => el.classList.remove('visible'), 3200);
+}
+
+function renderObjectives() {
+  const cap1Done = GAME.objectives.filter(o => o.chapter === 1).every(o => o.done);
+  const cap2Done = GAME.objectives.filter(o => o.chapter === 2).every(o => o.done);
+  const nextCh = cap1Done ? (cap2Done ? 3 : 2) : 1;
+  if (nextCh !== GAME.chapter) {
+    GAME.chapter = nextCh;
+    if (GAME.state === 'playing') showChapterBanner(GAME.chapter);
+  }
+  const h4 = document.querySelector('#hud-objectives h4');
+  if (h4 && GAME.chapterTitles) h4.textContent = '📖 ' + GAME.chapterTitles[GAME.chapter - 1];
+  const list = document.getElementById('objectives-list');
+  if (!list) return;
+  list.innerHTML = '';
+  const currentObj = GAME.objectives.find(o => !o.done);
+  if (currentObj) {
+    const div = document.createElement('div');
+    div.className = 'obj-item';
+    div.innerHTML = '<span>▸</span><span>' + currentObj.text + '</span>';
+    list.appendChild(div);
+  }
+}
+function markObjectiveDone(id) {
+  const obj = GAME.objectives.find(o => o.id === id);
+  if (obj && !obj.done) {
+    obj.done = true;
+    renderObjectives();
+    showLocationNotif('✓ Objetivo concluído: ' + obj.text);
+  }
+}
+
+function showLocationNotif(msg) {
+  const el = document.getElementById('location-notif');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.opacity = '1';
+  if (locNotifTimer) clearTimeout(locNotifTimer);
+  locNotifTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+}
+
+let timeTickAccum = 0;
+function updateTime(dt) {
+  if (!GAME.timePaused) {
+    timeTickAccum += dt;
+    if (timeTickAccum >= 10) {
+      timeTickAccum -= 10;
+      GAME.gameTime += 10;
+      if (GAME.gameTime >= 24 * 60) {
+        GAME.gameTime -= 24 * 60;
+        GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+      }
+    }
+  }
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const timeStr = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  const dayStr = GAME.dayNames[GAME.day] || 'Segunda-feira';
+
+  const hudTime = document.getElementById('hud-time');
+  const hudDay = document.getElementById('hud-day');
+  if (hudTime) hudTime.textContent = timeStr;
+  if (hudDay) hudDay.textContent = dayStr;
+
+  const pStatus = document.getElementById('phone-status-time');
+  const pBig = document.getElementById('phone-big-time');
+  const pDate = document.getElementById('phone-big-date');
+  if (pStatus) pStatus.textContent = timeStr;
+  if (pBig) pBig.textContent = timeStr;
+  if (pDate) pDate.textContent = dayStr;
+}
+
+function updateMinimap() {
+  if (!player) return;
+  const px = player.position.x;
+  const pz = player.position.z;
+
+  // Update current location & discover zones
+  if (px > -40 || pz > -44) markObjectiveDone('leave_home');
+  let locName = 'Ruas da Cidade';
+  ZONES.forEach(z => {
+    if (Math.abs(px - z.x) < z.w / 2 + 4 && Math.abs(pz - z.z) < z.d / 2 + 4) {
+      locName = z.name;
+      GAME.discoveredLocations.add(z.id);
+      if (z.id === 'instituto') { markObjectiveDone('leave_home'); markObjectiveDone('goto_inst'); if (pz < -48) markObjectiveDone('see_school'); }
+    }
+  });
+  GAME.currentLocation = locName;
+  const locEl = document.getElementById('hud-location');
+  if (locEl) locEl.textContent = locName;
+
+  const canvas = document.getElementById('minimap-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#180c24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Roads
+  ctx.fillStyle = '#2d233c';
+  ctx.fillRect(0, h / 2 - 4, w, 8);
+  ctx.fillRect(w / 2 - 4, 0, 8, h);
+
+  // Zones
+  ZONES.forEach(z => {
+    const mx = (z.x + 85) / 170 * w;
+    const my = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(mx, my, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Player dot
+  const plX = (px + 85) / 170 * w;
+  const plY = (pz + 85) / 170 * h;
+  ctx.fillStyle = '#ff4da6';
+  ctx.beginPath();
+  ctx.arc(plX, plY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ============================================================
+// 10C. PISTAS DETALHADAS & QUADRO DE CONEXÕES
+// ============================================================
+function renderConexoes(body) {
+  const wrap = document.createElement('div');
+  wrap.className = 'conn-board';
+
+  // 1. Relações confirmadas ou desbloqueáveis
+  const title1 = document.createElement('div');
+  title1.className = 'conn-section-title';
+  title1.textContent = '🔗 Relações & Vínculos do Projeto Asas';
+  wrap.appendChild(title1);
+
+  const linksGrid = document.createElement('div');
+  linksGrid.className = 'conn-links-list';
+  let unlockedLinks = 0;
+
+  CANONICAL_LINKS.forEach(link => {
+    const hasA = GAME.clues.some(c => c.id === link.a);
+    const hasB = GAME.clues.some(c => c.id === link.b);
+    const manualConnected = GAME.connections.some(cn => (cn.a === link.a && cn.b === link.b) || (cn.a === link.b && cn.b === link.a));
+    const ready = (hasA && hasB) || manualConnected;
+    if (ready) unlockedLinks++;
+
+    const card = document.createElement('div');
+    card.className = 'conn-link-card' + (ready ? '' : ' locked');
+    card.innerHTML = '<div class="conn-pair">' + (ready ? link.title : '🔒 Vínculo ainda não descoberto') + '</div>' +
+      '<div class="conn-desc">' + (ready ? link.desc : 'Colete pistas físicas e converse com as colegas para revelar esta conexão.') + '</div>';
+    linksGrid.appendChild(card);
+  });
+  wrap.appendChild(linksGrid);
+
+  if (unlockedLinks >= 2) markObjectiveDone('connect');
+
+  // 2. Interligar pistas manualmente
+  const title2 = document.createElement('div');
+  title2.className = 'conn-section-title';
+  title2.textContent = '🧩 Conectar Pistas Coletadas (Clique em duas pistas relacionadas)';
+  wrap.appendChild(title2);
+
+  if (GAME.clues.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'color:#c5a8b8;font-size:0.85rem;font-style:italic;';
+    empty.textContent = 'Colete pistas pela AFESU Veleiros, Biblioteca e Praça para montar conexões.';
+    wrap.appendChild(empty);
+  } else {
+    const nodesGrid = document.createElement('div');
+    nodesGrid.className = 'conn-nodes-grid';
+    GAME.clues.forEach(clue => {
+      const btn = document.createElement('button');
+      btn.className = 'conn-node-btn' + (selectedConnNode === clue.id ? ' picked' : '');
+      btn.textContent = clue.icon + ' ' + clue.name;
+      btn.onclick = () => {
+        if (!selectedConnNode) {
+          selectedConnNode = clue.id;
+          renderConexoesCleanup(body);
+        } else if (selectedConnNode === clue.id) {
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        } else {
+          const match = CANONICAL_LINKS.find(l =>
+            (l.a === selectedConnNode && l.b === clue.id) || (l.b === selectedConnNode && l.a === clue.id)
+          );
+          if (match) {
+            GAME.connections.push({ a: selectedConnNode, b: clue.id });
+            showLocationNotif('✨ Conexão confirmada: ' + match.title);
+            markObjectiveDone('connect');
+          } else {
+            showLocationNotif('Essas duas pistas não formam um vínculo direto ainda.');
+          }
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        }
+      };
+      nodesGrid.appendChild(btn);
+    });
+    wrap.appendChild(nodesGrid);
+  }
+
+  if (unlockedLinks >= 3 || GAME.clues.length >= 6) {
+    const solveBtn = document.createElement('button');
+    solveBtn.className = 'victory-btn';
+    solveBtn.style.alignSelf = 'flex-start';
+    solveBtn.textContent = '🦋 Concluir Investigação (Projeto Asas)';
+    solveBtn.onclick = () => {
+      markObjectiveDone('solve');
+      toggleInvPanel();
+      showVictory();
+    };
+    wrap.appendChild(solveBtn);
+  }
+
+  body.appendChild(wrap);
+}
+
+function renderConexoesCleanup(body) {
+  body.innerHTML = '';
+  renderConexoes(body);
+}
+
+// ============================================================
+// 10D. CELULAR (MENSAGENS, MAPA INTERATIVO & DIÁRIO)
+// ============================================================
+function closePhone() {
+  GAME.phoneOpen = false;
+  const ui = document.getElementById('phone-ui');
+  if (ui) ui.style.display = 'none';
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+window.closePhone = closePhone;
+
+function togglePhone(startScreen) {
+  GAME.phoneOpen = !GAME.phoneOpen;
+  const ui = document.getElementById('phone-ui');
+  if (window.gameAudio) window.gameAudio.playTone(620, 0.06, 'sine', 0.05);
+  if (ui) ui.style.display = GAME.phoneOpen ? 'flex' : 'none';
+  resetInputKeys();
+  if (GAME.phoneOpen) {
+    openPhoneScreen(startScreen || 'home');
+  } else {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+  }
+}
+
+function openPhoneScreen(screen) {
+  const msgsEl = document.getElementById('phone-msgs-screen');
+  const mapEl = document.getElementById('phone-map-screen');
+  const notesEl = document.getElementById('phone-notes-screen');
+  if (msgsEl) msgsEl.style.display = (screen === 'msgs') ? 'flex' : 'none';
+  if (mapEl) mapEl.style.display = (screen === 'map') ? 'flex' : 'none';
+  if (notesEl) notesEl.style.display = (screen === 'notes') ? 'flex' : 'none';
+
+  if (screen === 'msgs') renderPhoneMessages();
+  else if (screen === 'map') drawPhoneMap();
+  else if (screen === 'notes') renderPhoneNotes();
+  updatePhoneBadge();
+}
+window.openPhoneScreen = openPhoneScreen;
+
+function initPhoneMessages() {
+  GAME.messages = [];
+  GAME.notes = [];
+  addPhoneMessage('Sabine', 'Laila, quando puder passa aqui na AFESU! Achei uma pista antiga do Projeto Asas.');
+  addPhoneNote('Início do Dia', 'Investigar as memórias do Projeto Asas na AFESU Veleiros e conversar com Sabine e Amelie.');
+}
+
+function addPhoneMessage(sender, text) {
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const time = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  GAME.messages.unshift({ sender, text, time, unread: true });
+  updatePhoneBadge();
+  showLocationNotif('📱 Nova mensagem de ' + sender);
+}
+
+function addPhoneNote(title, text) {
+  GAME.notes.unshift({ title, text });
+}
+
+function updatePhoneBadge() {
+  const unread = GAME.messages.filter(m => m.unread).length;
+  const badge = document.getElementById('msg-badge');
+  if (badge) {
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+  }
+}
+
+function renderPhoneMessages() {
+  const cont = document.getElementById('msgs-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  GAME.messages.forEach(m => { m.unread = false; });
+  updatePhoneBadge();
+
+  if (GAME.messages.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma mensagem recebida.</p>';
+    return;
+  }
+  GAME.messages.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">' + m.sender + '</div>' +
+      '<div class="phone-msg-text">' + m.text + '</div>' +
+      '<div class="phone-msg-time">' + m.time + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function renderPhoneNotes() {
+  const cont = document.getElementById('notes-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  if (GAME.notes.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma anotação no diário.</p>';
+    return;
+  }
+  GAME.notes.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">📓 ' + n.title + '</div>' +
+      '<div class="phone-msg-text">' + n.text + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function drawPhoneMap() {
+  const canvas = document.getElementById('phone-map-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+
+  // Background
+  ctx.fillStyle = '#180c26';
+  ctx.fillRect(0, 0, w, h);
+
+  // Park grass patches
+  ctx.fillStyle = '#203b2a';
+  ctx.fillRect(10, 10, w - 20, h - 20);
+
+  // Roads
+  ctx.fillStyle = '#2d263b';
+  ctx.fillRect(0, h / 2 - 12, w, 24);
+  ctx.fillRect(w / 2 - 12, 0, 24, h);
+  // North Ave
+  const northY = (-38.1 + 85) / 170 * h;
+  ctx.fillRect(18, northY - 8, w - 36, 16);
+
+  // Zones
+  ZONES.forEach(z => {
+    const zx = (z.x + 85) / 170 * w;
+    const zy = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(zx, zy, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FEB47B';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff4ee';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(z.name.split(' ')[0], zx, zy + 22);
+  });
+
+  // Player Marker
+  if (player) {
+    const plX = (player.position.x + 85) / 170 * w;
+    const plY = (player.position.z + 85) / 170 * h;
+    ctx.fillStyle = '#ff4da6';
+    ctx.beginPath();
+    ctx.arc(plX, plY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Footer instruction
+  ctx.fillStyle = 'rgba(20, 8, 30, 0.85)';
+  ctx.fillRect(0, h - 32, w, 32);
+  ctx.fillStyle = '#FEB47B';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Clique em um local para ir até lá!', w / 2, h - 12);
 }
 
 function openEscMenu() {
@@ -10780,11 +11684,13 @@ function restoreNPCsForGameplay() {
   if (giantButterfly) giantButterfly.visible = false;
   if (typeof npcs !== 'undefined') {
     npcs.forEach(npc => {
-      npc.mesh.position.set(npc.def.x, 0, npc.def.z);
+      const gy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.def.x, npc.def.z) : 0.05;
+      npc.mesh.position.set(npc.def.x, gy, npc.def.z);
       npc.mesh.rotation.set(0, 0, 0);
       npc.patrolIndex = 0;
       npc.waitTimer = 0;
       npc.patrolTimer = 0;
+      npc.bobTime = 0;
     });
   }
 }
@@ -11345,6 +12251,7 @@ function startGame(loadSaveData) {
   initHUD();
   renderObjectives();
   updateClueCounter();
+  setTimeout(() => showChapterBanner(GAME.chapter || 1), 350);
 
   // Clear focused input elements so WASD and Arrow keys work immediately
   if (document.activeElement && document.activeElement.blur) {
