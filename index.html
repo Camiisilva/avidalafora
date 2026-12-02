@@ -1743,18 +1743,8 @@ button { font-family: inherit; }
 
 <!-- HUD -->
 <div id="hud">
-  <!-- Sims-Inspired Top Bar: Clock, Map (M), Phone (P), Clues (I) - Centered cleanly below top HUD row -->
-  <div id="sims-top-hud" style="position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; align-items:center; gap:10px; padding:6px 16px; border-radius:22px; background:rgba(22, 12, 38, 0.94); border:1.5px solid rgba(255, 126, 95, 0.6); box-shadow:0 4px 18px rgba(0,0,0,0.5); color:#ffffff; font-size:0.80rem; font-weight:700; backdrop-filter:blur(6px); pointer-events:auto;">
-    <span style="color:#ffb38a;">🌅</span>
-    <span id="hud-clock-time">17:30</span>
-    <span style="opacity:0.4;">•</span>
-    <span id="hud-clock-period" style="color:#ffb38a; font-weight:600; margin-right:4px;">Entardecer</span>
-    <button onclick="if(window.toggleMap) toggleMap();" title="Mapa (M)" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,179,138,0.35); color:#fff; border-radius:14px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">🗺️ Mapa (M)</button>
-    <button onclick="if(window.togglePhone) togglePhone();" title="Celular (P)" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,179,138,0.35); color:#fff; border-radius:14px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">📱 Celular (P)</button>
-    <button onclick="if(window.toggleInvPanel) toggleInvPanel();" title="Pistas (I)" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,179,138,0.35); color:#fff; border-radius:14px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔎 Pistas (I)</button>
-  </div>
-  <!-- Closable Medium Centered Controls Tutorial Popup -->
-  <div id="controls-tutorial-bar" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 22px; border-radius:16px; background:rgba(22, 12, 38, 0.95); border:1.5px solid rgba(255, 126, 95, 0.65); box-shadow:0 8px 28px rgba(0,0,0,0.55); color:#ffffff; font-size:0.82rem; line-height:1.45; backdrop-filter:blur(8px); max-width:540px; width:90vw; text-align:center; pointer-events:auto;">
+  <!-- Closable Medium Centered Controls Tutorial Popup (positioned cleanly above Ir Rápido bar) -->
+  <div id="controls-tutorial-bar" style="position:fixed; bottom:76px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 22px; border-radius:16px; background:rgba(22, 12, 38, 0.95); border:1.5px solid rgba(255, 126, 95, 0.65); box-shadow:0 8px 28px rgba(0,0,0,0.55); color:#ffffff; font-size:0.82rem; line-height:1.45; backdrop-filter:blur(8px); max-width:540px; width:90vw; text-align:center; pointer-events:auto;">
     <div style="font-weight:800; color:#ffb38a; font-size:0.88rem; letter-spacing:0.3px;">🎮 Controles do Jogo</div>
     <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px;">
       <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas</span>
