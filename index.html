@@ -9127,7 +9127,11 @@ function createNPCs() {
     group.userData.npcId = def.id;
     group.userData.npcName = def.name;
     scene.add(group);
-    npcs.push({ def, mesh: group, patrols: def.patrols, patrolIndex: 0, waitTimer: 0 });
+    npcs.push({
+      id: def.id, name: def.name, color: def.color, initial: def.initial,
+      def, mesh: group, patrols: def.patrols, patrolIndex: 0, waitTimer: 0,
+      bobTime: 0, patrolTimer: 0, trust: 35, talked: false, dialogueState: 0
+    });
   });
 }
 
@@ -9151,11 +9155,14 @@ function updateNPCs(dt, gameMin) {
       npc.mesh.position.x += (dx / dist) * 1.5 * dt;
       npc.mesh.position.z += (dz / dist) * 1.5 * dt;
       npc.mesh.rotation.y = Math.atan2(dx, dz);
-      // Bob walk
-      npc.bobTime += dt * 6;
-      npc.mesh.position.y = Math.sin(npc.bobTime) * 0.04;
+      // Bob walk grounded safely
+      npc.bobTime = (npc.bobTime || 0) + dt * 6;
+      const npcGy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.mesh.position.x, npc.mesh.position.z) : 0.05;
+      npc.mesh.position.y = npcGy + Math.abs(Math.sin(npc.bobTime)) * 0.04;
     } else {
-      npc.patrolTimer += dt;
+      const npcGy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.mesh.position.x, npc.mesh.position.z) : 0.05;
+      npc.mesh.position.y = npcGy;
+      npc.patrolTimer = (npc.patrolTimer || 0) + dt;
       if (npc.patrolTimer > 3) {
         npc.patrolTimer = 0;
         npc.patrolIndex = (npc.patrolIndex + 1) % npc.patrols.length;
@@ -11467,11 +11474,13 @@ function restoreNPCsForGameplay() {
   if (giantButterfly) giantButterfly.visible = false;
   if (typeof npcs !== 'undefined') {
     npcs.forEach(npc => {
-      npc.mesh.position.set(npc.def.x, 0, npc.def.z);
+      const gy = (typeof getGroundHeight === 'function') ? getGroundHeight(npc.def.x, npc.def.z) : 0.05;
+      npc.mesh.position.set(npc.def.x, gy, npc.def.z);
       npc.mesh.rotation.set(0, 0, 0);
       npc.patrolIndex = 0;
       npc.waitTimer = 0;
       npc.patrolTimer = 0;
+      npc.bobTime = 0;
     });
   }
 }
