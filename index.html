@@ -7758,58 +7758,64 @@ function buildProtagonistModel() {
     });
 
   } else {
-    // Signature 'wavy_long' estilizado - Refinado para Laila (mechas abertas e sem invasão no rosto)
-    // Cobertura do crânio posicionada atrás do rosto para manter 100% da face visível
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), hairMat);
+    // Volumetric 'wavy_long' - Soft rounded 3D curls, curtain locks, and half-up bun (zero forehead spikes)
+    const hairHighlightMat = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(hairMat.color).offsetHSL(0.01, 0.05, 0.07)
+    });
+
+    // 1. Smooth crown positioned behind the face
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), hairMat);
     crown.position.set(0, 0.07, -0.10);
     crown.scale.set(1.03, 1.00, 0.90);
     hairGroup.add(crown);
 
-    // Coque meio-preso estilizado + presilha dourada (inspirado na arte oficial da Laila)
-    const halfBun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), hairMat);
-    halfBun.position.set(0, 0.30, -0.24);
-    halfBun.scale.set(1.15, 0.95, 1.05);
-    hairGroup.add(halfBun);
-    const hairClip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.03), goldMat);
+    // 2. Messy, rounded 3D half-up bun on the back-top + golden hair clip
+    [
+      [0, 0.30, -0.23, 0.13, hairMat],
+      [-0.07, 0.28, -0.25, 0.095, hairHighlightMat],
+      [0.07, 0.31, -0.21, 0.09, hairMat]
+    ].forEach(([bx, by, bz, br, bMat]) => {
+      const bunPart = new THREE.Mesh(new THREE.SphereGeometry(br, 10, 10), bMat);
+      bunPart.position.set(bx, by, bz);
+      hairGroup.add(bunPart);
+    });
+    const hairClip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.030, 0.03), goldMat);
     hairClip.position.set(0.08, 0.23, -0.20);
     hairClip.rotation.z = -0.25;
     hairGroup.add(hairClip);
 
-    // Franjinha dividida suave (curtain bangs) emoldurando a testa sem cobrir os óculos
+    // 3. Soft rounded curtain bangs & side-swept locks (no sharp cones/spikes)
     [-1, 1].forEach(side => {
-      const curtain = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 8), hairMat);
-      curtain.position.set(side * 0.12, 0.17, 0.22);
-      curtain.rotation.x = 0.28;
-      curtain.rotation.z = side * -0.45;
-      curtain.scale.set(1.2, 1.0, 0.6);
-      hairGroup.add(curtain);
-    });
+      const topSweep = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), hairHighlightMat);
+      topSweep.position.set(side * 0.14, 0.22, 0.14);
+      topSweep.scale.set(1.25, 0.75, 0.85);
+      topSweep.rotation.z = side * -0.35;
+      hairGroup.add(topSweep);
 
-    // Mechas laterais onduladas posicionadas para FORA do rosto (caindo pelas laterais dos ombros)
-    [-1, 1].forEach(side => {
+      // Cascading rounded wavy locks framing the sides of her face & ears
       for (let w = 0; w < 4; w++) {
-        const lock = new THREE.Mesh(new THREE.ConeGeometry(0.062 - w * 0.007, 0.36, 8), hairMat);
-        // Deslocamento em X aumentado para 0.28..0.34 garantindo 100% de visibilidade facial
-        lock.position.set(side * (0.28 + w * 0.025), -0.02 - w * 0.20, 0.06 - w * 0.03);
-        lock.rotation.z = side * (-0.18 + w * 0.05);
-        lock.rotation.x = 0.08;
-        lock.scale.set(1.2, 1.0, 0.85);
+        const lock = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085 - w * 0.008, 10, 10),
+          w % 2 === 0 ? hairMat : hairHighlightMat
+        );
+        lock.position.set(side * (0.27 + w * 0.015), 0.02 - w * 0.17, 0.04 - w * 0.03);
+        lock.scale.set(0.85, 1.45, 0.90);
+        lock.rotation.z = side * (-0.12 + w * 0.04);
         hairGroup.add(lock);
       }
     });
 
-    // Cascata traseira volumosa ondulada descendo até a cintura
-    const hairBackMain = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 16), hairMat);
-    hairBackMain.position.set(0, -0.12, -0.16);
-    hairBackMain.scale.set(1.12, 1.60, 0.95);
-    hairGroup.add(hairBackMain);
-
-    [-0.20, -0.10, 0, 0.10, 0.20].forEach(bx => {
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.36, 7), hairMat);
-      tip.position.set(bx, -0.74, -0.16);
-      tip.rotation.x = -0.14;
-      tip.scale.set(1.2, 1.0, 0.8);
-      hairGroup.add(tip);
+    // 4. Abundant layered wavy/curly back length
+    [-0.14, 0, 0.14].forEach((bx, idx) => {
+      for (let row = 0; row < 3; row++) {
+        const backCurl = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12 - row * 0.01, 10, 10),
+          (idx + row) % 2 === 0 ? hairMat : hairHighlightMat
+        );
+        backCurl.position.set(bx, -0.05 - row * 0.19, -0.24 - (row === 1 ? 0.02 : 0));
+        backCurl.scale.set(1.05, 1.35, 0.85);
+        hairGroup.add(backCurl);
+      }
     });
   }
 
