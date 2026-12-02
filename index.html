@@ -9127,6 +9127,25 @@ function updateCamera(dt) {
   camState.currentPos.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.25);
   camera.position.copy(camState.currentPos);
   camera.lookAt(px, py + (isInsideHome ? 1.05 : 1.4), pz);
+
+  // Guarantee HUD & Sims-style top bar + controls tutorial are visible during gameplay
+  const hudEl = document.getElementById('hud');
+  if (hudEl && hudEl.style.display !== 'block') hudEl.style.display = 'block';
+
+  // Dynamic in-game clock & sky color progression
+  if (!window._gameMinutes) window._gameMinutes = 17 * 60 + 30;
+  window._gameMinutes = (window._gameMinutes + (dt || 0.016) * 2.0) % (24 * 60);
+  const hh = Math.floor(window._gameMinutes / 60);
+  const mm = Math.floor(window._gameMinutes % 60);
+  const timeEl = document.getElementById('hud-clock-time');
+  const periodEl = document.getElementById('hud-clock-period');
+  if (timeEl) timeEl.textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  if (periodEl) {
+    if (hh >= 6 && hh < 12) { periodEl.textContent = 'Manhã'; scene.background.setHex(0x87ceeb); }
+    else if (hh >= 12 && hh < 17) { periodEl.textContent = 'Tarde'; scene.background.setHex(0x6eb5ff); }
+    else if (hh >= 17 && hh < 19) { periodEl.textContent = 'Entardecer'; scene.background.setHex(0x3b2d5e); }
+    else { periodEl.textContent = 'Noite'; scene.background.setHex(0x16224a); }
+  }
 }
 
 function teleportTo(zoneId) {
