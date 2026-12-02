@@ -1743,6 +1743,13 @@ button { font-family: inherit; }
 
 <!-- HUD -->
 <div id="hud">
+  <!-- Top-Center Game Clock matching dark-purple/sunset art -->
+  <div id="hud-clock" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:115; display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:20px; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.45); box-shadow:0 4px 14px rgba(0,0,0,0.4); color:#f7f2ff; font-size:0.82rem; font-weight:700; backdrop-filter:blur(6px);">
+    <span style="color:#ffb38a;">🌅</span>
+    <span id="hud-clock-time">17:30</span>
+    <span style="opacity:0.45;">•</span>
+    <span id="hud-clock-period" style="color:#ffb38a; font-weight:600;">Entardecer</span>
+  </div>
   <!-- Closable Bottom Controls Tutorial Bar -->
   <div id="controls-tutorial-bar" style="position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:120; display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; padding:9px 16px; border-radius:14px; background:rgba(28, 16, 46, 0.86); border:1px solid rgba(255, 126, 95, 0.45); box-shadow:0 6px 20px rgba(0,0,0,0.45); color:#f7f2ff; font-size:0.78rem; backdrop-filter:blur(6px); max-width:94vw;">
     <span><strong>Andar / Virar:</strong> W, A, S, D ou Setas <em style="color:#ffb38a;">(a câmera acompanha você)</em></span>
@@ -9012,7 +9019,7 @@ function initCamera() {
   const canvas = renderer.domElement;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('mousedown', e => {
-    if (e.button === 2) {
+    if (e.button === 0 || e.button === 2) {
       camState.isDragging = true;
       camState.lastMX = e.clientX;
       camState.lastMY = e.clientY;
@@ -9020,10 +9027,9 @@ function initCamera() {
   });
   canvas.addEventListener('mousemove', e => {
     if (!camState.isDragging) return;
-    const dx = e.clientX - camState.lastMX;
     const dy = e.clientY - camState.lastMY;
-    camState.lookOffsetYaw   = Math.max(-1.6, Math.min(1.6, camState.lookOffsetYaw - dx * 0.005));
-    camState.lookOffsetPitch = Math.max(-0.2, Math.min(0.65, camState.lookOffsetPitch - dy * 0.004));
+    // Allow only vertical pitch adjustment (raise/lower camera)
+    camState.pitch = Math.max(0.15, Math.min(1.25, camState.pitch - dy * 0.005));
     camState.lastMX = e.clientX;
     camState.lastMY = e.clientY;
   });
