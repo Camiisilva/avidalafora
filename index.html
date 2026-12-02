@@ -9803,7 +9803,1289 @@ const DIALOGUES = {
       }
     ]
   }
+};
+
+function drawCharacterPortrait(charId, emotion = 'neutral') {
+  const img = document.getElementById('dlg-portrait-img');
+  const canvas = document.getElementById('dlg-portrait-canvas');
+  const mainPortraits = {
+    laila: 'assets/portraits/laila.jpg',
+    sabine: 'assets/portraits/sabine.jpg',
+    amelie: 'assets/portraits/amelie.jpg',
+    yudi: 'assets/portraits/yudi.jpg'
+  };
+  if (img && canvas && mainPortraits[charId]) {
+    img.src = mainPortraits[charId];
+    img.style.display = 'block';
+    canvas.style.display = 'none';
+    return;
+  }
+  if (img) img.style.display = 'none';
+  if (canvas) canvas.style.display = 'block';
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Fundo com gradiente suave pôr do sol
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+  if (charId === 'sabine') {
+    bgGrad.addColorStop(0, '#2d1b4e');
+    bgGrad.addColorStop(1, '#180c2e');
+  } else if (charId === 'amelie') {
+    bgGrad.addColorStop(0, '#4a2538');
+    bgGrad.addColorStop(1, '#220e1e');
+  } else if (charId === 'laila') {
+    bgGrad.addColorStop(0, '#381e4a');
+    bgGrad.addColorStop(1, '#1a0b26');
+  } else {
+    bgGrad.addColorStop(0, '#251b3d');
+    bgGrad.addColorStop(1, '#120d24');
+  }
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Brilho suave atrás da cabeça (bokeh)
+  const glowGrad = ctx.createRadialGradient(64, 75, 10, 64, 75, 55);
+  glowGrad.addColorStop(0, 'rgba(255, 160, 120, 0.25)');
+  glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(64, 75, 55, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Desenho dos Personagens
+  if (charId === 'laila') {
+    // --- LAILA (Protagonista) ---
+    // Cabelo de fundo (longo ondulado caindo pelas costas)
+    ctx.fillStyle = '#2c1810';
+    ctx.beginPath();
+    ctx.ellipse(64, 82, 38, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Mechas inferiores longas onduladas
+    ctx.beginPath();
+    ctx.moveTo(30, 80); ctx.quadraticCurveTo(20, 125, 36, 145);
+    ctx.lineTo(50, 145); ctx.quadraticCurveTo(38, 110, 42, 80); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(98, 80); ctx.quadraticCurveTo(108, 125, 92, 145);
+    ctx.lineTo(78, 145); ctx.quadraticCurveTo(90, 110, 86, 80); ctx.fill();
+
+    // Ombros & Camiseta Branca
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(64, 140, 36, 22, 0, 0, Math.PI);
+    ctx.fill();
+
+    // Jardineira Jeans Azul
+    ctx.fillStyle = '#2b5884';
+    ctx.fillRect(44, 124, 40, 26);
+    // Alças da jardineira com botões prateados
+    ctx.fillRect(44, 118, 10, 30);
+    ctx.fillRect(74, 118, 10, 30);
+    ctx.fillStyle = '#cfd8dc';
+    ctx.beginPath(); ctx.arc(49, 130, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(79, 130, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    // Pescoço & Colar Crucifixo
+    ctx.fillStyle = '#f5cbb7';
+    ctx.fillRect(57, 92, 14, 18);
+    // Cordão preto e cruz dourada
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(64, 94, 9, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = '#e5b338';
+    ctx.fillRect(63, 104, 2, 7); ctx.fillRect(61, 106, 6, 2);
+
+    // Rosto Delicado
+    ctx.fillStyle = '#f8d5c4';
+    ctx.beginPath();
+    ctx.ellipse(64, 75, 23, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blush suave
+    ctx.fillStyle = 'rgba(235, 120, 135, 0.35)';
+    ctx.beginPath(); ctx.ellipse(50, 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(78, 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Olhos Expressivos (castanhos suaves)
+    ctx.fillStyle = '#3e2417';
+    const eyeH = emotion === 'surprised' ? 5.5 : 4;
+    ctx.beginPath(); ctx.ellipse(52, 74, 4, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(76, 74, 4, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+    // Brilho nos olhos
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(53, 73, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(77, 73, 1.4, 0, Math.PI * 2); ctx.fill();
+
+    // Boca (Expressão)
+    ctx.strokeStyle = '#c25865'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (emotion === 'surprised') {
+      ctx.arc(64, 88, 3, 0, Math.PI * 2); ctx.stroke();
+    } else if (emotion === 'thoughtful') {
+      ctx.moveTo(61, 88); ctx.lineTo(67, 88); ctx.stroke();
+    } else {
+      ctx.arc(64, 85, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+
+    // Óculos Redondos Metálicos Dourados
+    ctx.strokeStyle = '#dba534'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(52, 74, 8.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(76, 74, 8.5, 0, Math.PI * 2); ctx.stroke();
+    // Ponte dos óculos
+    ctx.beginPath(); ctx.moveTo(60.5, 74); ctx.lineTo(67.5, 74); ctx.stroke();
+
+    // Franja aberta e mechas frontais (rosto desimpedido)
+    ctx.fillStyle = '#2c1810';
+    ctx.beginPath();
+    ctx.moveTo(42, 54); ctx.quadraticCurveTo(54, 52, 56, 64);
+    ctx.lineTo(44, 68); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(86, 54); ctx.quadraticCurveTo(74, 52, 72, 64);
+    ctx.lineTo(84, 68); ctx.closePath(); ctx.fill();
+
+  } else if (charId === 'sabine') {
+    // --- SABINE (Gola alta azul escura, calça cargo, óculos modernos e bolsa lateral) ---
+    // Cabelo de fundo escuro liso e longo
+    ctx.fillStyle = '#1c1c20';
+    ctx.beginPath();
+    ctx.ellipse(64, 84, 34, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(36, 80, 56, 65);
+
+    // Ombros & Blusa Gola Alta Azul Escura
+    ctx.fillStyle = '#1a273b';
+    ctx.beginPath();
+    ctx.ellipse(64, 140, 36, 22, 0, 0, Math.PI);
+    ctx.fill();
+    // Gola alta
+    ctx.fillRect(55, 96, 18, 14);
+
+    // Alça transversal da bolsa preta
+    ctx.fillStyle = '#0f1013';
+    ctx.beginPath();
+    ctx.moveTo(34, 145); ctx.lineTo(86, 115); ctx.lineTo(92, 122); ctx.lineTo(40, 150);
+    ctx.closePath(); ctx.fill();
+
+    // Rosto
+    ctx.fillStyle = '#f6d3c0';
+    ctx.beginPath();
+    ctx.ellipse(64, 76, 22, 25, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Olhos Cinza Penetrantes / Reflexivos
+    ctx.fillStyle = '#56606f';
+    ctx.beginPath(); ctx.ellipse(53, 75, 4, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(75, 75, 4, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(54, 74, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(76, 74, 1.2, 0, Math.PI * 2); ctx.fill();
+
+    // Óculos Modernos Retangulares Pretos
+    ctx.strokeStyle = '#18191d'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(46, 70, 14, 9);
+    ctx.strokeRect(68, 70, 14, 9);
+    ctx.beginPath(); ctx.moveTo(60, 74); ctx.lineTo(68, 74); ctx.stroke();
+
+    // Boca Serena / Confiante
+    ctx.strokeStyle = '#b25762'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    if (emotion === 'thoughtful') {
+      ctx.moveTo(62, 88); ctx.lineTo(68, 87);
+    } else {
+      ctx.moveTo(61, 87); ctx.lineTo(67, 87);
+    }
+    ctx.stroke();
+
+    // Franja reta elegante sobre a testa
+    ctx.fillStyle = '#1c1c20';
+    ctx.beginPath();
+    ctx.moveTo(40, 60); ctx.lineTo(88, 60); ctx.lineTo(86, 68); ctx.lineTo(42, 68);
+    ctx.closePath(); ctx.fill();
+
+  } else if (charId === 'amelie') {
+    // --- AMELIE (Cardigã branco estampado com laranjas sobre blusa amarela, sorriso caloroso) ---
+    // Cabelo ondulado castanho escuro volumoso
+    ctx.fillStyle = '#221612';
+    ctx.beginPath();
+    ctx.ellipse(64, 82, 38, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(32, 98, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.arc(96, 98, 14, 0, Math.PI * 2); ctx.fill();
+
+    // Ombros: Blusa amarela e Cardigã Branco
+    ctx.fillStyle = '#f4b836'; // Blusa amarela
+    ctx.beginPath(); ctx.ellipse(64, 140, 36, 22, 0, 0, Math.PI); ctx.fill();
+
+    // Cardigã Branco sobreposto
+    ctx.fillStyle = '#f8f8fa';
+    ctx.beginPath(); ctx.moveTo(28, 145); ctx.lineTo(52, 118); ctx.lineTo(42, 150); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(100, 145); ctx.lineTo(76, 118); ctx.lineTo(86, 150); ctx.closePath(); ctx.fill();
+    // Estampa de fatias de laranja delicadas no cardigã
+    ctx.fillStyle = '#f28e2b';
+    ctx.beginPath(); ctx.arc(38, 135, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(90, 135, 4, 0, Math.PI * 2); ctx.fill();
+
+    // Colar com coraçãozinho dourado
+    ctx.strokeStyle = '#d49d28'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(64, 97, 8, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = '#d49d28';
+    ctx.beginPath(); ctx.arc(64, 107, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    // Rosto
+    ctx.fillStyle = '#f7d7c6';
+    ctx.beginPath(); ctx.ellipse(64, 75, 23, 26, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Sardinhas delicadas e blush
+    ctx.fillStyle = 'rgba(235, 130, 140, 0.4)';
+    ctx.beginPath(); ctx.ellipse(52, 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(76, 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b47758';
+    [-3, 0, 3].forEach(off => {
+      ctx.fillRect(52 + off, 81, 1, 1);
+      ctx.fillRect(76 + off, 81, 1, 1);
+    });
+
+    // Olhos Azuis Claros Acolhedores
+    ctx.fillStyle = '#4c83aa';
+    ctx.beginPath(); ctx.ellipse(53, 74, 4.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(75, 74, 4.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(54, 72.8, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(76, 72.8, 1.4, 0, Math.PI * 2); ctx.fill();
+
+    // Sorriso Amigável
+    ctx.strokeStyle = '#c55364'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(64, 84, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+
+    // Mechas frontais partidas ao meio
+    ctx.fillStyle = '#221612';
+    ctx.beginPath();
+    ctx.moveTo(64, 53); ctx.quadraticCurveTo(48, 56, 42, 70); ctx.lineTo(46, 74); ctx.quadraticCurveTo(54, 58, 64, 56);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(64, 53); ctx.quadraticCurveTo(80, 56, 86, 70); ctx.lineTo(82, 74); ctx.quadraticCurveTo(74, 58, 64, 56);
+    ctx.closePath(); ctx.fill();
+
+  } else {
+    // --- NPC PADRÃO (Professora Helena, Carol, Davi) ---
+    ctx.fillStyle = '#2f3542';
+    ctx.beginPath(); ctx.ellipse(64, 78, 30, 36, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5d3c0';
+    ctx.beginPath(); ctx.ellipse(64, 78, 22, 25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.arc(54, 76, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(74, 76, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#9e4753'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(64, 88, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+  }
+
+  // Borda interna iluminada
+  ctx.strokeStyle = 'rgba(254, 180, 123, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
 }
+
+function showDialogueStage(npc, stageIdx) {
+  const dialogue = DIALOGUES[npc.id];
+  if (!dialogue) { closeDialogue(); return; }
+  const stages = dialogue.stages;
+  if (stageIdx < 0 || stageIdx >= stages.length) { closeDialogue(); return; }
+
+  const stage = stages[stageIdx];
+  typewriterText(stage.text, () => {
+    const choicesDiv = document.getElementById('dlg-choices');
+    choicesDiv.innerHTML = '';
+    if (stage.choices) {
+      stage.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'dlg-choice';
+        btn.textContent = choice.text;
+        btn.onclick = () => {
+          // Unlock clue from this stage
+          if (stage.clue) collectClue(stage.clue);
+          // Update trust
+          if (choice.trust) {
+            npc.trust = Math.max(0, Math.min(100, npc.trust + choice.trust));
+          }
+          // Track talk count
+          if (!npc.talked) {
+            npc.talked = true;
+            GAME.talkCount++;
+            if (GAME.talkCount >= 3) markObjectiveDone('talk3');
+          }
+          if (choice.next >= 0) {
+            showDialogueStage(npc, choice.next);
+          } else {
+            closeDialogue();
+          }
+        };
+        choicesDiv.appendChild(btn);
+      });
+    }
+    // Also unlock clue from current stage when displayed
+    if (stage.clue && stage.choices.length === 0) collectClue(stage.clue);
+  });
+}
+
+function typewriterText(text, onDone) {
+  const el = document.getElementById('dlg-text');
+  const choicesDiv = document.getElementById('dlg-choices');
+  choicesDiv.innerHTML = '';
+  el.textContent = '';
+  if (typewriterTimeout) clearTimeout(typewriterTimeout);
+  let i = 0;
+  function type() {
+    if (i < text.length) {
+      el.textContent += text[i++];
+      typewriterTimeout = setTimeout(type, 22);
+    } else {
+      if (onDone) onDone();
+    }
+  }
+  type();
+}
+
+function closeDialogue() {
+  GAME.dialogueActive = false;
+  GAME.state = 'playing';
+  document.getElementById('dialogue-panel').style.display = 'none';
+  document.getElementById('dlg-choices').innerHTML = '';
+  if (typewriterTimeout) clearTimeout(typewriterTimeout);
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+
+// ============================================================
+// 10. INVESTIGATION PANEL
+// ============================================================
+let activeInvTab = 'pistas';
+const connNodes = [];
+let draggingNode = null;
+
+function toggleInvPanel() {
+  GAME.invOpen = !GAME.invOpen;
+  const panel = document.getElementById('inv-panel');
+  panel.style.display = GAME.invOpen ? 'flex' : 'none';
+  resetInputKeys();
+  if (GAME.invOpen) {
+    renderInvTab(activeInvTab);
+    markCluesAsRead();
+  } else {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+  }
+}
+
+function markCluesAsRead() {
+  GAME.clues.forEach(c => c.isNew = false);
+}
+
+function closeInvPanel() {
+  GAME.invOpen = false;
+  const panel = document.getElementById('inv-panel');
+  if (panel) panel.style.display = 'none';
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+window.closeInvPanel = closeInvPanel;
+
+function openInvAt(tab) {
+  if (GAME.phoneOpen && typeof togglePhone === 'function') togglePhone();
+  if (GAME.invOpen && activeInvTab === tab) {
+    toggleInvPanel();
+    return;
+  }
+  activeInvTab = tab;
+  if (!GAME.invOpen) toggleInvPanel();
+  else renderInvTab(tab);
+}
+window.openInvAt = openInvAt;
+
+function toggleMap() {
+  openInvAt('mapa');
+}
+window.toggleMap = toggleMap;
+
+function renderInvTab(tab) {
+  activeInvTab = tab;
+  document.querySelectorAll('.inv-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const body = document.getElementById('inv-body');
+  body.innerHTML = '';
+
+  if (tab === 'pistas') renderPistas(body);
+  else if (tab === 'mapa') renderMapa(body);
+  else if (tab === 'pessoas') renderPessoas(body);
+  else if (tab === 'locais') renderLocais(body);
+  else if (tab === 'timeline') renderTimeline(body);
+  else if (tab === 'conexoes') renderConexoes(body);
+}
+
+function renderMapa(body) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:12px;';
+  wrap.innerHTML = '<div style="font-size:0.85rem; color:#FEB47B; font-weight:700;">🗺️ Mapa da Cidade — Clique em um local para ir até lá</div>';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 520;
+  canvas.height = 340;
+  canvas.style.cssText = 'width:100%; max-width:520px; border-radius:14px; border:1.5px solid rgba(255,126,95,0.45); background:#181028; cursor:pointer;';
+  const ctx = canvas.getContext('2d');
+
+  // Background & roads
+  ctx.fillStyle = '#1f3328';
+  ctx.fillRect(0, 0, 520, 340);
+  ctx.fillStyle = '#33303d';
+  ctx.fillRect(0, 160, 520, 22);
+  ctx.fillRect(248, 0, 24, 340);
+
+  const toMapX = x => 260 + x * 2.1;
+  const toMapY = z => 170 + z * 1.8;
+
+  const pins = [
+    { id: 'home', name: 'Casa da Laila', x: -56, z: -48.5, color: '#ff7e5f' },
+    { id: 'instituto', name: 'AFESU Veleiros', x: 24, z: -38, color: '#58a6ff' },
+    { id: 'biblioteca', name: 'Biblioteca', x: 55, z: -2, color: '#feb47b' },
+    { id: 'cafeteria', name: 'Cafeteria', x: -55, z: -6.5, color: '#e67e22' },
+    { id: 'praca', name: 'Praça', x: 0, z: 20, color: '#5da84f' },
+    { id: 'centro', name: 'Centro', x: 0, z: -12, color: '#c084fc' }
+  ];
+
+  pins.forEach(p => {
+    const mx = toMapX(p.x);
+    const my = toMapY(p.z);
+    ctx.beginPath();
+    ctx.arc(mx, my, 9, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, mx, my - 13);
+  });
+
+  // Laila's current position
+  if (player) {
+    const lx = toMapX(player.position.x);
+    const ly = toMapY(player.position.z);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fill();
+    ctx.strokeStyle = '#140c24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillText('Você (Laila)', lx, ly + 18);
+  }
+
+  canvas.onclick = e => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (const p of pins) {
+      if (Math.hypot(cx - toMapX(p.x), cy - toMapY(p.z)) < 22) {
+        toggleInvPanel();
+        teleportTo(p.id);
+        break;
+      }
+    }
+  };
+
+  wrap.appendChild(canvas);
+  body.appendChild(wrap);
+}
+
+function renderPistas(body) {
+  const header = document.createElement('div');
+  header.style.cssText = 'margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;';
+  header.innerHTML = '<span style="color:#FEB47B;font-weight:800;font-size:0.86rem;">📌 Pistas Coletadas: ' + GAME.clues.length + ' / ' + CLUE_DEFS.length + '</span>' +
+    '<span style="color:#c5a8b8;font-size:0.78rem;">Clique em uma pista para ver os detalhes</span>';
+  body.appendChild(header);
+
+  if (GAME.clues.length === 0) {
+    const p = document.createElement('p');
+    p.style.cssText = 'color:var(--text-dim);font-style:italic;line-height:1.6;';
+    p.textContent = 'Nenhuma pista coletada ainda. Explore a AFESU Veleiros, Biblioteca e Praça, ou converse com Sabine e Amelie (tecla E).';
+    body.appendChild(p);
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'clues-grid';
+  const detailBanner = document.createElement('div');
+  detailBanner.className = 'clue-detail-banner';
+  detailBanner.style.display = 'none';
+
+  GAME.clues.forEach(clue => {
+    const card = document.createElement('div');
+    card.className = 'clue-card' + (clue.isNew ? ' new-clue' : '') + (selectedClueId === clue.id ? ' selected' : '');
+    const tipo = clue.physical ? 'Pista Física' : 'Depoimento';
+    card.innerHTML = `<div class="clue-icon">${clue.icon}</div>
+      <div class="clue-card-name">${clue.name}</div>
+      <div style="font-size:0.7rem;color:#4ac7d4;font-weight:700;margin-bottom:4px;text-transform:uppercase;">${tipo}</div>
+      <div class="clue-card-desc">${clue.desc}</div>`;
+    card.onclick = () => {
+      selectedClueId = clue.id;
+      grid.querySelectorAll('.clue-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      detailBanner.style.display = 'block';
+      detailBanner.innerHTML = '<strong style="color:#FEB47B;">' + clue.icon + ' ' + clue.name + ' (' + tipo + ')</strong><br><span style="font-size:0.86rem;color:#fff;">' + clue.desc + '</span>';
+    };
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+  body.appendChild(detailBanner);
+}
+
+function renderPessoas(body) {
+  const list = document.createElement('div');
+  list.className = 'people-list';
+  npcs.forEach(npc => {
+    const trust = npc.trust;
+    const status = trust < 30 ? 'Desconfiado' : trust < 60 ? 'Neutro' : 'Confiável';
+    const barColor = trust < 30 ? '#e91e8c' : trust < 60 ? '#f5a623' : '#00bcd4';
+    const card = document.createElement('div');
+    card.className = 'person-card';
+    card.innerHTML = `
+      <div class="person-avatar" style="background:#${npc.color.toString(16).padStart(6,'0')}">${npc.initial}</div>
+      <div>
+        <div class="person-name">${npc.name}</div>
+        <div class="person-status">${status} • ${npc.talked ? 'Conversou' : 'Não conversou'}</div>
+        <div class="trust-bar-wrap">
+          <div class="trust-bar-bg"><div class="trust-bar-fill" style="width:${trust}%;background:${barColor}"></div></div>
+          <div class="trust-label">${trust}%</div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+  body.appendChild(list);
+}
+
+function renderLocais(body) {
+  const list = document.createElement('div');
+  list.className = 'locations-list';
+  ZONES.forEach(zone => {
+    const discovered = GAME.discoveredLocations.has(zone.id);
+    const card = document.createElement('div');
+    card.className = 'location-card' + (discovered ? '' : ' undiscovered');
+    card.innerHTML = `
+      <div class="location-name">${discovered ? zone.name : '???'}</div>
+      <div class="location-notes">${discovered ? getZoneNote(zone.id) : 'Explore esta área para descobrir...'}</div>`;
+    list.appendChild(card);
+  });
+  body.appendChild(list);
+}
+
+function getZoneNote(id) {
+  const notes = {
+    home: 'Sua casa. Ponto de partida. Aqui você pode dormir para avançar o dia.',
+    instituto: 'A AFESU Veleiros. Ponto de partida do antigo Projeto Asas e coração da investigação.',
+    biblioteca: 'A Biblioteca da cidade. Aqui estão guardados os arquivos históricos da comunidade.',
+    cafeteria: 'Cafeteria Aurora. Ponto acolhedor para conversar com Sabine e trocar impressões.',
+    praca: 'Praça Central. Carol passa as tardes aqui. Ambiente aberto e movimentado.',
+    centro: 'Centro da Cidade. Davi tem um ponto de encontro habitual por aqui.',
+  };
+  return notes[id] || 'Local descoberto.';
+}
+
+function renderTimeline(body) {
+  const wrap = document.createElement('div');
+  wrap.className = 'timeline-wrap';
+  const events = buildTimeline();
+  events.forEach((ev, idx) => {
+    const item = document.createElement('div');
+    item.className = 'tl-item';
+    const connHtml = idx < events.length - 1 ? '<div class="tl-connector"></div>' : '';
+    item.innerHTML = `
+      <div class="tl-time">${ev.time}</div>
+      <div class="tl-line-col"><div class="tl-dot ${ev.status}"></div>${connHtml}</div>
+      <div class="tl-content"><div class="tl-title">${ev.title}</div><div class="tl-desc">${ev.desc}</div></div>`;
+    wrap.appendChild(item);
+  });
+  body.appendChild(wrap);
+}
+
+function buildTimeline() {
+  const base = [
+    { time:'5 Anos Atrás', status:'confirmed', title:'Criação do Projeto Asas', desc:'Estudantes da AFESU Veleiros criam iniciativa de oportunidades e relatos com símbolo de borboleta.' },
+    { time:'Meses Depois', status:'confirmed', title:'Divergência sobre Exposição', desc:'Grupo debate sobre exposição pública de relatos pessoais versus preservação da privacidade.' },
+    { time:'Suspensão',   status:'confirmed', title:'Arquivamento Respeitoso', desc:'Apresentação é suspensa para resguardar as alunas; registros são cuidadosamente guardados.' },
+  ];
+  if (GAME.clues.find(c => c.id === 'foto_asas'))   base.push({ time:'Presente', status:'confirmed', title:'Laila Encontra a Fotografia', desc:'A fotografia histórica com a frase marcante volta à luz no pátio da AFESU.' });
+  if (GAME.clues.find(c => c.id === 'sabine_dep'))  base.push({ time:'Presente', status:'confirmed', title:'Diálogo com Sabine', desc:'Sabine esclarece que o desfecho foi marcado por maturidade e cuidado mútuo.' });
+  if (GAME.clues.find(c => c.id === 'amelie_dep'))  base.push({ time:'Presente', status:'confirmed', title:'Reflexão com Amelie', desc:'Amelie confirma a importância da empatia e da valorização individual.' });
+  if (GAME.clues.find(c => c.id === 'ata_asas'))    base.push({ time:'Conclusão', status:'confirmed', title:'O Resgate da Memória', desc:'A história do Projeto Asas é compreendida em sua plenitude humana.' });
+  return base;
+}
+
+
+// ============================================================
+// 10B. HUD, MAPA, CONEXÕES, CELULAR & TEMPO
+// ============================================================
+let selectedClueId = null;
+let selectedConnNode = null;
+let locNotifTimer = null;
+
+const CANONICAL_LINKS = [
+  {
+    a: 'foto_asas', b: 'sabine_dep',
+    title: '📷 Fotografia ↔ 💬 Sabine',
+    desc: 'Sabine reconhece a foto do Projeto Asas de 5 anos atrás e a frase: "Nem toda história termina quando deixam de contá-la."'
+  },
+  {
+    a: 'ata_asas', b: 'amelie_dep',
+    title: '📜 Ata Histórica ↔ 💬 Amelie',
+    desc: 'Amelie confirma que as próprias estudantes decidiram arquivar o projeto com respeito à privacidade de cada colega.'
+  },
+  {
+    a: 'carta_asas', b: 'helena_dep',
+    title: '📄 Edital AFESU ↔ 👩‍🏫 Prof. Helena',
+    desc: 'A Professora Helena confirma que a borboleta simboliza transformação com escuta e empatia na AFESU Veleiros.'
+  },
+  {
+    a: 'simbolo_borb', b: 'carol_dep',
+    title: '🦋 Emblema da Borboleta ↔ 🌸 Carol',
+    desc: 'O emblema conecta as memórias da Praça Central às histórias preservadas pelas jovens da cidade.'
+  }
+];
+
+function initHUD() {
+  const btnMap = document.getElementById('hud-btn-map');
+  if (btnMap) btnMap.onclick = () => { if (typeof toggleMap === 'function') toggleMap(); else openCityMap(); };
+
+  const btnInv = document.getElementById('hud-btn-inv');
+  if (btnInv) btnInv.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'pistas';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'pistas') {
+      renderInvTab('pistas');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnConn = document.getElementById('hud-btn-connections');
+  if (btnConn) btnConn.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'conexoes';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'conexoes') {
+      renderInvTab('conexoes');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnPhone = document.getElementById('hud-btn-phone');
+  if (btnPhone) btnPhone.onclick = () => {
+    if (GAME.invOpen) toggleInvPanel();
+    togglePhone('home');
+  };
+
+  // Investigation tabs & close
+  document.querySelectorAll('.inv-tab').forEach(tabEl => {
+    tabEl.onclick = () => renderInvTab(tabEl.dataset.tab);
+  });
+  const invClose = document.getElementById('inv-close');
+  if (invClose) invClose.onclick = closeInvPanel;
+
+  // Phone navigation & apps
+  const appMsgs = document.getElementById('app-msgs');
+  if (appMsgs) appMsgs.onclick = () => openPhoneScreen('msgs');
+  const appMap = document.getElementById('app-map');
+  if (appMap) appMap.onclick = () => openPhoneScreen('map');
+  const appNotes = document.getElementById('app-notes');
+  if (appNotes) appNotes.onclick = () => openPhoneScreen('notes');
+
+  const msgsBack = document.getElementById('msgs-back');
+  if (msgsBack) msgsBack.onclick = () => openPhoneScreen('home');
+  const mapBack = document.getElementById('map-back');
+  if (mapBack) mapBack.onclick = () => openPhoneScreen('home');
+  const notesBack = document.getElementById('notes-back');
+  if (notesBack) notesBack.onclick = () => openPhoneScreen('home');
+  const phoneClose = document.getElementById('phone-close');
+  if (phoneClose) phoneClose.onclick = () => { if (GAME.phoneOpen) togglePhone(); };
+
+  const mapCanvas = document.getElementById('phone-map-canvas');
+  if (mapCanvas) {
+    mapCanvas.style.cursor = 'pointer';
+    mapCanvas.onclick = (e) => {
+      const rect = mapCanvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (mapCanvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (mapCanvas.height / rect.height);
+      const clickedZone = ZONES.find(z => {
+        const zx = (z.x + 85) / 170 * mapCanvas.width;
+        const zy = (z.z + 85) / 170 * mapCanvas.height;
+        return Math.hypot(cx - zx, cy - zy) < 24;
+      });
+      if (clickedZone) {
+        teleportTo(clickedZone.id);
+        togglePhone();
+      }
+    };
+  }
+}
+
+function openCityMap() {
+  if (GAME.invOpen) toggleInvPanel();
+  if (!GAME.phoneOpen) {
+    togglePhone('map');
+  } else {
+    const mapScreen = document.getElementById('phone-map-screen');
+    if (mapScreen && mapScreen.style.display === 'flex') {
+      togglePhone();
+    } else {
+      openPhoneScreen('map');
+    }
+  }
+}
+
+function renderObjectives() {
+  const doneCount = GAME.objectives.filter(o => o.done).length;
+  GAME.chapter = doneCount >= 3 ? 3 : (doneCount >= 2 ? 2 : 1);
+  const h4 = document.querySelector('#hud-objectives h4');
+  if (h4 && GAME.chapterTitles) h4.textContent = '📖 ' + GAME.chapterTitles[GAME.chapter - 1];
+  const list = document.getElementById('objectives-list');
+  if (!list) return;
+  list.innerHTML = '';
+  GAME.objectives.forEach(obj => {
+    const div = document.createElement('div');
+    div.className = 'obj-item' + (obj.done ? ' done' : '');
+    div.innerHTML = '<span>' + (obj.done ? '✅' : '○') + '</span><span>' + obj.text + '</span>';
+    list.appendChild(div);
+  });
+}
+
+function markObjectiveDone(id) {
+  const obj = GAME.objectives.find(o => o.id === id);
+  if (obj && !obj.done) {
+    obj.done = true;
+    renderObjectives();
+    showLocationNotif('✓ Objetivo concluído: ' + obj.text);
+  }
+}
+
+function showLocationNotif(msg) {
+  const el = document.getElementById('location-notif');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.opacity = '1';
+  if (locNotifTimer) clearTimeout(locNotifTimer);
+  locNotifTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+}
+
+function updateTime(dt) {
+  if (!GAME.timePaused) {
+    GAME.gameTime += dt * 4;
+    if (GAME.gameTime >= 24 * 60) {
+      GAME.gameTime -= 24 * 60;
+      GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+    }
+  }
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const timeStr = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  const dayStr = GAME.dayNames[GAME.day] || 'Segunda-feira';
+
+  const hudTime = document.getElementById('hud-time');
+  const hudDay = document.getElementById('hud-day');
+  if (hudTime) hudTime.textContent = timeStr;
+  if (hudDay) hudDay.textContent = dayStr;
+
+  const pStatus = document.getElementById('phone-status-time');
+  const pBig = document.getElementById('phone-big-time');
+  const pDate = document.getElementById('phone-big-date');
+  if (pStatus) pStatus.textContent = timeStr;
+  if (pBig) pBig.textContent = timeStr;
+  if (pDate) pDate.textContent = dayStr;
+}
+
+function updateMinimap() {
+  if (!player) return;
+  const px = player.position.x;
+  const pz = player.position.z;
+
+  // Update current location & discover zones
+  let locName = 'Ruas da Cidade';
+  ZONES.forEach(z => {
+    if (Math.abs(px - z.x) < z.w / 2 + 4 && Math.abs(pz - z.z) < z.d / 2 + 4) {
+      locName = z.name;
+      GAME.discoveredLocations.add(z.id);
+      if (z.id === 'instituto') markObjectiveDone('goto_inst');
+    }
+  });
+  GAME.currentLocation = locName;
+  const locEl = document.getElementById('hud-location');
+  if (locEl) locEl.textContent = locName;
+
+  const canvas = document.getElementById('minimap-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#180c24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Roads
+  ctx.fillStyle = '#2d233c';
+  ctx.fillRect(0, h / 2 - 4, w, 8);
+  ctx.fillRect(w / 2 - 4, 0, 8, h);
+
+  // Zones
+  ZONES.forEach(z => {
+    const mx = (z.x + 85) / 170 * w;
+    const my = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(mx, my, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Player dot
+  const plX = (px + 85) / 170 * w;
+  const plY = (pz + 85) / 170 * h;
+  ctx.fillStyle = '#ff4da6';
+  ctx.beginPath();
+  ctx.arc(plX, plY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ============================================================
+// 10C. PISTAS DETALHADAS & QUADRO DE CONEXÕES
+// ============================================================
+function renderConexoes(body) {
+  const wrap = document.createElement('div');
+  wrap.className = 'conn-board';
+
+  // 1. Relações confirmadas ou desbloqueáveis
+  const title1 = document.createElement('div');
+  title1.className = 'conn-section-title';
+  title1.textContent = '🔗 Relações & Vínculos do Projeto Asas';
+  wrap.appendChild(title1);
+
+  const linksGrid = document.createElement('div');
+  linksGrid.className = 'conn-links-list';
+  let unlockedLinks = 0;
+
+  CANONICAL_LINKS.forEach(link => {
+    const hasA = GAME.clues.some(c => c.id === link.a);
+    const hasB = GAME.clues.some(c => c.id === link.b);
+    const manualConnected = GAME.connections.some(cn => (cn.a === link.a && cn.b === link.b) || (cn.a === link.b && cn.b === link.a));
+    const ready = (hasA && hasB) || manualConnected;
+    if (ready) unlockedLinks++;
+
+    const card = document.createElement('div');
+    card.className = 'conn-link-card' + (ready ? '' : ' locked');
+    card.innerHTML = '<div class="conn-pair">' + (ready ? link.title : '🔒 Vínculo ainda não descoberto') + '</div>' +
+      '<div class="conn-desc">' + (ready ? link.desc : 'Colete pistas físicas e converse com as colegas para revelar esta conexão.') + '</div>';
+    linksGrid.appendChild(card);
+  });
+  wrap.appendChild(linksGrid);
+
+  if (unlockedLinks >= 2) markObjectiveDone('connect');
+
+  // 2. Interligar pistas manualmente
+  const title2 = document.createElement('div');
+  title2.className = 'conn-section-title';
+  title2.textContent = '🧩 Conectar Pistas Coletadas (Clique em duas pistas relacionadas)';
+  wrap.appendChild(title2);
+
+  if (GAME.clues.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'color:#c5a8b8;font-size:0.85rem;font-style:italic;';
+    empty.textContent = 'Colete pistas pela AFESU Veleiros, Biblioteca e Praça para montar conexões.';
+    wrap.appendChild(empty);
+  } else {
+    const nodesGrid = document.createElement('div');
+    nodesGrid.className = 'conn-nodes-grid';
+    GAME.clues.forEach(clue => {
+      const btn = document.createElement('button');
+      btn.className = 'conn-node-btn' + (selectedConnNode === clue.id ? ' picked' : '');
+      btn.textContent = clue.icon + ' ' + clue.name;
+      btn.onclick = () => {
+        if (!selectedConnNode) {
+          selectedConnNode = clue.id;
+          renderConexoesCleanup(body);
+        } else if (selectedConnNode === clue.id) {
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        } else {
+          const match = CANONICAL_LINKS.find(l =>
+            (l.a === selectedConnNode && l.b === clue.id) || (l.b === selectedConnNode && l.a === clue.id)
+          );
+          if (match) {
+            GAME.connections.push({ a: selectedConnNode, b: clue.id });
+            showLocationNotif('✨ Conexão confirmada: ' + match.title);
+            markObjectiveDone('connect');
+          } else {
+            showLocationNotif('Essas duas pistas não formam um vínculo direto ainda.');
+          }
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        }
+      };
+      nodesGrid.appendChild(btn);
+    });
+    wrap.appendChild(nodesGrid);
+  }
+
+  if (unlockedLinks >= 3 || GAME.clues.length >= 6) {
+    const solveBtn = document.createElement('button');
+    solveBtn.className = 'victory-btn';
+    solveBtn.style.alignSelf = 'flex-start';
+    solveBtn.textContent = '🦋 Concluir Investigação (Projeto Asas)';
+    solveBtn.onclick = () => {
+      markObjectiveDone('solve');
+      toggleInvPanel();
+      showVictory();
+    };
+    wrap.appendChild(solveBtn);
+  }
+
+  body.appendChild(wrap);
+}
+
+function renderConexoesCleanup(body) {
+  body.innerHTML = '';
+  renderConexoes(body);
+}
+
+// ============================================================
+// 10D. CELULAR (MENSAGENS, MAPA INTERATIVO & DIÁRIO)
+// ============================================================
+function closePhone() {
+  GAME.phoneOpen = false;
+  const ui = document.getElementById('phone-ui');
+  if (ui) ui.style.display = 'none';
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+window.closePhone = closePhone;
+
+function togglePhone(startScreen) {
+  GAME.phoneOpen = !GAME.phoneOpen;
+  const ui = document.getElementById('phone-ui');
+  if (ui) ui.style.display = GAME.phoneOpen ? 'flex' : 'none';
+  resetInputKeys();
+  if (GAME.phoneOpen) {
+    openPhoneScreen(startScreen || 'home');
+  } else {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+  }
+}
+
+function openPhoneScreen(screen) {
+  const msgsEl = document.getElementById('phone-msgs-screen');
+  const mapEl = document.getElementById('phone-map-screen');
+  const notesEl = document.getElementById('phone-notes-screen');
+  if (msgsEl) msgsEl.style.display = (screen === 'msgs') ? 'flex' : 'none';
+  if (mapEl) mapEl.style.display = (screen === 'map') ? 'flex' : 'none';
+  if (notesEl) notesEl.style.display = (screen === 'notes') ? 'flex' : 'none';
+
+  if (screen === 'msgs') renderPhoneMessages();
+  else if (screen === 'map') drawPhoneMap();
+  else if (screen === 'notes') renderPhoneNotes();
+  updatePhoneBadge();
+}
+window.openPhoneScreen = openPhoneScreen;
+
+function initPhoneMessages() {
+  GAME.messages = [];
+  GAME.notes = [];
+  addPhoneMessage('Sabine', 'Laila, quando puder passa aqui na AFESU! Achei uma pista antiga do Projeto Asas.');
+  addPhoneNote('Início do Dia', 'Investigar as memórias do Projeto Asas na AFESU Veleiros e conversar com Sabine e Amelie.');
+}
+
+function addPhoneMessage(sender, text) {
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const time = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  GAME.messages.unshift({ sender, text, time, unread: true });
+  updatePhoneBadge();
+  showLocationNotif('📱 Nova mensagem de ' + sender);
+}
+
+function addPhoneNote(title, text) {
+  GAME.notes.unshift({ title, text });
+}
+
+function updatePhoneBadge() {
+  const unread = GAME.messages.filter(m => m.unread).length;
+  const badge = document.getElementById('msg-badge');
+  if (badge) {
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+  }
+}
+
+function renderPhoneMessages() {
+  const cont = document.getElementById('msgs-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  GAME.messages.forEach(m => { m.unread = false; });
+  updatePhoneBadge();
+
+  if (GAME.messages.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma mensagem recebida.</p>';
+    return;
+  }
+  GAME.messages.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">' + m.sender + '</div>' +
+      '<div class="phone-msg-text">' + m.text + '</div>' +
+      '<div class="phone-msg-time">' + m.time + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function renderPhoneNotes() {
+  const cont = document.getElementById('notes-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  if (GAME.notes.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma anotação no diário.</p>';
+    return;
+  }
+  GAME.notes.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">📓 ' + n.title + '</div>' +
+      '<div class="phone-msg-text">' + n.text + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function drawPhoneMap() {
+  const canvas = document.getElementById('phone-map-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+
+  // Background
+  ctx.fillStyle = '#180c26';
+  ctx.fillRect(0, 0, w, h);
+
+  // Park grass patches
+  ctx.fillStyle = '#203b2a';
+  ctx.fillRect(10, 10, w - 20, h - 20);
+
+  // Roads
+  ctx.fillStyle = '#2d263b';
+  ctx.fillRect(0, h / 2 - 12, w, 24);
+  ctx.fillRect(w / 2 - 12, 0, 24, h);
+  // North Ave
+  const northY = (-38.1 + 85) / 170 * h;
+  ctx.fillRect(18, northY - 8, w - 36, 16);
+
+  // Zones
+  ZONES.forEach(z => {
+    const zx = (z.x + 85) / 170 * w;
+    const zy = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(zx, zy, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FEB47B';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff4ee';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(z.name.split(' ')[0], zx, zy + 22);
+  });
+
+  // Player Marker
+  if (player) {
+    const plX = (player.position.x + 85) / 170 * w;
+    const plY = (player.position.z + 85) / 170 * h;
+    ctx.fillStyle = '#ff4da6';
+    ctx.beginPath();
+    ctx.arc(plX, plY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Footer instruction
+  ctx.fillStyle = 'rgba(20, 8, 30, 0.85)';
+  ctx.fillRect(0, h - 32, w, 32);
+  ctx.fillStyle = '#FEB47B';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Clique em um local para ir até lá!', w / 2, h - 12);
+}
+
+function openEscMenu() {
+  GAME.escOpen = true;
+  GAME.state = 'paused';
+  resetInputKeys();
+  document.getElementById('esc-menu').style.display = 'flex';
+}
+
+function closeEscMenu() {
+  GAME.escOpen = false;
+  GAME.state = 'playing';
+  resetInputKeys();
+  document.getElementById('esc-menu').style.display = 'none';
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+
+document.getElementById('esc-resume').onclick = closeEscMenu;
+document.getElementById('esc-save').onclick = () => { manualSave(); closeEscMenu(); };
+document.getElementById('esc-menu-btn').onclick = () => { location.reload(); };
+
+// ============================================================
+// 16. SAVE SYSTEM
+// ============================================================
+function getSaveData() {
+  return {
+    playerName: GAME.playerName,
+    skinTone: GAME.skinTone,
+    eyeColor: GAME.eyeColor,
+    hairStyle: GAME.hairStyle,
+    hairShade: GAME.hairShade,
+    hairColor: GAME.hairShade,
+    outfitStyle: GAME.outfitStyle,
+    outfitColor: GAME.outfitColor,
+    denimWash: GAME.outfitColor,
+    tshirtColor: GAME.tshirtColor,
+    sneakerColor: GAME.sneakerColor,
+    glassesStyle: GAME.glassesStyle,
+    hairAccessory: GAME.hairAccessory,
+    backpackColor: GAME.backpackColor,
+    day: GAME.day,
+    gameTime: GAME.gameTime,
+    pos: player ? { x: player.position.x, z: player.position.z } : { x:24, z:-38 },
+    clues: GAME.clues.map(c => c.id),
+    objectives: GAME.objectives.map(o => ({ id:o.id, done:o.done })),
+    talkCount: GAME.talkCount,
+    physicalClueCount: GAME.physicalClueCount,
+    npcTrust: npcs.map(n => ({ id:n.id, trust:n.trust, talked:n.talked })),
+    npcDialogue: npcs.map(n => ({ id:n.id, dialogueState:n.dialogueState })),
+    discoveredLocations: [...GAME.discoveredLocations],
+    connections: GAME.connections,
+    messages: GAME.messages,
+    notes: GAME.notes,
+  };
+}
+
+function autoSave() {
+  try {
+    localStorage.setItem(GAME.saveKey, JSON.stringify(getSaveData()));
+  } catch(e) {}
+}
+
+function manualSave() {
+  autoSave();
+  showLocationNotif('Jogo salvo!');
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(GAME.saveKey);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    GAME.playerName   = d.playerName || 'Ana';
+    GAME.skinTone     = d.skinTone || 'light';
+    GAME.eyeColor     = d.eyeColor || 'chocolate';
+    GAME.hairStyle    = d.hairStyle || 'wavy_long';
+    GAME.hairShade    = d.hairShade || d.hairColor || 'dark';
+    GAME.outfitStyle  = d.outfitStyle || 'jardineira';
+    GAME.outfitColor  = d.outfitColor || d.denimWash || 'classic';
+    GAME.tshirtColor  = d.tshirtColor || 'white';
+    GAME.sneakerColor = d.sneakerColor || 'black';
+    GAME.glassesStyle = d.glassesStyle || 'gold_round';
+    GAME.hairAccessory= d.hairAccessory || 'none';
+    GAME.backpackColor= d.backpackColor || 'coral';
+
+    GAME.day          = d.day || 0;
+    GAME.gameTime     = d.gameTime || 7 * 60;
+    GAME.talkCount    = d.talkCount || 0;
+    GAME.physicalClueCount = d.physicalClueCount || 0;
+    GAME.connections  = d.connections || [];
+    if (d.discoveredLocations) d.discoveredLocations.forEach(l => GAME.discoveredLocations.add(l));
+    if (d.messages) GAME.messages = d.messages;
+    if (d.notes) GAME.notes = d.notes;
+
+    // Restore clues
+    if (d.clues) {
+      d.clues.forEach(cid => {
+        const def = CLUE_DEFS.find(c => c.id === cid);
+        if (def && !GAME.clues.find(c => c.id === cid)) {
+          GAME.clues.push({ ...def, isNew:false, collected:true });
+          if (def.physical) {
+            const obj = clueObjects3D.find(o => o.userData.clueId === cid);
+            if (obj) { obj.userData.collected = true; obj.visible = false; }
+          }
+        }
+      });
+    }
+
+    // Restore objectives
+    if (d.objectives) {
+      d.objectives.forEach(oo => {
+        const obj = GAME.objectives.find(o => o.id === oo.id);
+        if (obj) obj.done = oo.done;
+      });
+    }
+
+    // Restore NPC trust
+    if (d.npcTrust) {
+      d.npcTrust.forEach(nt => {
+        const npc = npcs.find(n => n.id === nt.id);
+        if (npc) { npc.trust = nt.trust; npc.talked = nt.talked; }
+      });
+    }
+
+    // Reconstruct 3D character with saved attributes
+    buildProtagonistModel();
+
+    // Restore player position safely
+    if (player && d.pos) {
+      // Validate saved position is not trapped inside a collider
+      if (!checkCollision(new THREE.Vector3(d.pos.x, 0, d.pos.z))) {
+        player.position.set(d.pos.x, 0, d.pos.z);
+      } else {
+        // Fallback to safe AFESU spawn
+        player.position.set(24, 0, -38);
+      }
+    }
+
+    return true;
+  } catch(e) { return false; }
+}
+
+
+function showVictory() {
+  GAME.state = 'victory';
+  document.getElementById('victory-screen').style.display = 'flex';
+}
+
+document.getElementById('victory-continue').onclick = () => {
+  document.getElementById('victory-screen').style.display = 'none';
+  GAME.state = 'playing';
+};
 
 const btnVictoryCredits = document.getElementById('victory-credits');
 if (btnVictoryCredits) {
