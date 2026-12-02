@@ -1771,10 +1771,10 @@ button { font-family: inherit; }
     <div id="objectives-list"></div>
   </div>
   <div id="hud-actions-bar" style="position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:95; width:fit-content; padding:6px 10px; display:flex; align-items:center; justify-content:center; gap:8px;">
-    <button class="hud-action-btn" id="hud-btn-map" onclick="if(typeof toggleMap==='function'){toggleMap();}else{if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'mapa\']')?.click();}" title="Abrir Mapa (M)">🗺️ Mapa</button>
-    <button class="hud-action-btn" id="hud-btn-inv" onclick="if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'pistas\']')?.click();" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
-    <button class="hud-action-btn" id="hud-btn-connections" onclick="if(!GAME.invOpen)toggleInvPanel();document.querySelector('.inv-tab[data-tab=\'conexoes\']')?.click();" title="Quadro de Investigação">🔍 Conexões</button>
-    <button class="hud-action-btn" id="hud-btn-phone" onclick="if(typeof togglePhone==='function')togglePhone();" title="Abrir Celular (P)">📱 Celular [P]</button>
+    <button class="hud-action-btn" id="hud-btn-map" onclick="this.blur(); toggleMap();" title="Abrir Mapa (M)">🗺️ Mapa</button>
+    <button class="hud-action-btn" id="hud-btn-inv" onclick="this.blur(); openInvAt('pistas');" title="Inventário & Pistas (I)">🎒 Pistas [I]</button>
+    <button class="hud-action-btn" id="hud-btn-connections" onclick="this.blur(); openInvAt('conexoes');" title="Quadro de Investigação">🔍 Conexões</button>
+    <button class="hud-action-btn" id="hud-btn-phone" onclick="this.blur(); if(typeof togglePhone==='function')togglePhone();" title="Abrir Celular (P)">📱 Celular [P]</button>
   </div>
   <div id="minimap"><canvas id="minimap-canvas" width="160" height="160"></canvas></div>
   <div id="interact-prompt">Pressione <span class="kbd">E</span> para interagir</div>
@@ -1819,6 +1819,7 @@ button { font-family: inherit; }
     <div class="inv-title">🔍 Investigação</div>
     <div class="inv-tabs">
       <div class="inv-tab active" data-tab="pistas">Pistas</div>
+      <div class="inv-tab" data-tab="mapa">Mapa</div>
       <div class="inv-tab" data-tab="pessoas">Pessoas</div>
       <div class="inv-tab" data-tab="locais">Locais</div>
       <div class="inv-tab" data-tab="timeline">Linha do Tempo</div>
@@ -10009,6 +10010,22 @@ function markCluesAsRead() {
   GAME.clues.forEach(c => c.isNew = false);
 }
 
+function openInvAt(tab) {
+  if (GAME.invOpen && activeInvTab === tab) {
+    toggleInvPanel();
+    return;
+  }
+  activeInvTab = tab;
+  if (!GAME.invOpen) toggleInvPanel();
+  else renderInvTab(tab);
+}
+window.openInvAt = openInvAt;
+
+function toggleMap() {
+  openInvAt('mapa');
+}
+window.toggleMap = toggleMap;
+
 function renderInvTab(tab) {
   activeInvTab = tab;
   document.querySelectorAll('.inv-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
@@ -10016,10 +10033,91 @@ function renderInvTab(tab) {
   body.innerHTML = '';
 
   if (tab === 'pistas') renderPistas(body);
+  else if (tab === 'mapa') renderMapa(body);
   else if (tab === 'pessoas') renderPessoas(body);
   else if (tab === 'locais') renderLocais(body);
   else if (tab === 'timeline') renderTimeline(body);
   else if (tab === 'conexoes') renderConexoes(body);
+}
+
+function renderMapa(body) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:12px;';
+  wrap.innerHTML = '<div style="font-size:0.85rem; color:#FEB47B; font-weight:700;">🗺️ Mapa da Cidade — Clique em um local para ir até lá</div>';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 520;
+  canvas.height = 340;
+  canvas.style.cssText = 'width:100%; max-width:520px; border-radius:14px; border:1.5px solid rgba(255,126,95,0.45); background:#181028; cursor:pointer;';
+  const ctx = canvas.getContext('2d');
+
+  // Background & roads
+  ctx.fillStyle = '#1f3328';
+  ctx.fillRect(0, 0, 520, 340);
+  ctx.fillStyle = '#33303d';
+  ctx.fillRect(0, 160, 520, 22);
+  ctx.fillRect(248, 0, 24, 340);
+
+  const toMapX = x => 260 + x * 2.1;
+  const toMapY = z => 170 + z * 1.8;
+
+  const pins = [
+    { id: 'home', name: 'Casa da Laila', x: -56, z: -48.5, color: '#ff7e5f' },
+    { id: 'instituto', name: 'AFESU Veleiros', x: 24, z: -38, color: '#58a6ff' },
+    { id: 'biblioteca', name: 'Biblioteca', x: 55, z: -2, color: '#feb47b' },
+    { id: 'cafeteria', name: 'Cafeteria', x: -55, z: -6.5, color: '#e67e22' },
+    { id: 'praca', name: 'Praça', x: 0, z: 20, color: '#5da84f' },
+    { id: 'centro', name: 'Centro', x: 0, z: -12, color: '#c084fc' }
+  ];
+
+  pins.forEach(p => {
+    const mx = toMapX(p.x);
+    const my = toMapY(p.z);
+    ctx.beginPath();
+    ctx.arc(mx, my, 9, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, mx, my - 13);
+  });
+
+  // Laila's current position
+  if (player) {
+    const lx = toMapX(player.position.x);
+    const ly = toMapY(player.position.z);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fill();
+    ctx.strokeStyle = '#140c24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillText('Você (Laila)', lx, ly + 18);
+  }
+
+  canvas.onclick = e => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (const p of pins) {
+      if (Math.hypot(cx - toMapX(p.x), cy - toMapY(p.z)) < 22) {
+        toggleInvPanel();
+        teleportTo(p.id);
+        break;
+      }
+    }
+  };
+
+  wrap.appendChild(canvas);
+  body.appendChild(wrap);
 }
 
 function renderPistas(body) {
