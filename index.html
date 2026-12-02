@@ -1339,6 +1339,252 @@ button { font-family: inherit; }
   background: rgba(255, 126, 95, 0.15);
 }
 
+
+/* ============================================================
+   HUD PANELS: MINIMAP, OBJECTIVES, INVENTARIO (PISTAS/CONEXOES) & CELULAR
+   ============================================================ */
+#hud-objectives {
+  position: fixed; top: 90px; left: 20px;
+  width: 260px; padding: 12px 14px;
+  background: rgba(24, 10, 36, 0.86);
+  border: 1px solid rgba(254, 180, 123, 0.35);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+#hud-objectives h4 {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #FEB47B; margin-bottom: 8px;
+}
+.obj-item {
+  font-size: 0.76rem; color: #f2e8f6; line-height: 1.4;
+  margin-bottom: 5px; display: flex; align-items: flex-start; gap: 6px;
+}
+.obj-item.done { color: #8c7a96; text-decoration: line-through; }
+
+#minimap {
+  position: fixed; bottom: 72px; right: 20px;
+  width: 164px; height: 164px; padding: 2px;
+  background: rgba(20, 8, 30, 0.9);
+  border: 1.5px solid rgba(254, 180, 123, 0.45);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.55);
+}
+#minimap-canvas { width: 160px; height: 160px; border-radius: 13px; display: block; }
+
+#location-notif {
+  position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+  padding: 9px 20px; border-radius: 999px;
+  background: rgba(34, 14, 50, 0.92);
+  border: 1.5px solid #FEB47B;
+  color: #fff4ee; font-size: 0.86rem; font-weight: 700;
+  box-shadow: 0 6px 24px rgba(255, 126, 95, 0.35);
+  z-index: 260; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+#clue-flash {
+  position: fixed; inset: 0; pointer-events: none; z-index: 240;
+  background: radial-gradient(circle, rgba(255,77,166,0.18), transparent 70%);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+#clue-pickup-msg {
+  position: fixed; top: 130px; left: 50%; transform: translateX(-50%);
+  padding: 12px 24px; border-radius: 16px;
+  background: rgba(34, 14, 50, 0.95);
+  border: 1.5px solid #ff4da6;
+  color: #fff; text-align: center; font-size: 0.92rem;
+  box-shadow: 0 8px 30px rgba(233, 30, 140, 0.45);
+  z-index: 265; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* INVESTIGATION PANEL (PISTAS, PESSOAS, LOCAIS, TIMELINE, CONEXOES) */
+#inv-panel {
+  position: fixed; inset: 40px clamp(20px, 6vw, 90px);
+  z-index: 280; display: none; flex-direction: column;
+  background: linear-gradient(155deg, rgba(30, 14, 46, 0.96), rgba(16, 7, 26, 0.98));
+  border: 2px solid rgba(254, 180, 123, 0.5);
+  border-radius: 22px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 36px rgba(255, 126, 95, 0.22);
+  backdrop-filter: blur(18px);
+}
+.inv-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 22px; border-bottom: 1px solid rgba(254, 180, 123, 0.25);
+  background: rgba(44, 21, 59, 0.75); flex-wrap: wrap;
+}
+.inv-title { font-size: 1.2rem; font-weight: 800; color: #FEB47B; letter-spacing: 0.04em; }
+.inv-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.inv-tab {
+  padding: 7px 14px; border-radius: 12px; cursor: pointer;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  color: #d7c4df; font-size: 0.82rem; font-weight: 700; transition: all 0.2s;
+}
+.inv-tab:hover { background: rgba(255, 126, 95, 0.2); color: #fff; }
+.inv-tab.active {
+  background: linear-gradient(135deg, #FF7E5F, #e91e8c);
+  border-color: #FEB47B; color: #fff;
+}
+#inv-close {
+  padding: 7px 14px; border-radius: 10px; cursor: pointer;
+  background: rgba(255, 126, 95, 0.16); border: 1px solid rgba(255, 126, 95, 0.4);
+  color: #FEB47B; font-weight: 700; font-size: 0.82rem;
+}
+#inv-close:hover { background: rgba(255, 126, 95, 0.35); color: #fff; }
+.inv-body {
+  flex: 1; padding: 22px; overflow-y: auto; color: #f5ebf8;
+}
+
+.clues-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+}
+.clue-card {
+  background: rgba(44, 21, 59, 0.72);
+  border: 1.5px solid rgba(254, 180, 123, 0.28);
+  border-radius: 14px; padding: 14px 16px; cursor: pointer;
+  transition: all 0.2s ease; position: relative;
+}
+.clue-card:hover, .clue-card.selected {
+  border-color: #FEB47B; transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 126, 95, 0.25);
+}
+.clue-card.new-clue::after {
+  content: 'NOVA'; position: absolute; top: 10px; right: 12px;
+  font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 8px;
+  background: #e91e8c; color: #fff;
+}
+.clue-icon { font-size: 1.7rem; margin-bottom: 6px; }
+.clue-card-name { font-size: 0.96rem; font-weight: 800; color: #FEB47B; margin-bottom: 6px; }
+.clue-card-desc { font-size: 0.82rem; color: #dfd0e6; line-height: 1.45; }
+.clue-detail-banner {
+  margin-top: 16px; padding: 14px 18px; border-radius: 14px;
+  background: rgba(255, 126, 95, 0.14); border: 1.5px solid #FEB47B;
+}
+
+.people-list, .locations-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+}
+.person-card, .location-card {
+  background: rgba(44, 21, 59, 0.7); border: 1px solid rgba(254, 180, 123, 0.28);
+  border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center;
+}
+.location-card { flex-direction: column; align-items: flex-start; }
+.location-card.undiscovered { opacity: 0.55; }
+.person-avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-size: 1.1rem;
+}
+.person-name, .location-name { font-weight: 800; color: #FEB47B; font-size: 0.95rem; }
+.person-status, .location-notes { font-size: 0.78rem; color: #d6c5df; margin-top: 2px; line-height: 1.4; }
+.trust-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.trust-bar-bg { width: 120px; height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; }
+.trust-bar-fill { height: 100%; border-radius: 4px; }
+.trust-label { font-size: 0.72rem; color: #fff; font-weight: 700; }
+
+.timeline-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+.tl-item { display: flex; gap: 14px; align-items: flex-start; }
+.tl-time { width: 110px; flex-shrink: 0; font-size: 0.78rem; font-weight: 800; color: #FEB47B; text-align: right; padding-top: 2px; }
+.tl-line-col { display: flex; flex-direction: column; align-items: center; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: #FF7E5F; border: 2px solid #FEB47B; }
+.tl-dot.pending { background: #3b264c; border-color: #8a6c9e; }
+.tl-connector { width: 2px; height: 34px; background: rgba(254, 180, 123, 0.35); margin-top: 4px; }
+.tl-title { font-weight: 800; color: #fff; font-size: 0.94rem; }
+.tl-desc { font-size: 0.82rem; color: #d8c7e0; margin-top: 3px; line-height: 1.45; }
+
+/* CONEXOES BOARD */
+.conn-board { display: flex; flex-direction: column; gap: 18px; }
+.conn-section-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: #FEB47B; font-weight: 800; }
+.conn-links-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.conn-link-card {
+  background: rgba(44, 21, 59, 0.78); border: 1.5px solid rgba(74, 199, 212, 0.45);
+  border-radius: 14px; padding: 12px 14px;
+}
+.conn-link-card.locked { border-color: rgba(255,255,255,0.12); opacity: 0.6; }
+.conn-pair { font-weight: 800; color: #4ac7d4; font-size: 0.88rem; margin-bottom: 4px; }
+.conn-desc { font-size: 0.80rem; color: #e8daf0; line-height: 1.4; }
+.conn-nodes-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.conn-node-btn {
+  padding: 8px 14px; border-radius: 12px; cursor: pointer;
+  background: rgba(44, 21, 59, 0.85); border: 1.5px solid rgba(254, 180, 123, 0.35);
+  color: #fff; font-size: 0.82rem; font-weight: 700; transition: all 0.2s;
+}
+.conn-node-btn.picked {
+  background: rgba(255, 126, 95, 0.35); border-color: #FEB47B; box-shadow: 0 0 12px rgba(255,126,95,0.45);
+}
+
+/* PHONE UI */
+#phone-ui {
+  position: fixed; inset: 0; z-index: 290;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(10, 4, 18, 0.72); backdrop-filter: blur(8px);
+}
+.phone-frame {
+  width: 312px; height: 550px; border-radius: 36px; padding: 12px;
+  background: linear-gradient(145deg, #2b183d, #13091f);
+  border: 2.5px solid rgba(254, 180, 123, 0.55);
+  box-shadow: 0 22px 60px rgba(0,0,0,0.85), 0 0 30px rgba(255, 126, 95, 0.25);
+  display: flex; flex-direction: column; position: relative;
+}
+.phone-notch { display: flex; justify-content: center; margin-bottom: 6px; }
+.phone-notch-pill { width: 76px; height: 6px; border-radius: 4px; background: #0c0514; }
+.phone-screen {
+  flex: 1; border-radius: 24px; overflow: hidden; position: relative;
+  background: linear-gradient(180deg, #2C153B 0%, #170a24 100%);
+  display: flex; flex-direction: column;
+}
+.phone-home {
+  flex: 1; padding: 14px 16px; display: flex; flex-direction: column; align-items: center;
+}
+.phone-status-bar {
+  width: 100%; display: flex; justify-content: space-between;
+  font-size: 0.72rem; color: #e2d1ea; margin-bottom: 24px;
+}
+.phone-time-big { font-size: 2.4rem; font-weight: 800; color: #fff; letter-spacing: 0.04em; }
+.phone-date-small { font-size: 0.82rem; color: #FEB47B; margin-bottom: 34px; }
+.phone-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+.phone-app { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.phone-app-icon {
+  width: 58px; height: 58px; border-radius: 16px; position: relative;
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.45); transition: transform 0.18s;
+}
+.phone-app:hover .phone-app-icon { transform: scale(1.07); }
+.phone-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+  border-radius: 999px; background: #ff2e63; color: #fff; font-size: 0.68rem;
+  font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px;
+}
+.phone-app-label { font-size: 0.74rem; color: #f2e6f7; font-weight: 600; }
+
+.phone-sub-screen {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  background: #180b26; z-index: 3;
+}
+.phone-sub-header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: rgba(44, 21, 59, 0.9); border-bottom: 1px solid rgba(254, 180, 123, 0.25);
+}
+.phone-back {
+  background: transparent; border: none; color: #FEB47B;
+  font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.phone-sub-title { font-size: 0.90rem; font-weight: 800; color: #fff; }
+.phone-sub-content { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.phone-msg {
+  background: rgba(44, 21, 59, 0.85); border: 1px solid rgba(254, 180, 123, 0.3);
+  border-radius: 12px; padding: 10px 12px;
+}
+.phone-msg-sender { font-size: 0.74rem; font-weight: 800; color: #FEB47B; margin-bottom: 3px; }
+.phone-msg-text { font-size: 0.82rem; color: #f6edf9; line-height: 1.4; }
+.phone-msg-time { font-size: 0.66rem; color: #a792b5; margin-top: 4px; text-align: right; }
+.phone-close {
+  padding: 9px 22px; border-radius: 999px; cursor: pointer;
+  background: rgba(44, 21, 59, 0.92); border: 1.5px solid #FEB47B;
+  color: #FEB47B; font-weight: 700; font-size: 0.82rem;
+}
+.phone-close:hover { background: rgba(255, 126, 95, 0.3); color: #fff; }
+
 </style>
 </head>
 <body>
@@ -9019,6 +9265,8 @@ function initInput() {
         toggleInvPanel();
       } else if ((code === 'KeyP' || key === 'p') && !GAME.dialogueActive && GAME.state === 'playing') {
         togglePhone();
+      } else if ((code === 'KeyM' || key === 'm') && !GAME.dialogueActive && GAME.state === 'playing') {
+        openCityMap();
       } else if ((code === 'KeyT' || key === 't') && !GAME.dialogueActive && GAME.state === 'playing') {
         trySkipToMorning();
       } else if (code === 'Escape' || key === 'escape') {
@@ -9788,21 +10036,45 @@ function renderInvTab(tab) {
 }
 
 function renderPistas(body) {
+  const header = document.createElement('div');
+  header.style.cssText = 'margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;';
+  header.innerHTML = '<span style="color:#FEB47B;font-weight:800;font-size:0.86rem;">📌 Pistas Coletadas: ' + GAME.clues.length + ' / ' + CLUE_DEFS.length + '</span>' +
+    '<span style="color:#c5a8b8;font-size:0.78rem;">Clique em uma pista para ver os detalhes</span>';
+  body.appendChild(header);
+
   if (GAME.clues.length === 0) {
-    body.innerHTML = '<p style="color:var(--text-dim);font-style:italic;">Nenhuma pista coletada ainda. Explore o mundo e fale com os personagens.</p>';
+    const p = document.createElement('p');
+    p.style.cssText = 'color:var(--text-dim);font-style:italic;line-height:1.6;';
+    p.textContent = 'Nenhuma pista coletada ainda. Explore a AFESU Veleiros, Biblioteca e Praça, ou converse com Sabine e Amelie (tecla E).';
+    body.appendChild(p);
     return;
   }
+
   const grid = document.createElement('div');
   grid.className = 'clues-grid';
+  const detailBanner = document.createElement('div');
+  detailBanner.className = 'clue-detail-banner';
+  detailBanner.style.display = 'none';
+
   GAME.clues.forEach(clue => {
     const card = document.createElement('div');
-    card.className = 'clue-card' + (clue.isNew ? ' new-clue' : '');
+    card.className = 'clue-card' + (clue.isNew ? ' new-clue' : '') + (selectedClueId === clue.id ? ' selected' : '');
+    const tipo = clue.physical ? 'Pista Física' : 'Depoimento';
     card.innerHTML = `<div class="clue-icon">${clue.icon}</div>
       <div class="clue-card-name">${clue.name}</div>
+      <div style="font-size:0.7rem;color:#4ac7d4;font-weight:700;margin-bottom:4px;text-transform:uppercase;">${tipo}</div>
       <div class="clue-card-desc">${clue.desc}</div>`;
+    card.onclick = () => {
+      selectedClueId = clue.id;
+      grid.querySelectorAll('.clue-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      detailBanner.style.display = 'block';
+      detailBanner.innerHTML = '<strong style="color:#FEB47B;">' + clue.icon + ' ' + clue.name + ' (' + tipo + ')</strong><br><span style="font-size:0.86rem;color:#fff;">' + clue.desc + '</span>';
+    };
     grid.appendChild(card);
   });
   body.appendChild(grid);
+  body.appendChild(detailBanner);
 }
 
 function renderPessoas(body) {
@@ -9884,6 +10156,498 @@ function buildTimeline() {
   if (GAME.clues.find(c => c.id === 'amelie_dep'))  base.push({ time:'Presente', status:'confirmed', title:'Reflexão com Amelie', desc:'Amelie confirma a importância da empatia e da valorização individual.' });
   if (GAME.clues.find(c => c.id === 'ata_asas'))    base.push({ time:'Conclusão', status:'confirmed', title:'O Resgate da Memória', desc:'A história do Projeto Asas é compreendida em sua plenitude humana.' });
   return base;
+}
+
+
+// ============================================================
+// 10B. HUD, MAPA, CONEXÕES, CELULAR & TEMPO
+// ============================================================
+let selectedClueId = null;
+let selectedConnNode = null;
+let locNotifTimer = null;
+
+const CANONICAL_LINKS = [
+  {
+    a: 'foto_asas', b: 'sabine_dep',
+    title: '📷 Fotografia ↔ 💬 Sabine',
+    desc: 'Sabine reconhece a foto do Projeto Asas de 5 anos atrás e a frase: "Nem toda história termina quando deixam de contá-la."'
+  },
+  {
+    a: 'ata_asas', b: 'amelie_dep',
+    title: '📜 Ata Histórica ↔ 💬 Amelie',
+    desc: 'Amelie confirma que as próprias estudantes decidiram arquivar o projeto com respeito à privacidade de cada colega.'
+  },
+  {
+    a: 'carta_asas', b: 'helena_dep',
+    title: '📄 Edital AFESU ↔ 👩‍🏫 Prof. Helena',
+    desc: 'A Professora Helena confirma que a borboleta simboliza transformação com escuta e empatia na AFESU Veleiros.'
+  },
+  {
+    a: 'simbolo_borb', b: 'carol_dep',
+    title: '🦋 Emblema da Borboleta ↔ 🌸 Carol',
+    desc: 'O emblema conecta as memórias da Praça Central às histórias preservadas pelas jovens da cidade.'
+  }
+];
+
+function initHUD() {
+  const btnMap = document.getElementById('hud-btn-map');
+  if (btnMap) btnMap.onclick = openCityMap;
+
+  const btnInv = document.getElementById('hud-btn-inv');
+  if (btnInv) btnInv.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'pistas';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'pistas') {
+      renderInvTab('pistas');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnConn = document.getElementById('hud-btn-connections');
+  if (btnConn) btnConn.onclick = () => {
+    if (GAME.phoneOpen) togglePhone();
+    if (!GAME.invOpen) {
+      activeInvTab = 'conexoes';
+      toggleInvPanel();
+    } else if (activeInvTab !== 'conexoes') {
+      renderInvTab('conexoes');
+    } else {
+      toggleInvPanel();
+    }
+  };
+
+  const btnPhone = document.getElementById('hud-btn-phone');
+  if (btnPhone) btnPhone.onclick = () => {
+    if (GAME.invOpen) toggleInvPanel();
+    togglePhone('home');
+  };
+
+  // Investigation tabs & close
+  document.querySelectorAll('.inv-tab').forEach(tabEl => {
+    tabEl.onclick = () => renderInvTab(tabEl.dataset.tab);
+  });
+  const invClose = document.getElementById('inv-close');
+  if (invClose) invClose.onclick = () => { if (GAME.invOpen) toggleInvPanel(); };
+
+  // Phone navigation & apps
+  const appMsgs = document.getElementById('app-msgs');
+  if (appMsgs) appMsgs.onclick = () => openPhoneScreen('msgs');
+  const appMap = document.getElementById('app-map');
+  if (appMap) appMap.onclick = () => openPhoneScreen('map');
+  const appNotes = document.getElementById('app-notes');
+  if (appNotes) appNotes.onclick = () => openPhoneScreen('notes');
+
+  const msgsBack = document.getElementById('msgs-back');
+  if (msgsBack) msgsBack.onclick = () => openPhoneScreen('home');
+  const mapBack = document.getElementById('map-back');
+  if (mapBack) mapBack.onclick = () => openPhoneScreen('home');
+  const notesBack = document.getElementById('notes-back');
+  if (notesBack) notesBack.onclick = () => openPhoneScreen('home');
+  const phoneClose = document.getElementById('phone-close');
+  if (phoneClose) phoneClose.onclick = () => { if (GAME.phoneOpen) togglePhone(); };
+
+  const mapCanvas = document.getElementById('phone-map-canvas');
+  if (mapCanvas) {
+    mapCanvas.style.cursor = 'pointer';
+    mapCanvas.onclick = (e) => {
+      const rect = mapCanvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (mapCanvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (mapCanvas.height / rect.height);
+      const clickedZone = ZONES.find(z => {
+        const zx = (z.x + 85) / 170 * mapCanvas.width;
+        const zy = (z.z + 85) / 170 * mapCanvas.height;
+        return Math.hypot(cx - zx, cy - zy) < 24;
+      });
+      if (clickedZone) {
+        teleportTo(clickedZone.id);
+        togglePhone();
+      }
+    };
+  }
+}
+
+function openCityMap() {
+  if (GAME.invOpen) toggleInvPanel();
+  if (!GAME.phoneOpen) {
+    togglePhone('map');
+  } else {
+    const mapScreen = document.getElementById('phone-map-screen');
+    if (mapScreen && mapScreen.style.display === 'flex') {
+      togglePhone();
+    } else {
+      openPhoneScreen('map');
+    }
+  }
+}
+
+function renderObjectives() {
+  const list = document.getElementById('objectives-list');
+  if (!list) return;
+  list.innerHTML = '';
+  GAME.objectives.forEach(obj => {
+    const div = document.createElement('div');
+    div.className = 'obj-item' + (obj.done ? ' done' : '');
+    div.innerHTML = '<span>' + (obj.done ? '✅' : '○') + '</span><span>' + obj.text + '</span>';
+    list.appendChild(div);
+  });
+}
+
+function markObjectiveDone(id) {
+  const obj = GAME.objectives.find(o => o.id === id);
+  if (obj && !obj.done) {
+    obj.done = true;
+    renderObjectives();
+    showLocationNotif('✓ Objetivo concluído: ' + obj.text);
+  }
+}
+
+function showLocationNotif(msg) {
+  const el = document.getElementById('location-notif');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.opacity = '1';
+  if (locNotifTimer) clearTimeout(locNotifTimer);
+  locNotifTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+}
+
+function updateTime(dt) {
+  if (!GAME.timePaused) {
+    GAME.gameTime += dt * 4;
+    if (GAME.gameTime >= 24 * 60) {
+      GAME.gameTime -= 24 * 60;
+      GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+    }
+  }
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const timeStr = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  const dayStr = GAME.dayNames[GAME.day] || 'Segunda-feira';
+
+  const hudTime = document.getElementById('hud-time');
+  const hudDay = document.getElementById('hud-day');
+  if (hudTime) hudTime.textContent = timeStr;
+  if (hudDay) hudDay.textContent = dayStr;
+
+  const pStatus = document.getElementById('phone-status-time');
+  const pBig = document.getElementById('phone-big-time');
+  const pDate = document.getElementById('phone-big-date');
+  if (pStatus) pStatus.textContent = timeStr;
+  if (pBig) pBig.textContent = timeStr;
+  if (pDate) pDate.textContent = dayStr;
+}
+
+function updateMinimap() {
+  if (!player) return;
+  const px = player.position.x;
+  const pz = player.position.z;
+
+  // Update current location & discover zones
+  let locName = 'Ruas da Cidade';
+  ZONES.forEach(z => {
+    if (Math.abs(px - z.x) < z.w / 2 + 4 && Math.abs(pz - z.z) < z.d / 2 + 4) {
+      locName = z.name;
+      GAME.discoveredLocations.add(z.id);
+      if (z.id === 'instituto') markObjectiveDone('goto_inst');
+    }
+  });
+  GAME.currentLocation = locName;
+  const locEl = document.getElementById('hud-location');
+  if (locEl) locEl.textContent = locName;
+
+  const canvas = document.getElementById('minimap-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#180c24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Roads
+  ctx.fillStyle = '#2d233c';
+  ctx.fillRect(0, h / 2 - 4, w, 8);
+  ctx.fillRect(w / 2 - 4, 0, 8, h);
+
+  // Zones
+  ZONES.forEach(z => {
+    const mx = (z.x + 85) / 170 * w;
+    const my = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(mx, my, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Player dot
+  const plX = (px + 85) / 170 * w;
+  const plY = (pz + 85) / 170 * h;
+  ctx.fillStyle = '#ff4da6';
+  ctx.beginPath();
+  ctx.arc(plX, plY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ============================================================
+// 10C. PISTAS DETALHADAS & QUADRO DE CONEXÕES
+// ============================================================
+function renderConexoes(body) {
+  const wrap = document.createElement('div');
+  wrap.className = 'conn-board';
+
+  // 1. Relações confirmadas ou desbloqueáveis
+  const title1 = document.createElement('div');
+  title1.className = 'conn-section-title';
+  title1.textContent = '🔗 Relações & Vínculos do Projeto Asas';
+  wrap.appendChild(title1);
+
+  const linksGrid = document.createElement('div');
+  linksGrid.className = 'conn-links-list';
+  let unlockedLinks = 0;
+
+  CANONICAL_LINKS.forEach(link => {
+    const hasA = GAME.clues.some(c => c.id === link.a);
+    const hasB = GAME.clues.some(c => c.id === link.b);
+    const manualConnected = GAME.connections.some(cn => (cn.a === link.a && cn.b === link.b) || (cn.a === link.b && cn.b === link.a));
+    const ready = (hasA && hasB) || manualConnected;
+    if (ready) unlockedLinks++;
+
+    const card = document.createElement('div');
+    card.className = 'conn-link-card' + (ready ? '' : ' locked');
+    card.innerHTML = '<div class="conn-pair">' + (ready ? link.title : '🔒 Vínculo ainda não descoberto') + '</div>' +
+      '<div class="conn-desc">' + (ready ? link.desc : 'Colete pistas físicas e converse com as colegas para revelar esta conexão.') + '</div>';
+    linksGrid.appendChild(card);
+  });
+  wrap.appendChild(linksGrid);
+
+  if (unlockedLinks >= 2) markObjectiveDone('connect');
+
+  // 2. Interligar pistas manualmente
+  const title2 = document.createElement('div');
+  title2.className = 'conn-section-title';
+  title2.textContent = '🧩 Conectar Pistas Coletadas (Clique em duas pistas relacionadas)';
+  wrap.appendChild(title2);
+
+  if (GAME.clues.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'color:#c5a8b8;font-size:0.85rem;font-style:italic;';
+    empty.textContent = 'Colete pistas pela AFESU Veleiros, Biblioteca e Praça para montar conexões.';
+    wrap.appendChild(empty);
+  } else {
+    const nodesGrid = document.createElement('div');
+    nodesGrid.className = 'conn-nodes-grid';
+    GAME.clues.forEach(clue => {
+      const btn = document.createElement('button');
+      btn.className = 'conn-node-btn' + (selectedConnNode === clue.id ? ' picked' : '');
+      btn.textContent = clue.icon + ' ' + clue.name;
+      btn.onclick = () => {
+        if (!selectedConnNode) {
+          selectedConnNode = clue.id;
+          renderConexoesCleanup(body);
+        } else if (selectedConnNode === clue.id) {
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        } else {
+          const match = CANONICAL_LINKS.find(l =>
+            (l.a === selectedConnNode && l.b === clue.id) || (l.b === selectedConnNode && l.a === clue.id)
+          );
+          if (match) {
+            GAME.connections.push({ a: selectedConnNode, b: clue.id });
+            showLocationNotif('✨ Conexão confirmada: ' + match.title);
+            markObjectiveDone('connect');
+          } else {
+            showLocationNotif('Essas duas pistas não formam um vínculo direto ainda.');
+          }
+          selectedConnNode = null;
+          renderConexoesCleanup(body);
+        }
+      };
+      nodesGrid.appendChild(btn);
+    });
+    wrap.appendChild(nodesGrid);
+  }
+
+  if (unlockedLinks >= 3 || GAME.clues.length >= 6) {
+    const solveBtn = document.createElement('button');
+    solveBtn.className = 'victory-btn';
+    solveBtn.style.alignSelf = 'flex-start';
+    solveBtn.textContent = '🦋 Concluir Investigação (Projeto Asas)';
+    solveBtn.onclick = () => {
+      markObjectiveDone('solve');
+      toggleInvPanel();
+      showVictory();
+    };
+    wrap.appendChild(solveBtn);
+  }
+
+  body.appendChild(wrap);
+}
+
+function renderConexoesCleanup(body) {
+  body.innerHTML = '';
+  renderConexoes(body);
+}
+
+// ============================================================
+// 10D. CELULAR (MENSAGENS, MAPA INTERATIVO & DIÁRIO)
+// ============================================================
+function togglePhone(startScreen) {
+  GAME.phoneOpen = !GAME.phoneOpen;
+  const ui = document.getElementById('phone-ui');
+  if (ui) ui.style.display = GAME.phoneOpen ? 'flex' : 'none';
+  resetInputKeys();
+  if (GAME.phoneOpen) {
+    openPhoneScreen(startScreen || 'home');
+  } else {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+  }
+}
+
+function openPhoneScreen(screen) {
+  const msgsEl = document.getElementById('phone-msgs-screen');
+  const mapEl = document.getElementById('phone-map-screen');
+  const notesEl = document.getElementById('phone-notes-screen');
+  if (msgsEl) msgsEl.style.display = (screen === 'msgs') ? 'flex' : 'none';
+  if (mapEl) mapEl.style.display = (screen === 'map') ? 'flex' : 'none';
+  if (notesEl) notesEl.style.display = (screen === 'notes') ? 'flex' : 'none';
+
+  if (screen === 'msgs') renderPhoneMessages();
+  else if (screen === 'map') drawPhoneMap();
+  else if (screen === 'notes') renderPhoneNotes();
+  updatePhoneBadge();
+}
+
+function initPhoneMessages() {
+  GAME.messages = [];
+  GAME.notes = [];
+  addPhoneMessage('Sabine', 'Laila, quando puder passa aqui na AFESU! Achei uma pista antiga do Projeto Asas.');
+  addPhoneNote('Início do Dia', 'Investigar as memórias do Projeto Asas na AFESU Veleiros e conversar com Sabine e Amelie.');
+}
+
+function addPhoneMessage(sender, text) {
+  const hrs = Math.floor(GAME.gameTime / 60);
+  const mins = Math.floor(GAME.gameTime % 60);
+  const time = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+  GAME.messages.unshift({ sender, text, time, unread: true });
+  updatePhoneBadge();
+  showLocationNotif('📱 Nova mensagem de ' + sender);
+}
+
+function addPhoneNote(title, text) {
+  GAME.notes.unshift({ title, text });
+}
+
+function updatePhoneBadge() {
+  const unread = GAME.messages.filter(m => m.unread).length;
+  const badge = document.getElementById('msg-badge');
+  if (badge) {
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+  }
+}
+
+function renderPhoneMessages() {
+  const cont = document.getElementById('msgs-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  GAME.messages.forEach(m => { m.unread = false; });
+  updatePhoneBadge();
+
+  if (GAME.messages.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma mensagem recebida.</p>';
+    return;
+  }
+  GAME.messages.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">' + m.sender + '</div>' +
+      '<div class="phone-msg-text">' + m.text + '</div>' +
+      '<div class="phone-msg-time">' + m.time + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function renderPhoneNotes() {
+  const cont = document.getElementById('notes-content');
+  if (!cont) return;
+  cont.innerHTML = '';
+  if (GAME.notes.length === 0) {
+    cont.innerHTML = '<p style="color:#b8a4c4;font-size:0.82rem;text-align:center;">Nenhuma anotação no diário.</p>';
+    return;
+  }
+  GAME.notes.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'phone-msg';
+    card.innerHTML = '<div class="phone-msg-sender">📓 ' + n.title + '</div>' +
+      '<div class="phone-msg-text">' + n.text + '</div>';
+    cont.appendChild(card);
+  });
+}
+
+function drawPhoneMap() {
+  const canvas = document.getElementById('phone-map-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+
+  // Background
+  ctx.fillStyle = '#180c26';
+  ctx.fillRect(0, 0, w, h);
+
+  // Park grass patches
+  ctx.fillStyle = '#203b2a';
+  ctx.fillRect(10, 10, w - 20, h - 20);
+
+  // Roads
+  ctx.fillStyle = '#2d263b';
+  ctx.fillRect(0, h / 2 - 12, w, 24);
+  ctx.fillRect(w / 2 - 12, 0, 24, h);
+  // North Ave
+  const northY = (-38.1 + 85) / 170 * h;
+  ctx.fillRect(18, northY - 8, w - 36, 16);
+
+  // Zones
+  ZONES.forEach(z => {
+    const zx = (z.x + 85) / 170 * w;
+    const zy = (z.z + 85) / 170 * h;
+    ctx.fillStyle = '#' + z.color.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.arc(zx, zy, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FEB47B';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff4ee';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(z.name.split(' ')[0], zx, zy + 22);
+  });
+
+  // Player Marker
+  if (player) {
+    const plX = (player.position.x + 85) / 170 * w;
+    const plY = (player.position.z + 85) / 170 * h;
+    ctx.fillStyle = '#ff4da6';
+    ctx.beginPath();
+    ctx.arc(plX, plY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Footer instruction
+  ctx.fillStyle = 'rgba(20, 8, 30, 0.85)';
+  ctx.fillRect(0, h - 32, w, 32);
+  ctx.fillStyle = '#FEB47B';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Clique em um local para ir até lá!', w / 2, h - 12);
 }
 
 function openEscMenu() {
