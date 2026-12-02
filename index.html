@@ -2090,15 +2090,15 @@ button { font-family: inherit; }
         <div class="phone-time-big" id="phone-big-time">07:00</div>
         <div class="phone-date-small" id="phone-big-date">Segunda-feira</div>
         <div class="phone-apps">
-          <div class="phone-app" id="app-msgs">
+          <div class="phone-app" id="app-msgs" onclick="openPhoneScreen('msgs')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#e91e8c,#ff4da6);">💬<div class="phone-badge" id="msg-badge">0</div></div>
             <div class="phone-app-label">Mensagens</div>
           </div>
-          <div class="phone-app" id="app-map">
+          <div class="phone-app" id="app-map" onclick="openPhoneScreen('map')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#00bcd4,#0097a7);">🗺️</div>
             <div class="phone-app-label">Mapa</div>
           </div>
-          <div class="phone-app" id="app-notes">
+          <div class="phone-app" id="app-notes" onclick="openPhoneScreen('notes')">
             <div class="phone-app-icon" style="background:linear-gradient(135deg,#f5a623,#ef6c00);">📓</div>
             <div class="phone-app-label">Diário</div>
           </div>
@@ -2107,7 +2107,7 @@ button { font-family: inherit; }
       <!-- Messages app -->
       <div class="phone-sub-screen" id="phone-msgs-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="msgs-back">← Voltar</button>
+          <button type="button" class="phone-back" id="msgs-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Mensagens</div>
         </div>
         <div class="phone-sub-content" id="msgs-content"></div>
@@ -2115,7 +2115,7 @@ button { font-family: inherit; }
       <!-- Map app -->
       <div class="phone-sub-screen" id="phone-map-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="map-back">← Voltar</button>
+          <button type="button" class="phone-back" id="map-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Mapa da Cidade</div>
         </div>
         <div class="phone-sub-content" style="padding:0;">
@@ -2125,14 +2125,14 @@ button { font-family: inherit; }
       <!-- Notes app -->
       <div class="phone-sub-screen" id="phone-notes-screen">
         <div class="phone-sub-header">
-          <button class="phone-back" id="notes-back">← Voltar</button>
+          <button type="button" class="phone-back" id="notes-back" onclick="openPhoneScreen('home')">← Voltar</button>
           <div class="phone-sub-title">Diário</div>
         </div>
         <div class="phone-sub-content" id="notes-content"></div>
       </div>
     </div>
   </div>
-  <button class="phone-close" id="phone-close">✕ Fechar Celular</button>
+  <button type="button" class="phone-close" id="phone-close" onclick="closePhone()">✕ Fechar Celular</button>
 </div>
 
 <!-- ESC MENU -->
@@ -10839,6 +10839,16 @@ function renderConexoesCleanup(body) {
 // ============================================================
 // 10D. CELULAR (MENSAGENS, MAPA INTERATIVO & DIÁRIO)
 // ============================================================
+function closePhone() {
+  GAME.phoneOpen = false;
+  const ui = document.getElementById('phone-ui');
+  if (ui) ui.style.display = 'none';
+  resetInputKeys();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
+}
+window.closePhone = closePhone;
+
 function togglePhone(startScreen) {
   GAME.phoneOpen = !GAME.phoneOpen;
   const ui = document.getElementById('phone-ui');
@@ -10865,6 +10875,7 @@ function openPhoneScreen(screen) {
   else if (screen === 'notes') renderPhoneNotes();
   updatePhoneBadge();
 }
+window.openPhoneScreen = openPhoneScreen;
 
 function initPhoneMessages() {
   GAME.messages = [];
