@@ -1794,7 +1794,7 @@ button { font-family: inherit; }
 <div id="location-notif"></div>
 
 <!-- DIALOGUE PANEL -->
-<div id="dialogue-panel">
+<div id="dialogue-panel" style="z-index:10000;">
   <div class="dlg-inner">
     <div class="dlg-portrait-card">
       <img id="dlg-portrait-img" style="display:none; width:128px; height:150px; object-fit:cover; object-position:top center; border-radius:10px;" alt="Retrato" />
@@ -9403,6 +9403,23 @@ function trySkipToMorning() {
 // 9. DIALOGUE SYSTEM
 // ============================================================
 const DIALOGUES = {
+  yudi: {
+    stages: [
+      {
+        text: "E aí, Laila! Vi você saindo da AFESU Veleiros. Se precisar de alguma informação sobre o bairro ou o pessoal daqui, pode contar comigo.",
+        choices: [
+          { text: "Valeu, Yudi! Você viu algo estranho por aqui hoje?", next: 1, trust: +10 },
+          { text: "Obrigado! Vou continuar investigando.", next: -1 }
+        ]
+      },
+      {
+        text: "Vi umas movimentações perto da biblioteca e da cafeteria mais cedo. Dá uma passada lá e conversa com a Sabine e a Amelie também!",
+        choices: [
+          { text: "Boa dica, vou lá conferir!", next: -1, trust: +10 }
+        ]
+      }
+    ]
+  },
   sabine: {
     stages: [
       {
@@ -9609,12 +9626,13 @@ function startDialogue(npc) {
     const charId = npc.id || 'npc';
   const roleTitle = (charId === 'sabine') ? 'Colega • AFESU' :
                     (charId === 'amelie') ? 'Amiga • AFESU' :
+                    (charId === 'yudi') ? 'Amigo • 25 anos' :
                     (charId === 'helena') ? 'Professora' :
                     (charId === 'carol') ? 'Estudante' :
                     (charId === 'davi') ? 'Colega' : 'AFESU Veleiros';
 
   const badge = document.getElementById('dlg-portrait-badge');
-  if (badge) badge.textContent = (charId === 'sabine' || charId === 'amelie') ? charId.toUpperCase() : 'AFESU';
+  if (badge) badge.textContent = (charId === 'sabine' || charId === 'amelie' || charId === 'yudi') ? charId.toUpperCase() : 'AFESU';
 
   const tag = document.getElementById('dlg-status-tag');
   if (tag) tag.textContent = roleTitle;
@@ -9635,10 +9653,10 @@ function drawCharacterPortrait(charId, emotion = 'neutral') {
   const img = document.getElementById('dlg-portrait-img');
   const canvas = document.getElementById('dlg-portrait-canvas');
   const mainPortraits = {
-    laila: 'assets/portraits/laila.jpg',
-    sabine: 'assets/portraits/sabine.jpg',
-    amelie: 'assets/portraits/amelie.jpg',
-    yudi: 'assets/portraits/yudi.jpg'
+    laila: 'assets/portraits/Laila.jpg',
+    sabine: 'assets/portraits/Sabine.jpg',
+    amelie: 'assets/portraits/Amelie.jpg',
+    yudi: 'assets/portraits/Yudi.jpg'
   };
   if (img && canvas && mainPortraits[charId]) {
     img.src = mainPortraits[charId];
@@ -10025,6 +10043,61 @@ function toggleMap() {
   openInvAt('mapa');
 }
 window.toggleMap = toggleMap;
+
+function togglePhone() {
+  const phoneEl = document.getElementById('phone-ui');
+  if (!phoneEl) return;
+  GAME.phoneOpen = !GAME.phoneOpen;
+  phoneEl.style.display = GAME.phoneOpen ? 'flex' : 'none';
+  resetInputKeys();
+  if (GAME.phoneOpen) {
+    // Populate messages & notes on open
+    const msgsEl = document.getElementById('msgs-content');
+    if (msgsEl && !msgsEl.dataset.init) {
+      msgsEl.dataset.init = '1';
+      msgsEl.innerHTML = `
+        <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);margin-bottom:8px;">
+          <div style="font-weight:700;color:#ff85b3;font-size:0.78rem;">Sabine • AFESU</div>
+          <div style="font-size:0.75rem;color:#eee;margin-top:3px;">Laila! Você já passou na sala de estudos? Deixaram um recado lá.</div>
+        </div>
+        <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);margin-bottom:8px;">
+          <div style="font-weight:700;color:#feb47b;font-size:0.78rem;">Amelie • AFESU</div>
+          <div style="font-size:0.75rem;color:#eee;margin-top:3px;">Tô te esperando perto da cafeteria mais tarde! ☕</div>
+        </div>
+        <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);">
+          <div style="font-weight:700;color:#90caf9;font-size:0.78rem;">Yudi</div>
+          <div style="font-size:0.75rem;color:#eee;margin-top:3px;">Qualquer coisa que precisar pelo bairro, só me chamar.</div>
+        </div>`;
+    }
+    const notesEl = document.getElementById('notes-content');
+    if (notesEl) {
+      notesEl.innerHTML = GAME.clues.length
+        ? GAME.clues.map(c => `<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.07);margin-bottom:6px;font-size:0.74rem;"><b>${c.icon} ${c.title}</b><br><span style="color:#ccc;">${c.desc}</span></div>`).join('')
+        : '<div style="color:#aaa;font-size:0.75rem;padding:10px;">Nenhuma anotação no diário ainda.</div>';
+    }
+    // Wire phone sub-screens & close button once
+    if (!phoneEl.dataset.wired) {
+      phoneEl.dataset.wired = '1';
+      const showSub = id => {
+        document.getElementById('phone-home-screen').style.display = id ? 'none' : 'flex';
+        ['phone-msgs-screen','phone-map-screen','phone-notes-screen'].forEach(s => {
+          document.getElementById(s).style.display = (s === id) ? 'flex' : 'none';
+        });
+      };
+      document.getElementById('app-msgs').onclick = () => showSub('phone-msgs-screen');
+      document.getElementById('app-map').onclick = () => { togglePhone(); toggleMap(); };
+      document.getElementById('app-notes').onclick = () => showSub('phone-notes-screen');
+      document.getElementById('msgs-back').onclick = () => showSub(null);
+      document.getElementById('map-back').onclick = () => showSub(null);
+      document.getElementById('notes-back').onclick = () => showSub(null);
+      document.getElementById('phone-close').onclick = () => togglePhone();
+    }
+  } else {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+  }
+}
+window.togglePhone = togglePhone;
 
 function renderInvTab(tab) {
   activeInvTab = tab;
@@ -10991,130 +11064,91 @@ function createIntroNotebook() {
   notebookMesh = new THREE.Group();
   notebookMesh.name = 'IntroNotebook3D';
 
-  // === CADERNO PROJETO ASAS — versão melhorada ===
-  // Materiais
-  const coverMat       = new THREE.MeshLambertMaterial({ color: 0x1a3a6e }); // Azul denim escuro
-  const coverTrimMat   = new THREE.MeshLambertMaterial({ color: 0x0d2244 }); // Azul mais escuro bordas
-  const paperMat       = new THREE.MeshLambertMaterial({ color: 0xf5eedc }); // Papel envelhecido
-  const goldMat        = new THREE.MeshLambertMaterial({ color: 0xf5b041 }); // Dourado Projeto Asas
-  const goldDarkMat    = new THREE.MeshLambertMaterial({ color: 0xd4890a }); // Dourado escuro
-  const wingBlueMat    = new THREE.MeshLambertMaterial({ color: 0x3498db }); // Azul asa sup.
-  const wingPurpleMat  = new THREE.MeshLambertMaterial({ color: 0x8e44ad }); // Roxo asa inf.
-  const wingGoldMat    = new THREE.MeshLambertMaterial({ color: 0xf39c12 }); // Âmbar/dourado corpo
-  const photoMat       = new THREE.MeshLambertMaterial({ color: 0xe8dcc8 }); // Foto sépia
-  const ribbonMat      = new THREE.MeshLambertMaterial({ color: 0xff7e5f }); // Fita marcadora coral
-  const metalMat       = new THREE.MeshLambertMaterial({ color: 0xb0b8c8 }); // Metal anéis espiral
+  // === CADERNO ABERTO COM ESPIRAL & BORBOLETA DESENHADA ===
+  const coverMat  = new THREE.MeshLambertMaterial({ color: 0x3e5c76 }); // Capa azul-ardósia
+  const paperMat  = new THREE.MeshLambertMaterial({ color: 0xfbf7ec }); // Papel creme
+  const goldMat   = new THREE.MeshLambertMaterial({ color: 0xf4c542 }); // Cantoneiras douradas
+  const ringMat   = new THREE.MeshLambertMaterial({ color: 0xf0f2f7 }); // Argolas brancas
+  const tabMat    = new THREE.MeshLambertMaterial({ color: 0xf29f97 }); // Marcador rosa
 
-  // --- ESTRUTURA DO CADERNO ---
-  // Bloco de páginas
-  const pages = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.052, 0.58), paperMat);
-  pages.position.set(0, 0.026, 0);
-  notebookMesh.add(pages);
+  // Textura da página esquerda (pautada) e página direita (pautada + borboleta desenhada à mão)
+  const makePageMat = (withButterfly) => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 320;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fbf7ec';
+    ctx.fillRect(0, 0, 256, 320);
+    ctx.strokeStyle = '#d8d2c3';
+    ctx.lineWidth = 1.5;
+    for (let y = 32; y < 300; y += 22) {
+      ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(240, y); ctx.stroke();
+    }
+    if (withButterfly) {
+      ctx.save();
+      ctx.translate(128, 152);
+      ctx.strokeStyle = '#2c2a30';
+      ctx.lineWidth = 2.4;
+      // Corpo
+      ctx.beginPath(); ctx.ellipse(0, 0, 5, 24, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#2c2a30'; ctx.fill();
+      // Asas desenhadas
+      [-1, 1].forEach(s => {
+        ctx.beginPath();
+        ctx.moveTo(s * 4, -8);
+        ctx.bezierCurveTo(s * 54, -46, s * 74, -8, s * 10, 8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(s * 4, 4);
+        ctx.bezierCurveTo(s * 48, 22, s * 42, 48, s * 4, 20);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    return new THREE.MeshLambertMaterial({ map: tex });
+  };
 
-  // Capa superior (denim azul)
-  const topCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.014, 0.60), coverMat);
-  topCover.position.set(0, 0.058, 0);
-  notebookMesh.add(topCover);
+  // Capa base aberta
+  const baseCover = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.02, 0.62), coverMat);
+  baseCover.position.set(0, 0.01, 0);
+  notebookMesh.add(baseCover);
 
-  // Borda da capa (trim escuro)
-  const topBorder = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.016, 0.61), coverTrimMat);
-  topBorder.position.set(0, 0.065, 0);
-  topBorder.scale.set(1, 0.3, 1);
-  notebookMesh.add(topBorder);
+  // Bloco esquerdo + página pautada
+  const leftBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.055, 0.57), paperMat);
+  leftBlock.position.set(-0.225, 0.045, 0);
+  notebookMesh.add(leftBlock);
+  const leftPage = new THREE.Mesh(new THREE.PlaneGeometry(0.41, 0.56), makePageMat(false));
+  leftPage.rotation.x = -Math.PI / 2;
+  leftPage.position.set(-0.225, 0.074, 0);
+  notebookMesh.add(leftPage);
 
-  // Capa inferior
-  const botCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.014, 0.60), coverMat);
-  botCover.position.set(0, -0.001, 0);
-  notebookMesh.add(botCover);
+  // Bloco direito + página com borboleta
+  const rightBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.055, 0.57), paperMat);
+  rightBlock.position.set(0.225, 0.045, 0);
+  notebookMesh.add(rightBlock);
+  const rightPage = new THREE.Mesh(new THREE.PlaneGeometry(0.41, 0.56), makePageMat(true));
+  rightPage.rotation.x = -Math.PI / 2;
+  rightPage.position.set(0.225, 0.074, 0);
+  notebookMesh.add(rightPage);
 
-  // Lombada com anéis espirais metálicos
-  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.60, 10), coverTrimMat);
-  spine.position.set(-0.23, 0.028, 0);
-  notebookMesh.add(spine);
-
-  // Anéis espirais (8 anéis)
-  for (let ri = 0; ri < 8; ri++) {
-    const ringZ = -0.26 + ri * 0.075;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 6, 12), metalMat);
-    ring.rotation.y = Math.PI / 2;
-    ring.position.set(-0.23, 0.028, ringZ);
-    notebookMesh.add(ring);
-  }
-
-  // Cantos metálicos dourados (como um caderno antigo de arquivo)
-  [[-0.218, 0.062, -0.288], [0.218, 0.062, -0.288],
-   [-0.218, 0.062,  0.288], [0.218, 0.062,  0.288]].forEach(([cx, cy, cz]) => {
-    const corner = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.020, 0.030), goldMat);
+  // 4 cantoneiras douradas
+  [[-0.45, 0.025, -0.30], [0.45, 0.025, -0.30], [-0.45, 0.025, 0.30], [0.45, 0.025, 0.30]].forEach(([cx, cy, cz]) => {
+    const corner = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.032, 0.045), goldMat);
     corner.position.set(cx, cy, cz);
     notebookMesh.add(corner);
   });
 
-  // --- SÍMBOLO DA BORBOLETA (GRANDE, CENTRAL, EM RELEVO) ---
-  // Corpo central da borboleta
-  const bodyMat = wingGoldMat;
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.11, 8), bodyMat);
-  body.rotation.x = Math.PI / 2;
-  body.position.set(0.02, 0.070, 0);
-  notebookMesh.add(body);
+  // 7 argolas brancas centrais
+  for (let i = 0; i < 7; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 8, 14), ringMat);
+    ring.position.set(0, 0.068, -0.22 + i * 0.073);
+    notebookMesh.add(ring);
+  }
 
-  // Cabeça (círculo pequeno)
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), bodyMat);
-  head.position.set(0.02, 0.070, -0.062);
-  notebookMesh.add(head);
-
-  // Antenas
-  [-0.012, 0.012].forEach(ax => {
-    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.002, 0.065, 5), bodyMat);
-    antenna.position.set(0.02 + ax, 0.070, -0.098);
-    antenna.rotation.x = ax > 0 ? -0.4 : 0.4;
-    antenna.rotation.z = ax > 0 ? 0.3 : -0.3;
-    notebookMesh.add(antenna);
-    // Bolinha da antena
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 6), goldDarkMat);
-    dot.position.set(0.02 + ax * 2.0, 0.070, -0.128);
-    notebookMesh.add(dot);
-  });
-
-  // 4 asas grandes e expressivas
-  // Asas superiores (maiores e mais arredondadas)
-  [-1, 1].forEach(side => {
-    const topWing = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), wingBlueMat);
-    topWing.scale.set(1.2, 0.09, 1.6);
-    topWing.position.set(0.02 + side * 0.095, 0.070, -0.040);
-    topWing.rotation.y = side * 0.30;
-    notebookMesh.add(topWing);
-
-    // Detalhe interno da asa sup (padrão dourado)
-    const topWingDetail = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), goldMat);
-    topWingDetail.scale.set(0.9, 0.11, 1.0);
-    topWingDetail.position.set(0.02 + side * 0.080, 0.071, -0.038);
-    topWingDetail.rotation.y = side * 0.30;
-    notebookMesh.add(topWingDetail);
-
-    // Asa inferior (menor, mais arredondada)
-    const botWing = new THREE.Mesh(new THREE.SphereGeometry(0.070, 10, 10), wingPurpleMat);
-    botWing.scale.set(1.1, 0.09, 1.3);
-    botWing.position.set(0.02 + side * 0.072, 0.070, 0.055);
-    botWing.rotation.y = side * -0.22;
-    notebookMesh.add(botWing);
-
-    // Detalhe interno da asa inf
-    const botWingDetail = new THREE.Mesh(new THREE.SphereGeometry(0.040, 8, 8), goldMat);
-    botWingDetail.scale.set(0.9, 0.11, 1.0);
-    botWingDetail.position.set(0.02 + side * 0.058, 0.071, 0.054);
-    botWingDetail.rotation.y = side * -0.22;
-    notebookMesh.add(botWingDetail);
-  });
-
-  // Pontos (ocelos) decorativos nas asas — detalhe realístico de borboleta
-  [-1, 1].forEach(side => {
-    const eye1 = new THREE.Mesh(new THREE.SphereGeometry(0.010, 6, 6), goldDarkMat);
-    eye1.position.set(0.02 + side * 0.14, 0.072, -0.065);
-    notebookMesh.add(eye1);
-    const eye2 = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), goldDarkMat);
-    eye2.position.set(0.02 + side * 0.10, 0.072, 0.075);
-    notebookMesh.add(eye2);
-  });
+  // Marcador de página rosa na lateral direita
+  const bookmark = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.008, 0.04), tabMat);
+  bookmark.position.set(0.47, 0.048, 0.06);
+  notebookMesh.add(bookmark);
 
   // --- FOTOGRAFIA ANTIGA sobressaindo ---
   const photo = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.005, 0.17), photoMat);
