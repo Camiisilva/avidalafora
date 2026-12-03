@@ -44,10 +44,8 @@ Jogo 3D de exploração, simulação de vida e investigação de mistério sobre
 ---
 
 ## 📱 Acesso Rápido
-![QR Code — A Vida Lá Fora](assets/QRCode_Fácil.jpg)
+![QR Code — A Vida Lá Fora](assets/QRCode_avidalafora)
 
 *Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋
-
-![QR Code — A Vida Lá Fora](assets/QRCode_Fácil.jpg)
 
 *Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋
