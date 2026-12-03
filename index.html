@@ -2077,7 +2077,7 @@ button { font-family: inherit; }
     <div class="dlg-right">
       <div class="dlg-header-row">
         <div class="dlg-name" id="dlg-name">Nome</div>
-        <div class="dlg-status-tag" id="dlg-status-tag">AFESU Veleiros</div>
+        <div class="dlg-status-tag" id="dlg-status-tag" style="margin-right:95px;">AFESU Veleiros</div>
       </div>
       <div id="dlg-text"></div>
       <div id="dlg-choices"></div>
@@ -9955,10 +9955,10 @@ function drawCharacterPortrait(charId, emotion = 'neutral') {
   const img = document.getElementById('dlg-portrait-img');
   const canvas = document.getElementById('dlg-portrait-canvas');
   const mainPortraits = {
-    laila: 'assets/portraits/Laila.jpg',
-    sabine: 'assets/portraits/Sabine.jpg',
-    amelie: 'assets/portraits/Amelie.jpg',
-    yudi: 'assets/portraits/Yudi.jpg'
+    laila: 'portraits2/laila.jpg',
+    sabine: 'portraits2/sabine.jpg',
+    amelie: 'portraits2/amelie.jpg',
+    yudi: 'portraits2/yudi.jpg'
   };
   if (img && canvas && mainPortraits[charId]) {
     img.src = mainPortraits[charId];
