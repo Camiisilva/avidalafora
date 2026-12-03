@@ -44,8 +44,7 @@ Jogo 3D de exploração, simulação de vida e investigação de mistério sobre
 ---
 
 ## 📱 Acesso Rápido
-!QRCode_avidalafora(<img width="999" height="999" alt="QRCode_avidalafora" src="https://github.com/user-attachments/assets/d8feff25-1808-4990-9144-4522c08f06a3" />
-)
 
+<img src="QRCode_avidalafora.jpg" alt="QR Code — A Vida Lá Fora" width="180" />
 
 *Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋
