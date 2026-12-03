@@ -10308,6 +10308,7 @@ function showDialogueStage(npc, stageIdx) {
   });
 }
 
+let typewriterTimeout = null;
 function typewriterText(text, onDone) {
   const el = document.getElementById('dlg-text');
   const choicesDiv = document.getElementById('dlg-choices');
