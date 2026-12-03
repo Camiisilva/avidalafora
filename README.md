@@ -1,114 +1,53 @@
-# A Vida Lá Fora 🌸🦋
+# A Vida Lá Fora 🦋
 
-> **Um jogo indie de exploração, simulação de vida e investigação de mistério.**  
-> Inspirado na estética aconchegante de clássicos de simulação social (*The Sims 2*) e na interface investigativa de romances visuais e mistérios (*Criminal Case* / *Persona*).
+Jogo 3D de exploração, simulação de vida e investigação de mistério sobre a rotina na **AFESU Veleiros** e o enigma do **Projeto Asas**.
 
----
-
-## 👥 Autoras & Créditos
-- **Camila Silva**
-- **Karina Rodrigues**
-- **Yasmin Silva**
+**Autoras:** Camila Silva, Karina Rodrigues e Yasmin Silva.
 
 ---
 
-## 🎮 Sobre o Jogo
+## 🌟 Personagens
 
-Em **"A Vida Lá Fora"**, você acompanha **Laila**, uma estudante da **AFESU Veleiros**, equilibrando sua rotina diária de estudos, passeios pela cidade e a apuração de um antigo enigma: o **"Projeto Asas"**, ocorrido há 5 anos.
-
-### 🌟 Personagens Canônicos
-1. **Sabine**: Colega dedicada, observadora e reflexiva. Veste gola alta azul-escura, calça cargo preta e óculos modernos.
-2. **Amelie**: Amiga calorosa e comunicativa. Veste cardigã estampado com laranjas sobre blusa amarela, jeans reto e tênis claros.
-3. **Laila (Protagonista)**: Jovem investigadora de cabelos longos castanhos ondulados, óculos redondos dourados, crucifixo permanente, camiseta branca e jardineira jeans azul clássica.
+- **Laila:** Protagonista, curiosa e observadora. Cabelos castanhos ondulados, óculos redondos dourados, crucifixo, camiseta branca e jardineira jeans azul.
+- **Sabine:** Colega atenta e romântica. Cabelo escuro com mechas rosas, óculos, cardigã coral sobre blusa creme e saia plissada bege.
+- **Amelie:** Amiga direta e comunicativa. Cabelos pretos ondulados, estética gótica com cardigã estampado, choker/correntes, jeans rasgado e coturno.
+- **Yudi (26 anos):** Irmão mais velho de visual grunge, jaqueta jeans escura rasgada, camiseta de banda, correntes e calça jeans preta.
 
 ---
 
-## 📁 Estrutura do Repositório
+## 📁 Estrutura
 
-```text
-├── index.html          # Arquivo principal do jogo (Three.js r128, áudio, UI, shaders)
-├── vercel.json         # Configuração de roteamento estático e headers de segurança para Vercel
-├── .gitignore          # Arquivos ignorados (backups, logs, temporários)
-├── README.md           # Documentação completa do projeto
-├── assets/             # Texturas, ícones e recursos multimídia
-└── logo/               # Identidade visual e logotipos
-```
+- `index.html` — Jogo principal (Three.js r128, áudio, UI e shaders)
+- `assets/` — Texturas, ícones, QR Code e recursos visuais
+- `logo/` — Identidade visual e borboleta/favicon
+- `vercel.json` — Configuração de deploy estático
 
 ---
 
-## 🚀 Como Rodar o Jogo em Casa (Localmente)
+## 🚀 Rodar Localmente e Deploy
 
-O jogo foi desenvolvido para ser extremamente leve e rodar diretamente no navegador, sem exigir placas de vídeo pesadas ou compilações complexas.
-
-### Opção 1: Abrir diretamente no Navegador (Mais Rápido)
-1. Dê um duplo clique no arquivo `index.html` ou clique com o botão direito e selecione **"Abrir com" -> Google Chrome / Edge / Firefox**.
-
-### Opção 2: Servidor Local via Visual Studio Code (Live Server) - Recomendado
-1. Abra a pasta do projeto no **VS Code**.
-2. Instale a extensão **Live Server** (caso ainda não tenha).
-3. Clique com o botão direito em `index.html` e escolha **"Open with Live Server"**.
-4. O jogo abrirá automaticamente em `http://127.0.0.1:5500`.
-
-### Opção 3: Servidor Local via Python ou Node.js
-Se tiver Python instalado:
-```bash
-python -m http.server 8000
-```
-Depois acesse: `http://localhost:8000`
+- **Local:** Abra o `index.html` no navegador ou use o **Live Server** no VS Code (`http://127.0.0.1:5500`).
+- **Deploy:** Envie para o GitHub (`Camiisilva/avidalafora`) e conecte na **Vercel** com preset estático (`Other`).
 
 ---
 
-## 🌐 Como Fazer Deploy na Vercel
-
-O projeto já conta com o arquivo `vercel.json` configurado para hospedar o jogo como site estático instantaneamente.
-
-### Passo a Passo:
-1. Acesse [vercel.com](https://vercel.com) e faça login com sua conta do **GitHub**.
-2. Clique no botão **"Add New..."** e selecione **"Project"**.
-3. Localize e importe o repositório **`Camiisilva/avidalafora`**.
-4. Na tela de configuração:
-   - **Framework Preset**: Deixe como `Other` (HTML Estático).
-   - **Root Directory**: `./` (padrão).
-5. Clique em **"Deploy"**.
-6. Em menos de 1 minuto, seu jogo estará online com um link público (ex: `https://avidalafora.vercel.app`)!
-
----
-
-## 🔄 Fluxo de Atualização (Git & GitHub)
-
-Para enviar novas alterações feitas em casa para o GitHub e atualizar a Vercel automaticamente:
-
-```bash
-# 1. Verificar arquivos modificados
-git status
-
-# 2. Adicionar as alterações
-git add .
-
-# 3. Criar o commit
-git commit -m "feat: melhorias no jogo"
-
-# 4. Enviar para o repositório no GitHub
-git push -u origin main
-```
-Assim que você der o `git push`, a Vercel atualizará o jogo na web automaticamente em instantes!
-
----
-
-## ⌨️ Controles do Jogo
+## ⌨️ Controles
 
 | Tecla / Ação | Função |
 | :--- | :--- |
-| **W, A, S, D** / **Setas** | Movimentar a protagonista (Laila) |
+| **WASD / Setas** | Mover |
 | **Shift** | Correr |
 | **Espaço** | Pular |
-| **E** | Interagir com objetos, móveis e NPCs |
-| **Botão Direito + Mover Mouse** | Rotacionar câmera 3D |
-| **Roda do Mouse (Scroll)** | Zoom in / Zoom out da câmera |
-| **I** | Abrir/Fechar Caderno de Pistas e Conexões |
-| **P** | Abrir/Fechar Celular |
-| **M** | Abrir Mapa da Cidade |
+| **Botão Direito + Mouse** | Rotacionar câmera |
+| **Scroll** | Zoom |
 
 ---
 
-*Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋✨
+## 📱 Acesso Rápido
+![QR Code — A Vida Lá Fora](assets/QRCode_Fácil.jpg)
+
+*Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋
+
+![QR Code — A Vida Lá Fora](assets/QRCode_Fácil.jpg)
+
+*Desenvolvido com carinho para o projeto AFESU Veleiros.* 🦋
