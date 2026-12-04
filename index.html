@@ -2007,7 +2007,7 @@ button { font-family: inherit; }
   <!-- Minimalist Controls -->
   <div style="margin-top:42px; display:flex; align-items:center; gap:22px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
     <button id="btn-next-intro" onclick="nextIntroStep()" style="background:transparent; border:1px solid rgba(254,180,123,0.55); color:#FEB47B; padding:9px 26px; border-radius:24px; font-size:0.86rem; font-weight:600; letter-spacing:0.06em; cursor:pointer; transition:all 0.2s;">Continuar</button>
-    <button id="btn-skip-intro" onclick="finishIntroAndStartGame()" style="background:transparent; border:none; color:rgba(230,220,233,0.48); padding:8px 12px; font-size:0.80rem; cursor:pointer; letter-spacing:0.04em; transition:color 0.2s;">Pular</button>
+    <button id="btn-skip-intro" onclick="finishCinematicIntro()" style="background:transparent; border:none; color:rgba(230,220,233,0.48); padding:8px 12px; font-size:0.80rem; cursor:pointer; letter-spacing:0.04em; transition:color 0.2s;">Pular</button>
   </div>
 </div>
 
@@ -12130,18 +12130,9 @@ function showIntroScene(stage) {
 }
 
 function nextIntroStep() {
-  if (introStage === 1) {
-    showIntroScene(2);
-  } else if (introStage === 2) {
-    showIntroScene(3);
-  } else if (introStage === 3) {
-    introMysteryLineIdx++;
-    if (introMysteryLineIdx < MYSTERY_LINES.length) {
-      updateMysteryDialogueText();
-    } else {
-      showIntroScene(4);
-    }
-  } else if (introStage === 4) {
+  if (introStage < 4) {
+    showIntroScene(introStage + 1);
+  } else {
     finishCinematicIntro();
   }
 }
