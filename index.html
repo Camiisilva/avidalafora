@@ -11187,7 +11187,7 @@ function renderConexoes(body) {
     wrap.appendChild(nodesGrid);
   }
 
-  if (unlockedLinks >= 3 || GAME.clues.length >= 6) {
+  if (unlockedLinks >= 4) {
     const solveBtn = document.createElement('button');
     solveBtn.className = 'victory-btn';
     solveBtn.style.alignSelf = 'flex-start';
@@ -12293,11 +12293,39 @@ function startCinematicIntro() {
   if (btnSkip) btnSkip.onclick = finishCinematicIntro;
 }
 
+let introTypeTimer = null;
 function showIntroScene(stage) {
   introStage = stage;
+  if (introTypeTimer) { clearInterval(introTypeTimer); introTypeTimer = null; }
   for (let s = 1; s <= 4; s++) {
     const card = document.getElementById('intro-scene-' + s);
     if (card) card.style.display = (s === stage) ? 'block' : 'none';
+  }
+
+  const activeCard = document.getElementById('intro-scene-' + stage);
+  if (activeCard) {
+    const paras = Array.from(activeCard.querySelectorAll('p'));
+    paras.forEach(p => {
+      if (!p.dataset.fullText) p.dataset.fullText = p.textContent;
+      p.textContent = '';
+    });
+    let pIdx = 0;
+    let cIdx = 0;
+    introTypeTimer = setInterval(() => {
+      if (pIdx >= paras.length) {
+        clearInterval(introTypeTimer);
+        introTypeTimer = null;
+        return;
+      }
+      const p = paras[pIdx];
+      const full = p.dataset.fullText;
+      if (cIdx < full.length) {
+        p.textContent += full[cIdx++];
+      } else {
+        pIdx++;
+        cIdx = 0;
+      }
+    }, 22);
   }
 
   const btnNext = document.getElementById('btn-next-intro');
@@ -12952,8 +12980,8 @@ function startEndingSequence() {
 
   const narrativeSegments = [
     'Nem toda história termina quando deixam de contá-la.',
-    'O Projeto Asas nunca foi sobre apontar culpados — mas sobre lembrar, ouvir e respeitar o que cada pessoa escolheu guardar.',
-    '[Espaço reservado para texto final aprovado]'
+    'Você conhece a sua rotina. Mas será que conhece a vida lá fora?',
+    'O Projeto Asas nunca foi sobre apontar culpados — mas sobre lembrar, ouvir e respeitar o que cada pessoa escolheu guardar.'
   ];
 
   let segIdx = 0;
