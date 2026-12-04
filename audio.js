@@ -144,6 +144,7 @@ class AudioManager {
   }
 
   async playSoftPianoIntro() {
+    if (this.currentMode === 'mystery' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     await this.resume();
     this.stopAmbience();
@@ -168,6 +169,7 @@ class AudioManager {
   }
 
   async playSoftPianoMorning() {
+    if (this.currentMode === 'morning' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     await this.resume();
     this.stopAmbience();
@@ -189,6 +191,7 @@ class AudioManager {
   }
 
   async playSoftPianoDusk() {
+    if (this.currentMode === 'dusk' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     await this.resume();
     this.stopAmbience();

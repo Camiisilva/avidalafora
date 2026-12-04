@@ -9679,8 +9679,10 @@ const WORLD_INTERACTABLES = [
       markObjectiveDone('discover_notebook');
       if (window.audioManager) window.audioManager.playDiscovery();
       showLocationNotif('🦋 Caderno Memorial: "Nem toda história termina quando deixam de contá-la."');
-      if (!GAME.invOpen) toggleInvPanel();
-      renderInvTab('pistas');
+      if (typeof addPhoneNote === 'function') {
+        addPhoneNote('Caderno Memorial', 'Fotografia antiga com o símbolo da borboleta e a frase: "Nem toda história termina quando deixam de contá-la."');
+      }
+      if (typeof autoSave === 'function') autoSave();
     }
   },
   { id: 'afesu_board', name: 'Mural de Avisos da AFESU', x: 24.0, z: -46.0, dist: 4.5,
@@ -10390,6 +10392,13 @@ function showDialogueStage(npc, stageIdx) {
             npc.talked = true;
             GAME.talkCount++;
             if (GAME.talkCount >= 3) markObjectiveDone('talk3');
+          }
+          // Complete talk_cap1 when Laila has talked to both Sabine and Amelie after finding the notebook
+          const nbObj = GAME.objectives.find(o => o.id === 'find_notebook');
+          const sabineNpc = npcs.find(n => n.id === 'sabine');
+          const amelieNpc = npcs.find(n => n.id === 'amelie');
+          if (nbObj && nbObj.done && sabineNpc && sabineNpc.talked && amelieNpc && amelieNpc.talked) {
+            markObjectiveDone('talk_cap1');
           }
           if (choice.next >= 0) {
             showDialogueStage(npc, choice.next);
