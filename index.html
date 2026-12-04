@@ -9339,8 +9339,12 @@ function collectClue(clueId) {
     }
   }
 
+  if (clueId === 'caderno_memorial' || /caderno|notebook/i.test(clueId) || /caderno/i.test(def.name || '')) {
+    markObjectiveDone('find_notebook');
+  }
+
   updateClueCounter();
-  if (window.gameAudio) window.gameAudio.playClueCollect();
+  if (window.audioManager) window.audioManager.playClueCollect();
   showCluePickup(def.name, def.icon);
   addPhoneNote(`Pista coletada: ${def.name}`, def.desc);
   autoSave();
@@ -10937,9 +10941,56 @@ function showLocationNotif(msg) {
   locNotifTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
 }
 
+let timeTransitionActive = false;
+function advanceTimeWithTransition(targetMinutes, message = 'Algumas horas depois...') {
+  if (timeTransitionActive) return;
+  timeTransitionActive = true;
+  GAME.timePaused = true;
+
+  let overlay = document.getElementById('time-fade-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'time-fade-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9995;background:#09060e;color:#f5eef8;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.25rem;letter-spacing:0.04em;opacity:0;pointer-events:none;transition:opacity 0.5s ease;';
+    document.body.appendChild(overlay);
+  }
+  overlay.textContent = message;
+  overlay.style.opacity = '1';
+
+  setTimeout(() => {
+    try {
+      if (typeof targetMinutes === 'number' && !isNaN(targetMinutes)) {
+        GAME.gameTime = targetMinutes;
+        if (GAME.gameTime >= 24 * 60) {
+          GAME.gameTime -= 24 * 60;
+          GAME.day = (GAME.day + 1) % GAME.dayNames.length;
+        }
+      }
+      if (typeof getTimePeriod === 'function' && typeof SKY_COLORS !== 'undefined') {
+        const period = getTimePeriod(GAME.gameTime);
+        const skyCfg = SKY_COLORS[period];
+        if (skyCfg && scene) {
+          scene.background = skyCfg.sky.clone();
+          if (scene.fog && scene.fog.color) scene.fog.color.copy(skyCfg.fog);
+        }
+        if (window.audioManager) {
+          if (period === 'evening' || period === 'night') window.audioManager.startDuskAmbience();
+          else window.audioManager.startMorningAmbience();
+        }
+      }
+      updateTime(0);
+    } finally {
+      overlay.style.opacity = '0';
+      GAME.timePaused = false;
+      timeTransitionActive = false;
+    }
+  }, 900);
+}
+window.advanceTimeWithTransition = advanceTimeWithTransition;
+
 let timeTickAccum = 0;
 function updateTime(dt) {
-  if (!GAME.timePaused) {
+  if (!GAME.timePaused && !GAME.dialogueActive && GAME.state === 'playing') {
     timeTickAccum += dt;
     if (timeTickAccum >= 60) {
       timeTickAccum -= 60;
