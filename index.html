@@ -2006,8 +2006,8 @@ button { font-family: inherit; }
 
   <!-- Minimalist Controls -->
   <div style="margin-top:42px; display:flex; align-items:center; gap:22px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
-    <button id="btn-next-intro" style="background:transparent; border:1px solid rgba(254,180,123,0.55); color:#FEB47B; padding:9px 26px; border-radius:24px; font-size:0.86rem; font-weight:600; letter-spacing:0.06em; cursor:pointer; transition:all 0.2s;">Continuar</button>
-    <button id="btn-skip-intro" style="background:transparent; border:none; color:rgba(230,220,233,0.48); padding:8px 12px; font-size:0.80rem; cursor:pointer; letter-spacing:0.04em; transition:color 0.2s;">Pular</button>
+    <button id="btn-next-intro" onclick="nextIntroStep()" style="background:transparent; border:1px solid rgba(254,180,123,0.55); color:#FEB47B; padding:9px 26px; border-radius:24px; font-size:0.86rem; font-weight:600; letter-spacing:0.06em; cursor:pointer; transition:all 0.2s;">Continuar</button>
+    <button id="btn-skip-intro" onclick="finishIntroAndStartGame()" style="background:transparent; border:none; color:rgba(230,220,233,0.48); padding:8px 12px; font-size:0.80rem; cursor:pointer; letter-spacing:0.04em; transition:color 0.2s;">Pular</button>
   </div>
 </div>
 
@@ -12119,37 +12119,13 @@ function showIntroScene(stage) {
   const btnNext = document.getElementById('btn-next-intro');
 
   if (stage === 1) {
-    // SCENE 1 — THE CITY (Sunset panoramic glide)
-    if (btnNext) btnNext.textContent = 'Avançar ▸';
-    camera.position.set(0, 28, 55);
-    camera.lookAt(0, 4, 0);
-
+    if (btnNext) btnNext.textContent = 'Continuar';
   } else if (stage === 2) {
-    // SCENE 2 — THE AFESU VELEIROS (School entrance glide)
-    if (btnNext) btnNext.textContent = 'Avançar ▸';
-    camera.position.set(16, 8, -22);
-    camera.lookAt(24, 2, -42);
-
+    if (btnNext) btnNext.textContent = 'Continuar';
   } else if (stage === 3) {
-    // SCENE 3 — THE MYSTERY (Layla's Notebook close-up on the ground)
-    if (btnNext) btnNext.textContent = 'Continuar ▸';
-    const nbGy = (typeof getGroundHeight === 'function') ? getGroundHeight(24.8, -38.2) : 0.045;
-    camera.position.set(24.2, nbGy + 0.95, -36.9);
-    camera.lookAt(24.8, nbGy + 0.06, -38.2);
-
-    introMysteryLineIdx = 0;
-    updateMysteryDialogueText();
-
+    if (btnNext) btnNext.textContent = 'Continuar';
   } else if (stage === 4) {
-    // SCENE 4 — THE PLAYER (Introduce Ana & transition to control)
-    if (btnNext) btnNext.textContent = 'Começar Investigação ▶';
-    if (player) {
-      const gy4 = (typeof getGroundHeight === 'function') ? getGroundHeight(24, -38) : 0.045;
-      player.position.set(24, gy4, -38);
-      player.rotation.set(0, 0, 0); // Facing camera initially
-    }
-    camera.position.set(24, 1.45, -34.8);
-    camera.lookAt(24, 1.3, -38.0);
+    if (btnNext) btnNext.textContent = 'Começar Investigação';
   }
 }
 
