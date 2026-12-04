@@ -2305,7 +2305,7 @@ const GAME = {
     { id:'talk_cap1',        chapter:1, text:'Converse com Sabine e Amelie',       desc:'Fale com suas amigas sobre o que você encontrou.', done:false },
     { id:'find2clues',       chapter:2, text:'Investigue os registros do Projeto Asas', desc:'Reúna pistas pela cidade e na escola.', done:false },
     { id:'talk_cap2',        chapter:2, text:'Converse com Yudi e Prof. Helena',   desc:'Ouça quem acompanhou o Projeto Asas de fora ou de dentro.', done:false },
-    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro',  desc:'Use o Quadro de Conexões para ligar os relatos.', done:false },
+    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro',  desc:'Dê uma volta para procurar pistas e conversar com as pessoas, depois abra o Quadro de Conexões para ligar os relatos.', done:false },
     { id:'solve',            chapter:3, text:'Conclua a história do Projeto Asas', desc:'Finalize a investigação e revele o que ficou.', done:false },
   ],
   talkCount: 0,
@@ -12426,6 +12426,17 @@ function startGame(loadSaveData) {
   if (!notebookMesh) createIntroNotebook();
 
   document.getElementById('hud').style.display = 'block';
+  if (!document.getElementById('btn-hud-save')) {
+    const saveBtn = document.createElement('button');
+    saveBtn.id = 'btn-hud-save';
+    saveBtn.textContent = '⚙️ Salvar Jogo';
+    saveBtn.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:200;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(254,180,123,0.45);background:rgba(20,12,29,0.85);color:#f5eef8;font-size:0.8rem;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);';
+    saveBtn.onclick = () => {
+      if (typeof autoSave === 'function') autoSave();
+      if (typeof showLocationNotif === 'function') showLocationNotif('💾 Jogo salvo com sucesso!');
+    };
+    document.getElementById('hud').appendChild(saveBtn);
+  }
   if (player) {
     camState.yaw = player.rotation.y + Math.PI * 0.85;
     camState.pitch = 0.28;
