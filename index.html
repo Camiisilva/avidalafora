@@ -13022,13 +13022,24 @@ function startEndingSequence() {
 function showRollingCredits(overlay) {
   overlay.innerHTML = '';
   const style = document.createElement('style');
-  style.textContent = '@keyframes creditsRoll { from { transform: translateY(100vh); } to { transform: translateY(-120%); } }';
+  style.textContent = `
+    @keyframes creditsRoll {
+      0% { transform: translate3d(0, 100vh, 0); }
+      100% { transform: translate3d(0, -115%, 0); }
+    }
+    @keyframes butterflyFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -10px, 0) scale(1.06); }
+    }
+  `;
   overlay.appendChild(style);
 
   const roll = document.createElement('div');
-  roll.style.cssText = 'display:flex;flex-direction:column;gap:28px;max-width:520px;animation:creditsRoll 20s linear forwards;';
+  roll.style.cssText = 'display:flex;flex-direction:column;gap:26px;max-width:540px;will-change:transform;animation:creditsRoll 26s linear 1 forwards;';
   roll.innerHTML = `
     <h2 style="color:#FEB47B;letter-spacing:0.12em;margin:0;">A VIDA LÁ FORA</h2>
+    <div><strong style="color:#FEB47B;">Personagens</strong><br><span>Laila &bull; Sabine &bull; Amelie &bull; Yudi &bull; Prof. Helena &bull; Carol</span></div>
+    <div><strong style="color:#FEB47B;">Inspirações</strong><br><span>Cenário da AFESU Veleiros &amp; jogabilidade de simulação de vida de The Sims 2</span></div>
     <div><strong style="color:#FEB47B;">Equipe de Desenvolvimento</strong><br><span>[Editar nomes]</span></div>
     <div><strong style="color:#FEB47B;">Design e Direção Criativa</strong><br><span>[Editar nomes]</span></div>
     <div><strong style="color:#FEB47B;">Programação</strong><br><span>[Editar nomes]</span></div>
@@ -13041,9 +13052,12 @@ function showRollingCredits(overlay) {
 
   roll.addEventListener('animationend', () => {
     overlay.innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center;gap:18px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;max-width:560px;">
+        <div style="font-size:2.4rem;will-change:transform;animation:butterflyFloat 3.2s ease-in-out infinite;">🦋</div>
         <h1 style="color:#FEB47B;letter-spacing:0.14em;margin:0;font-size:2rem;">A VIDA LÁ FORA</h1>
-        <p style="font-size:1.15rem;color:#e6dce9;margin:0;">"Obrigado por jogar."</p>
+        <p style="font-size:1.05rem;color:#e6dce9;margin:0;font-style:italic;">"Nem toda história termina quando deixam de contá-la."</p>
+        <p style="font-size:1.05rem;color:#FEB47B;margin:0;">Você conhece a sua rotina. Mas será que conhece a vida lá fora?</p>
+        <p style="font-size:1.05rem;color:#e6dce9;margin:4px 0 0 0;">"Obrigado por jogar."</p>
         <button id="btn-ending-menu" style="margin-top:16px;background:transparent;border:1px solid rgba(254,180,123,0.55);color:#FEB47B;padding:10px 26px;border-radius:24px;font-size:0.9rem;cursor:pointer;">Voltar ao Menu Principal</button>
       </div>
     `;
@@ -13057,7 +13071,7 @@ function showRollingCredits(overlay) {
         if (menu) menu.classList.remove('hidden');
       };
     }
-  });
+  }, { once: true });
 }
 window.startEndingSequence = startEndingSequence;
 
