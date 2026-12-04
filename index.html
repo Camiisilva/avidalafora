@@ -1405,7 +1405,7 @@ button { font-family: inherit; }
   border: 1.5px solid #FEB47B;
   color: #fff4ee; font-size: 0.86rem; font-weight: 700;
   box-shadow: 0 6px 24px rgba(255, 126, 95, 0.35);
-  z-index: 260; opacity: 0; pointer-events: none;
+  z-index: 10020; opacity: 0; pointer-events: none;
   transition: opacity 0.3s ease;
 }
 #clue-flash {
@@ -11142,6 +11142,11 @@ function renderConexoes(body) {
   title2.className = 'conn-section-title';
   title2.textContent = '🧩 Conectar Pistas Coletadas (Clique em duas pistas relacionadas)';
   wrap.appendChild(title2);
+
+  const hint = document.createElement('p');
+  hint.style.cssText = 'color:#d7c7de;font-size:0.82rem;margin:4px 0 12px 0;line-height:1.45;';
+  hint.textContent = 'Como funciona: clique em 2 pistas coletadas que tenham relação entre si (ex.: um objeto/documento + o relato de quem o conhece) para formar um vínculo. A Linha do Tempo é desbloqueada e atualizada na Biblioteca.';
+  wrap.appendChild(hint);
 
   if (GAME.clues.length === 0) {
     const empty = document.createElement('p');
