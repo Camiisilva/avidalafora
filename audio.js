@@ -39,6 +39,7 @@ class AudioManager {
     this.sfxGain.connect(this.masterGain);
 
     this.initialized = true;
+    console.log('[AudioManager] Initialized, ctx.state =', this.ctx.state);
     this.resume();
   }
 
@@ -46,7 +47,10 @@ class AudioManager {
     if (this.ctx && this.ctx.state === 'suspended') {
       try {
         await this.ctx.resume();
-      } catch (e) {}
+        console.log('[AudioManager] Resumed, ctx.state =', this.ctx.state);
+      } catch (e) {
+        console.warn('[AudioManager] Resume failed:', e);
+      }
     }
   }
 
@@ -144,6 +148,7 @@ class AudioManager {
     await this.resume();
     this.stopAmbience();
     this.currentMode = 'mystery';
+    console.log('[AudioManager] Starting soft piano intro, ctx.state =', this.ctx && this.ctx.state);
 
     // Warm minor/twilight arpeggio: A3, C4, E4, G4, E4, C4, D4, B3
     const notes = [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 293.66, 246.94];
@@ -151,7 +156,9 @@ class AudioManager {
 
     const tick = () => {
       if (this.currentMode !== 'mystery') return;
-      this._playPianoNote(notes[step % notes.length], 1.2);
+      const freq = notes[step % notes.length];
+      if (step === 0) console.log('[AudioManager] Playing first piano note:', freq);
+      this._playPianoNote(freq, 1.2);
       step++;
     };
 
