@@ -12220,6 +12220,34 @@ function createIntroNotebook() {
   scene.add(notebookMesh);
 }
 
+// Click/raycast interaction for the memorial notebook (IntroNotebook3D)
+(function setupNotebookClick() {
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  window.addEventListener('click', (e) => {
+    if (GAME.state !== 'playing' || GAME.dialogueActive) return;
+    if (!notebookMesh || !notebookMesh.visible || !camera || !renderer) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObject(notebookMesh, true);
+    if (hits.length > 0) {
+      notebookMesh.visible = false;
+      markObjectiveDone('find_notebook');
+      markObjectiveDone('discover_notebook');
+      if (window.audioManager) window.audioManager.playDiscovery();
+      if (typeof showCluePickup === 'function') {
+        showCluePickup('Caderno Misterioso', '📓');
+      }
+      if (typeof addPhoneNote === 'function') {
+        addPhoneNote('Caderno Misterioso', 'Fotografia antiga com o símbolo da borboleta e a frase: "Nem toda história termina quando deixam de contá-la."');
+      }
+      if (typeof autoSave === 'function') autoSave();
+    }
+  });
+})();
+
 function startCinematicIntro() {
   if (window.audioManager) window.audioManager.startMysteryAmbience();
   restoreNPCsForGameplay();
@@ -12343,6 +12371,7 @@ function startGame(loadSaveData) {
 
   // Ensure 3D model is active & avatar rendered
   buildProtagonistModel();
+  if (!notebookMesh) createIntroNotebook();
 
   document.getElementById('hud').style.display = 'block';
   if (player) {
