@@ -10400,6 +10400,12 @@ function showDialogueStage(npc, stageIdx) {
           if (nbObj && nbObj.done && sabineNpc && sabineNpc.talked && amelieNpc && amelieNpc.talked) {
             markObjectiveDone('talk_cap1');
           }
+          // Complete talk_cap2 when Laila has talked to both Yudi and Prof. Helena
+          const yudiNpc = npcs.find(n => n.id === 'yudi');
+          const helenaNpc = npcs.find(n => n.id === 'helena' || n.id === 'prof_helena');
+          if (yudiNpc && yudiNpc.talked && helenaNpc && helenaNpc.talked) {
+            markObjectiveDone('talk_cap2');
+          }
           if (choice.next >= 0) {
             showDialogueStage(npc, choice.next);
           } else {
