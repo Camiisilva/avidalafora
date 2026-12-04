@@ -2297,16 +2297,16 @@ const GAME = {
     'Capítulo 3 — O Que Ficou'
   ],
   objectives: [
-    { id:'leave_home',       chapter:1, text:'Saia de casa.', done:false },
-    { id:'goto_inst',        chapter:1, text:'Vá até a AFESU.', done:false },
-    { id:'see_school',       chapter:1, text:'Veja o que há de novo na escola.', done:false },
-    { id:'find_notebook',    chapter:1, text:'Encontre o caderno.', done:false },
-    { id:'discover_notebook',chapter:1, text:'Descubra o que é esse caderno.', done:false },
-    { id:'talk_cap1',        chapter:1, text:'Converse com Sabine e Amelie.', done:false },
-    { id:'find2clues',       chapter:2, text:'Investigue os registros do Projeto Asas.', done:false },
-    { id:'talk_cap2',        chapter:2, text:'Converse com Yudi e Prof. Helena.', done:false },
-    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro de Conexões.', done:false },
-    { id:'solve',            chapter:3, text:'Conclua a história do Projeto Asas.', done:false },
+    { id:'leave_home',       chapter:1, text:'Saia de casa',                       desc:'Atravesse a porta do seu quarto e saia para a rua.', done:false },
+    { id:'goto_inst',        chapter:1, text:'Vá até a AFESU Veleiros',            desc:'Siga pela rua até a entrada da escola.', done:false },
+    { id:'see_school',       chapter:1, text:'Explore o pátio da escola',          desc:'Observe o ambiente escolar e procure pistas pelo pátio.', done:false },
+    { id:'find_notebook',    chapter:1, text:'Encontre o caderno misterioso',      desc:'Procure o caderno esquecido próximo à escola.', done:false },
+    { id:'discover_notebook',chapter:1, text:'Examine o caderno e a fotografia',   desc:'Abra o caderno para descobrir a mensagem da borboleta.', done:false },
+    { id:'talk_cap1',        chapter:1, text:'Converse com Sabine e Amelie',       desc:'Fale com suas amigas sobre o que você encontrou.', done:false },
+    { id:'find2clues',       chapter:2, text:'Investigue os registros do Projeto Asas', desc:'Reúna pistas pela cidade e na escola.', done:false },
+    { id:'talk_cap2',        chapter:2, text:'Converse com Yudi e Prof. Helena',   desc:'Ouça quem acompanhou o Projeto Asas de fora ou de dentro.', done:false },
+    { id:'connect',          chapter:3, text:'Conecte as perspectivas no quadro',  desc:'Use o Quadro de Conexões para ligar os relatos.', done:false },
+    { id:'solve',            chapter:3, text:'Conclua a história do Projeto Asas', desc:'Finalize a investigação e revele o que ficou.', done:false },
   ],
   talkCount: 0,
   physicalClueCount: 0,
@@ -10910,7 +10910,12 @@ function renderObjectives() {
   if (currentObj) {
     const div = document.createElement('div');
     div.className = 'obj-item';
-    div.innerHTML = '<span>▸</span><span>' + currentObj.text + '</span>';
+    div.style.flexDirection = 'column';
+    div.style.alignItems = 'flex-start';
+    div.style.gap = '3px';
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;gap:6px;font-weight:600;color:#fff;"><span>▸</span><span>' + currentObj.text + '</span></div>' +
+      (currentObj.desc ? '<div style="font-size:0.74rem;color:rgba(230,220,233,0.75);padding-left:14px;line-height:1.35;">' + currentObj.desc + '</div>' : '');
     list.appendChild(div);
   }
 }
