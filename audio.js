@@ -31,7 +31,7 @@ class AudioManager {
     this.masterGain.connect(this.ctx.destination);
 
     this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = 0.45;
+    this.musicGain.gain.value = 0.5;
     this.musicGain.connect(this.masterGain);
 
     this.sfxGain = this.ctx.createGain();
@@ -94,112 +94,124 @@ class AudioManager {
     this.currentMode = null;
   }
 
-  _playSoftNote(freq, duration, delay = 0, type = 'sine', gainVal = 0.14, cutoff = 1100) {
+  _playPianoNote(freq, duration = 1.15) {
     if (!this.initialized || !this.ctx || this.muted) return;
-    const now = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
+    const now = this.ctx.currentTime;
+
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
     const filter = this.ctx.createBiquadFilter();
     const env = this.ctx.createGain();
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, now);
+
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const osc2Gain = this.ctx.createGain();
+    osc2Gain.gain.setValueAtTime(0.25, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(cutoff, now);
+    filter.frequency.setValueAtTime(1200, now);
 
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(gainVal, now + Math.min(0.25, duration * 0.25));
+    env.gain.linearRampToValueAtTime(0.24, now + 0.015);
     env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    osc.connect(filter);
+    osc1.connect(filter);
+    osc2.connect(osc2Gain);
+    osc2Gain.connect(filter);
     filter.connect(env);
     env.connect(this.musicGain);
 
-    osc.start(now);
-    osc.stop(now + duration + 0.05);
-    this._activeNodes.push(osc);
-    osc.onended = () => {
-      const idx = this._activeNodes.indexOf(osc);
-      if (idx !== -1) this._activeNodes.splice(idx, 1);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+
+    this._activeNodes.push(osc1, osc2);
+    osc1.onended = () => {
+      [osc1, osc2].forEach(n => {
+        const idx = this._activeNodes.indexOf(n);
+        if (idx !== -1) this._activeNodes.splice(idx, 1);
+      });
     };
   }
 
-  async startMysteryAmbience() {
-    if (this.currentMode === 'mystery' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
+  async playSoftPianoIntro() {
     this.init();
     await this.resume();
     this.stopAmbience();
     this.currentMode = 'mystery';
 
-    // Calm twilight/mystery progression (D minor / Dorian)
-    const notes = [293.66, 349.23, 440.00, 392.00, 329.63, 261.63, 293.66, 440.00];
+    // Warm minor/twilight arpeggio: A3, C4, E4, G4, E4, C4, D4, B3
+    const notes = [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 293.66, 246.94];
     let step = 0;
 
     const tick = () => {
       if (this.currentMode !== 'mystery') return;
-      const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 2.6, 0, 'sine', 0.24, 1200);
-      if (step % 2 === 0) {
-        this._playSoftNote(freq * 0.5, 3.2, 0.08, 'triangle', 0.16, 850);
-      }
+      this._playPianoNote(notes[step % notes.length], 1.2);
       step++;
     };
 
     tick();
-    const iv = setInterval(tick, 1800);
+    const iv = setInterval(tick, 620);
     this._timers.push(iv);
   }
 
-  async startMorningAmbience() {
-    if (this.currentMode === 'morning' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
+  async playSoftPianoMorning() {
     this.init();
     await this.resume();
     this.stopAmbience();
     this.currentMode = 'morning';
 
-    // Warm, light morning melody (C major pentatonic)
-    const notes = [261.63, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+    // Warm, light morning piano motif: C4, E4, G4, B4, A4, G4, E4, D4
+    const notes = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
     let step = 0;
 
     const tick = () => {
       if (this.currentMode !== 'morning') return;
-      const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 1.8, 0, 'triangle', 0.22, 1500);
-      if (step % 4 === 0) {
-        this._playSoftNote(130.81, 3.0, 0, 'sine', 0.16, 750);
-      }
+      this._playPianoNote(notes[step % notes.length], 1.05);
       step++;
     };
 
     tick();
-    const iv = setInterval(tick, 1400);
+    const iv = setInterval(tick, 580);
     this._timers.push(iv);
   }
 
-  async startDuskAmbience() {
-    if (this.currentMode === 'dusk' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
+  async playSoftPianoDusk() {
     this.init();
     await this.resume();
     this.stopAmbience();
     this.currentMode = 'dusk';
 
-    // Deeper atmospheric crepuscular progression (A minor 9)
-    const notes = [220.00, 261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 246.94];
+    // Gentle crepuscular piano motif: D4, F4, A4, C5, A4, F4, G4, E4
+    const notes = [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 392.00, 329.63];
     let step = 0;
 
     const tick = () => {
       if (this.currentMode !== 'dusk') return;
-      const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 3.0, 0, 'sine', 0.22, 1100);
-      if (step % 2 === 0) {
-        this._playSoftNote(110.00, 3.8, 0.05, 'triangle', 0.16, 700);
-      }
+      this._playPianoNote(notes[step % notes.length], 1.3);
       step++;
     };
 
     tick();
-    const iv = setInterval(tick, 2100);
+    const iv = setInterval(tick, 680);
     this._timers.push(iv);
+  }
+
+  async startMysteryAmbience() {
+    return this.playSoftPianoIntro();
+  }
+
+  async startMorningAmbience() {
+    return this.playSoftPianoMorning();
+  }
+
+  async startDuskAmbience() {
+    return this.playSoftPianoDusk();
   }
 
   _playSfxTone(freqStart, freqEnd, duration, type = 'sine', gainVal = 0.25, delay = 0) {
