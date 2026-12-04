@@ -1747,6 +1747,7 @@ button { font-family: inherit; }
     <p class="game-subtitle">"Você conhece a sua rotina. Mas será que conhece a vida lá fora?"</p>
     <div class="menu-btn-group">
       <button class="menu-btn primary" id="btn-iniciar">▶ Iniciar</button>
+      <button class="menu-btn" id="btn-carregar-salvo" onclick="if(localStorage.getItem('avida_save')){startGame(true);}else{alert('Nenhum jogo salvo encontrado ainda.');}">💾 Carregar Jogo Salvo</button>
       <button class="menu-btn" id="btn-creditos">★ Créditos</button>
     </div>
     <div class="menu-version">v0.5.0 — O Mistério do Crepúsculo (Projeto Asas)</div>
