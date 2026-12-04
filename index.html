@@ -9675,6 +9675,9 @@ const WORLD_INTERACTABLES = [
   },
   { id: 'memorial_book', name: 'Caderno Memorial do Projeto Asas', x: 24.8, z: -38.2, dist: 4.0,
     action: () => {
+      markObjectiveDone('find_notebook');
+      markObjectiveDone('discover_notebook');
+      if (window.audioManager) window.audioManager.playDiscovery();
       showLocationNotif('🦋 Caderno Memorial: "Nem toda história termina quando deixam de contá-la."');
       if (!GAME.invOpen) toggleInvPanel();
       renderInvTab('pistas');
@@ -12906,6 +12909,97 @@ if (typeof THREE !== 'undefined') {
 </script>
 <script src="audio.js"></script>
 <script>
+// ============================================================
+// ENDING SEQUENCE (Narrative -> Rolling Credits -> Final Screen)
+// ============================================================
+let endingTriggered = false;
+function startEndingSequence() {
+  if (endingTriggered) return;
+  endingTriggered = true;
+  GAME.state = 'ending';
+  GAME.timePaused = true;
+  if (typeof resetInputKeys === 'function') resetInputKeys();
+  if (window.audioManager) window.audioManager.startDuskAmbience();
+
+  const existing = document.getElementById('ending-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'ending-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:#140c1d;color:#f5eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;text-align:center;padding:32px;opacity:0;transition:opacity 0.8s ease;overflow:hidden;';
+  document.body.appendChild(overlay);
+  requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+
+  const narrativeSegments = [
+    'Nem toda história termina quando deixam de contá-la.',
+    'O Projeto Asas nunca foi sobre apontar culpados — mas sobre lembrar, ouvir e respeitar o que cada pessoa escolheu guardar.',
+    '[Espaço reservado para texto final aprovado]'
+  ];
+
+  let segIdx = 0;
+  const textEl = document.createElement('p');
+  textEl.style.cssText = 'max-width:620px;font-size:1.25rem;line-height:1.85;color:#e6dce9;transition:opacity 0.6s ease;';
+  textEl.textContent = narrativeSegments[0];
+  overlay.appendChild(textEl);
+
+  const nextSeg = () => {
+    segIdx++;
+    if (segIdx < narrativeSegments.length) {
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = narrativeSegments[segIdx];
+        textEl.style.opacity = '1';
+      }, 450);
+    } else {
+      clearInterval(segIv);
+      showRollingCredits(overlay);
+    }
+  };
+  const segIv = setInterval(nextSeg, 4200);
+}
+
+function showRollingCredits(overlay) {
+  overlay.innerHTML = '';
+  const style = document.createElement('style');
+  style.textContent = '@keyframes creditsRoll { from { transform: translateY(100vh); } to { transform: translateY(-120%); } }';
+  overlay.appendChild(style);
+
+  const roll = document.createElement('div');
+  roll.style.cssText = 'display:flex;flex-direction:column;gap:28px;max-width:520px;animation:creditsRoll 20s linear forwards;';
+  roll.innerHTML = `
+    <h2 style="color:#FEB47B;letter-spacing:0.12em;margin:0;">A VIDA LÁ FORA</h2>
+    <div><strong style="color:#FEB47B;">Equipe de Desenvolvimento</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Design e Direção Criativa</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Programação</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Arte e Ambientes</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Áudio e Música</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Professores e Colaboradores</strong><br><span>[Editar nomes]</span></div>
+    <div><strong style="color:#FEB47B;">Agradecimentos Especiais</strong><br><span>AFESU Veleiros &bull; [Editar nomes]</span></div>
+  `;
+  overlay.appendChild(roll);
+
+  roll.addEventListener('animationend', () => {
+    overlay.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:18px;">
+        <h1 style="color:#FEB47B;letter-spacing:0.14em;margin:0;font-size:2rem;">A VIDA LÁ FORA</h1>
+        <p style="font-size:1.15rem;color:#e6dce9;margin:0;">"Obrigado por jogar."</p>
+        <button id="btn-ending-menu" style="margin-top:16px;background:transparent;border:1px solid rgba(254,180,123,0.55);color:#FEB47B;padding:10px 26px;border-radius:24px;font-size:0.9rem;cursor:pointer;">Voltar ao Menu Principal</button>
+      </div>
+    `;
+    const btn = document.getElementById('btn-ending-menu');
+    if (btn) {
+      btn.onclick = () => {
+        overlay.remove();
+        endingTriggered = false;
+        GAME.state = 'menu';
+        const menu = document.getElementById('main-menu');
+        if (menu) menu.classList.remove('hidden');
+      };
+    }
+  });
+}
+window.startEndingSequence = startEndingSequence;
+
 async function unlockAndStartAudio() {
   if (!window.audioManager) return;
   window.audioManager.init();
