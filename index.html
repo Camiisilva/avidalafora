@@ -9878,11 +9878,21 @@ const DIALOGUES = {
   yudi: {
     stages: [
       {
-        text: "Fala, Laila! Dei uma pausa do trabalho remoto pra tomar um ar. A Amelie te mandou aqui?",
+        text: "Fala, Laila! Dei uma pausa do trabalho remoto pra tomar um ar. O movimento na AFESU tá tranquilo hoje?",
         emotion: "neutral",
         choices: [
-          { text: "Sim! Ela disse que você lembra do Projeto Asas.", next: 1, trust: +15 },
-          { text: "Que som você tá ouvindo? (Papo cotidiano)", next: 3, trust: +10 }
+          {
+            text: "A Amelie comentou que você lembra do Projeto Asas...",
+            next: 1,
+            trust: +15,
+            condition: () => {
+              const nb = GAME.objectives.find(o => o.id === 'find_notebook');
+              const amelie = npcs.find(n => n.id === 'amelie');
+              return Boolean((nb && nb.done) || (amelie && amelie.talked));
+            }
+          },
+          { text: "Que som você tá ouvindo? (Papo cotidiano)", next: 3, trust: +10 },
+          { text: "Só passando pra dar um oi mesmo.", next: -1, trust: +5 }
         ]
       },
       {
@@ -10342,6 +10352,7 @@ function showDialogueStage(npc, stageIdx) {
     choicesDiv.innerHTML = '';
     if (stage.choices) {
       stage.choices.forEach(choice => {
+        if (typeof choice.condition === 'function' && !choice.condition()) return;
         const btn = document.createElement('button');
         btn.className = 'dlg-choice';
         btn.textContent = choice.text;
