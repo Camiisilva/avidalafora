@@ -10936,8 +10936,8 @@ let timeTickAccum = 0;
 function updateTime(dt) {
   if (!GAME.timePaused) {
     timeTickAccum += dt;
-    if (timeTickAccum >= 300) {
-      timeTickAccum -= 300;
+    if (timeTickAccum >= 60) {
+      timeTickAccum -= 60;
       GAME.gameTime += 10;
       if (GAME.gameTime >= 24 * 60) {
         GAME.gameTime -= 24 * 60;
