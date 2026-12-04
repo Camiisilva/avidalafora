@@ -9247,6 +9247,19 @@ function updateNPCs(dt, gameMin) {
         npc.patrolIndex = (npc.patrolIndex + 1) % npc.patrols.length;
       }
     }
+
+    // Gentle separation so NPCs do not overlap each other
+    npcs.forEach(other => {
+      if (other === npc || !other.mesh) return;
+      const sx = npc.mesh.position.x - other.mesh.position.x;
+      const sz = npc.mesh.position.z - other.mesh.position.z;
+      const sDist = Math.sqrt(sx * sx + sz * sz);
+      if (sDist > 0.01 && sDist < 1.2) {
+        const push = (1.2 - sDist) * dt * 1.5;
+        npc.mesh.position.x += (sx / sDist) * push;
+        npc.mesh.position.z += (sz / sDist) * push;
+      }
+    });
   });
 }
 
