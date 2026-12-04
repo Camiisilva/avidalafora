@@ -7991,80 +7991,83 @@ function buildProtagonistModel() {
   headGroup.add(hairGroup);
 
   if (GAME.hairStyle === 'chic_bob') {
-    // Modern sleek bob with side-swept bangs
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.72), hairMat);
-    crown.position.set(0, 0.06, -0.02);
-    crown.scale.set(1.06, 1.06, 1.14);
+    // Modern sleek bob with side-swept bangs (offset outward to prevent face clipping)
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.325, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.72), hairMat);
+    crown.position.set(0, 0.08, -0.05);
+    crown.scale.set(1.06, 1.06, 1.12);
     hairGroup.add(crown);
 
-    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.14), hairMat);
-    bangs.position.set(0.06, 0.14, 0.22);
-    bangs.rotation.z = -0.18;
+    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.10), hairMat);
+    bangs.position.set(0.06, 0.19, 0.24);
+    bangs.rotation.z = -0.16;
     hairGroup.add(bangs);
 
     [-1, 1].forEach(side => {
       const bobSide = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.42, 8), hairMat);
-      bobSide.position.set(side * 0.26, -0.12, 0.04);
+      bobSide.position.set(side * 0.30, -0.12, 0.03);
       bobSide.rotation.z = side * -0.14;
       hairGroup.add(bobSide);
     });
 
     const bobBack = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.45, 0.22), hairMat);
-    bobBack.position.set(0, -0.10, -0.16);
+    bobBack.position.set(0, -0.10, -0.18);
     hairGroup.add(bobBack);
 
   } else if (GAME.hairStyle === 'curly_updo') {
     // High bouncy ponytail puff
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.65), hairMat);
-    crown.position.set(0, 0.06, -0.02);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.65), hairMat);
+    crown.position.set(0, 0.08, -0.05);
     hairGroup.add(crown);
 
     const scrunchie = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.025, 6, 12), outfitTrimMat);
-    scrunchie.position.set(0, 0.28, -0.15);
+    scrunchie.position.set(0, 0.28, -0.16);
     scrunchie.rotation.x = Math.PI / 4;
     hairGroup.add(scrunchie);
 
     const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), hairMat);
-    puff.position.set(0, 0.36, -0.22);
+    puff.position.set(0, 0.36, -0.23);
     puff.scale.set(1.2, 1.4, 1.2);
     hairGroup.add(puff);
 
-    [-0.24, 0.24].forEach(wx => {
+    [-0.29, 0.29].forEach(wx => {
       const wisp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 0.32, 6), hairMat);
-      wisp.position.set(wx, -0.08, 0.16);
+      wisp.position.set(wx, -0.08, 0.14);
       wisp.rotation.z = wx > 0 ? -0.15 : 0.15;
       hairGroup.add(wisp);
     });
 
   } else if (GAME.hairStyle === 'twin_braids') {
-    // Twin stylish braids over shoulders
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.70), hairMat);
-    crown.position.set(0, 0.06, -0.02);
+    // Twin stylish braids over shoulders (continuous smooth tubes, no floating spheres)
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.70), hairMat);
+    crown.position.set(0, 0.08, -0.05);
     hairGroup.add(crown);
 
     [-1, 1].forEach(side => {
-      for (let b = 0; b < 4; b++) {
-        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.045 - b * 0.005, 8, 8), hairMat);
-        seg.position.set(side * 0.23, -0.08 - b * 0.14, 0.12 - b * 0.01);
-        seg.scale.set(1.2, 1.5, 1.0);
-        hairGroup.add(seg);
-      }
-      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 4, 8), goldMat);
-      tie.position.set(side * 0.23, -0.56, 0.11);
+      const braidCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.26, 0.04, 0.08),
+        new THREE.Vector3(side * 0.29, -0.14, 0.12),
+        new THREE.Vector3(side * 0.27, -0.34, 0.11),
+        new THREE.Vector3(side * 0.26, -0.54, 0.10)
+      ]);
+      const braidMesh = new THREE.Mesh(new THREE.TubeGeometry(braidCurve, 12, 0.042, 8, false), hairMat);
+      hairGroup.add(braidMesh);
+
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 4, 8), goldMat);
+      tie.position.set(side * 0.26, -0.54, 0.10);
       tie.rotation.x = Math.PI / 2;
       hairGroup.add(tie);
     });
 
   } else {
-    // Volumetric 'wavy_long' - Soft rounded 3D curls, curtain locks, and half-up bun (zero forehead spikes)
+    // Volumetric 'wavy_long' - Soft rounded 3D curls, curtain locks, and half-up bun (offset to prevent face/glasses clipping)
     const hairHighlightMat = new THREE.MeshLambertMaterial({
       color: new THREE.Color(hairMat.color).offsetHSL(0.01, 0.05, 0.07)
     });
 
     // 1. Smooth crown positioned behind the face
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), hairMat);
-    crown.position.set(0, 0.07, -0.10);
-    crown.scale.set(1.03, 1.00, 0.90);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.325, 16, 14), hairMat);
+    crown.position.set(0, 0.08, -0.10);
+    crown.scale.set(1.04, 1.00, 0.90);
     hairGroup.add(crown);
 
     // 2. High-top messy half-up bun (visible from front, side, and back like reference)
@@ -8085,22 +8088,22 @@ function buildProtagonistModel() {
 
     // 3. Center-parted wavy curtain bangs + spiral wavy locks framing the face & shoulders
     [-1, 1].forEach(side => {
-      // Soft S-curve curtain bang framing forehead & temple
+      // Soft S-curve curtain bang framing forehead & temple (offset outward from face/glasses)
       const bangCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.03, 0.28, 0.14),
-        new THREE.Vector3(side * 0.14, 0.22, 0.21),
-        new THREE.Vector3(side * 0.22, 0.10, 0.18),
-        new THREE.Vector3(side * 0.25, -0.04, 0.11)
+        new THREE.Vector3(side * 0.04, 0.29, 0.18),
+        new THREE.Vector3(side * 0.18, 0.23, 0.24),
+        new THREE.Vector3(side * 0.28, 0.10, 0.19),
+        new THREE.Vector3(side * 0.31, -0.04, 0.12)
       ]);
       const bangMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(bangCurve, 10, 0.036, 6, false),
+        new THREE.TubeGeometry(bangCurve, 10, 0.034, 6, false),
         hairHighlightMat
       );
       hairGroup.add(bangMesh);
 
       // 3 layered wavy spiral strands cascading down each side over the shoulders
       [0, 1, 2].forEach(idx => {
-        const xBase = side * (0.25 + idx * 0.035);
+        const xBase = side * (0.29 + idx * 0.035);
         const zBase = 0.06 - idx * 0.08;
         const pts = [];
         for (let s = 0; s <= 5; s++) {
@@ -8140,17 +8143,7 @@ function buildProtagonistModel() {
     });
   }
 
-  // Hair accessory
-  if (GAME.hairAccessory === 'tiara') {
-    const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 6, 16, Math.PI * 0.8), goldMat);
-    tiara.rotation.x = Math.PI / 2 + 0.3;
-    tiara.position.set(0, 0.22, 0.06);
-    headGroup.add(tiara);
-  } else if (GAME.hairAccessory === 'flower') {
-    const flower = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshLambertMaterial({ color: 0xff7e5f }));
-    flower.position.set(0.24, 0.18, 0.12);
-    headGroup.add(flower);
-  }
+  // Hair accessory removed to prevent floating/clipping with head and hair
 
   // 3. NECK & CRUCIFIX NECKLACE (MANDATORY & PERMANENT)
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.18, 10), skinMat);
@@ -9092,57 +9085,114 @@ function createNPCs() {
 
     // Cabelos e Identidade Específica
     if (isSabine) {
-      // Sabine: Cabelo preto longo liso/leve ondulado com franja e armação de óculos retangular preta
-      const blackHairMat = new THREE.MeshLambertMaterial({ color: 0x16151a });
-      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), blackHairMat);
-      hairCrown.position.set(0, 1.76, -0.04);
-      hairCrown.scale.set(1.06, 1.05, 1.10);
+      // Sabine: Long wavy brunette hair with pink highlights/streaks, clean bangs, dark round glasses & subtle blush
+      const sabineHairMat = new THREE.MeshLambertMaterial({ color: 0x4a2f22 });
+      const sabinePinkMat = new THREE.MeshLambertMaterial({ color: 0xe86ca3 });
+
+      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.325, 14, 14), sabineHairMat);
+      hairCrown.position.set(0, 1.77, -0.05);
+      hairCrown.scale.set(1.06, 1.04, 1.08);
       group.add(hairCrown);
 
-      const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.70, 8), blackHairMat);
-      hairBack.position.set(0, 1.45, -0.12);
+      const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.29, 0.72, 10), sabineHairMat);
+      hairBack.position.set(0, 1.42, -0.16);
       group.add(hairBack);
 
-      [-0.22, 0.22].forEach(hx => {
-        const lock = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.45, 6), blackHairMat);
-        lock.position.set(hx, 1.48, 0.10);
+      // Clean forehead bangs (offset above eyes)
+      const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.075, 0.08), sabineHairMat);
+      bangs.position.set(0, 1.88, 0.23);
+      group.add(bangs);
+
+      // Long wavy brunette side locks + pink highlight streaks (offset outward)
+      [-1, 1].forEach(side => {
+        const lockCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.26, 1.80, 0.04),
+          new THREE.Vector3(side * 0.29, 1.62, 0.09),
+          new THREE.Vector3(side * 0.27, 1.42, 0.06),
+          new THREE.Vector3(side * 0.29, 1.22, 0.03)
+        ]);
+        const lock = new THREE.Mesh(new THREE.TubeGeometry(lockCurve, 10, 0.045, 7, false), sabineHairMat);
         group.add(lock);
+
+        const pinkCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.28, 1.78, 0.07),
+          new THREE.Vector3(side * 0.31, 1.58, 0.11),
+          new THREE.Vector3(side * 0.29, 1.36, 0.08)
+        ]);
+        const pinkStreak = new THREE.Mesh(new THREE.TubeGeometry(pinkCurve, 8, 0.022, 6, false), sabinePinkMat);
+        group.add(pinkStreak);
       });
 
-      // Óculos pretos retangulares da Sabine
-      const glassesMat = new THREE.MeshBasicMaterial({ color: 0x111116 });
-      [-0.095, 0.095].forEach(gx => {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.02), glassesMat);
-        frame.position.set(gx, 1.73, 0.285);
-        group.add(frame);
+      // Subtle blush
+      const sabineBlushMat = new THREE.MeshBasicMaterial({ color: 0xff9eb0, transparent: true, opacity: 0.5 });
+      [-0.13, 0.13].forEach(bx => {
+        const blush = new THREE.Mesh(new THREE.CircleGeometry(0.036, 10), sabineBlushMat);
+        blush.position.set(bx, 1.67, 0.278);
+        blush.rotation.y = bx > 0 ? 0.3 : -0.3;
+        group.add(blush);
       });
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.02), glassesMat);
-      bridge.position.set(0, 1.73, 0.285);
+
+      // Dark round glasses
+      const glassesMat = new THREE.MeshBasicMaterial({ color: 0x16161c });
+      [-0.095, 0.095].forEach(gx => {
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.008, 6, 16), glassesMat);
+        rim.position.set(gx, 1.73, 0.290);
+        group.add(rim);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.010, 0.014), glassesMat);
+      bridge.position.set(0, 1.73, 0.290);
       group.add(bridge);
 
     } else if (isAmelie) {
-      // Amelie: Cabelos castanhos escuros ondulados repartidos ao meio caindo com volume
-      const amelieHairMat = new THREE.MeshLambertMaterial({ color: 0x281c18 });
-      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 14), amelieHairMat);
-      hairCrown.position.set(0, 1.76, -0.03);
-      hairCrown.scale.set(1.08, 1.06, 1.12);
+      // Amelie: Dark, wavy, shoulder-length black hair with clean bangs, expressive dark eyes, silver septum ring & dark choker
+      const amelieHairMat = new THREE.MeshLambertMaterial({ color: 0x16151a });
+
+      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.325, 14, 14), amelieHairMat);
+      hairCrown.position.set(0, 1.77, -0.05);
+      hairCrown.scale.set(1.07, 1.04, 1.09);
       group.add(hairCrown);
 
-      [-0.20, 0.20].forEach(side => {
-        const wavySide = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), amelieHairMat);
-        wavySide.position.set(side, 1.55, 0.02);
-        wavySide.scale.set(0.65, 1.6, 0.8);
+      // Clean bangs above eyes
+      const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.075, 0.08), amelieHairMat);
+      bangs.position.set(0, 1.88, 0.23);
+      group.add(bangs);
+
+      // Shoulder-length wavy black hair sides (offset outward from face & shirt)
+      [-1, 1].forEach(side => {
+        const wavyCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.26, 1.80, 0.02),
+          new THREE.Vector3(side * 0.30, 1.64, 0.05),
+          new THREE.Vector3(side * 0.27, 1.50, 0.01)
+        ]);
+        const wavySide = new THREE.Mesh(new THREE.TubeGeometry(wavyCurve, 8, 0.052, 7, false), amelieHairMat);
         group.add(wavySide);
       });
 
-      const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 0.75, 8), amelieHairMat);
-      hairBack.position.set(0, 1.42, -0.14);
+      const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.28, 0.44, 10), amelieHairMat);
+      hairBack.position.set(0, 1.56, -0.16);
       group.add(hairBack);
 
-      // Colar delicado de coração da Amelie
-      const pendant = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), new THREE.MeshLambertMaterial({ color: 0xf5b041 }));
-      pendant.position.set(0, 1.48, 0.16);
-      group.add(pendant);
+      // Expressive dark brows/liner for confident/sarcastic expression
+      const linerMat = new THREE.MeshBasicMaterial({ color: 0x111014 });
+      [-0.095, 0.095].forEach(ex => {
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.01), linerMat);
+        brow.position.set(ex, 1.795, 0.282);
+        brow.rotation.z = ex > 0 ? 0.16 : -0.16;
+        group.add(brow);
+      });
+
+      // Subtle silver nose ring / septum detail
+      const silverMat = new THREE.MeshLambertMaterial({ color: 0xd8dee6 });
+      const septum = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.003, 6, 12), silverMat);
+      septum.position.set(0, 1.665, 0.298);
+      group.add(septum);
+
+      // Dark choker necklace
+      const chokerMat = new THREE.MeshLambertMaterial({ color: 0x15141a });
+      const choker = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.012, 6, 16), chokerMat);
+      choker.rotation.x = Math.PI / 2;
+      choker.position.set(0, 1.50, 0.01);
+      group.add(choker);
 
     } else {
       // Cabelo genérico para os demais
