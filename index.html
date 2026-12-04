@@ -12806,54 +12806,21 @@ if (typeof THREE !== 'undefined') {
   document.getElementById('load-text').textContent = 'Erro: Three.js não carregou. Verifique a conexão.';
 }
 </script>
-<button id="audio-indicator" title="Alternar áudio" style="position:fixed; top:14px; right:16px; z-index:10000; display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; border:1px solid rgba(254,180,123,0.38); background:rgba(20,12,29,0.78); color:#f5eef8; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:0.78rem; letter-spacing:0.03em; cursor:pointer; backdrop-filter:blur(8px); transition:all 0.2s;">
-  <span id="audio-indicator-icon" style="color:#FEB47B;">🔊</span>
-  <span id="audio-indicator-text">Som ativo</span>
-</button>
 <script src="audio.js"></script>
 <script>
-function updateAudioIndicator() {
-  const btn = document.getElementById('audio-indicator');
-  const icon = document.getElementById('audio-indicator-icon');
-  const text = document.getElementById('audio-indicator-text');
-  if (!btn || !window.audioManager) return;
-  const muted = window.audioManager.muted;
-  const active = window.audioManager.initialized && !muted;
-  icon.textContent = muted ? '🔇' : '🔊';
-  text.textContent = muted ? 'Mudo' : (active ? 'Som ativo' : 'Clique p/ som');
-  btn.style.borderColor = muted ? 'rgba(230,220,233,0.22)' : 'rgba(254,180,123,0.55)';
-  btn.style.opacity = muted ? '0.68' : '1';
-}
-
-function unlockAndStartAudio() {
+async function unlockAndStartAudio() {
   if (!window.audioManager) return;
   window.audioManager.init();
-  window.audioManager.resume();
+  await window.audioManager.resume();
   if (!window.audioManager.currentMode) {
-    window.audioManager.startMysteryAmbience();
+    await window.audioManager.startMysteryAmbience();
   }
-  updateAudioIndicator();
-}
-
-const audioBtn = document.getElementById('audio-indicator');
-if (audioBtn) {
-  audioBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (!window.audioManager) return;
-    window.audioManager.toggleMute();
-    if (!window.audioManager.muted && !window.audioManager.currentMode) {
-      window.audioManager.startMysteryAmbience();
-    }
-    updateAudioIndicator();
-  });
 }
 
 // Unlock Web Audio API on earliest user interaction
 ['pointerdown', 'click', 'keydown'].forEach(evt => {
   document.addEventListener(evt, unlockAndStartAudio, { once: true, passive: true });
 });
-
-updateAudioIndicator();
 </script>
 </body>
 </html>

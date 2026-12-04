@@ -42,9 +42,11 @@ class AudioManager {
     this.resume();
   }
 
-  resume() {
+  async resume() {
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      try {
+        await this.ctx.resume();
+      } catch (e) {}
     }
   }
 
@@ -122,9 +124,10 @@ class AudioManager {
     };
   }
 
-  startMysteryAmbience() {
+  async startMysteryAmbience() {
     if (this.currentMode === 'mystery' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
+    await this.resume();
     this.stopAmbience();
     this.currentMode = 'mystery';
 
@@ -147,9 +150,10 @@ class AudioManager {
     this._timers.push(iv);
   }
 
-  startMorningAmbience() {
+  async startMorningAmbience() {
     if (this.currentMode === 'morning' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
+    await this.resume();
     this.stopAmbience();
     this.currentMode = 'morning';
 
@@ -172,9 +176,10 @@ class AudioManager {
     this._timers.push(iv);
   }
 
-  startDuskAmbience() {
+  async startDuskAmbience() {
     if (this.currentMode === 'dusk' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
+    await this.resume();
     this.stopAmbience();
     this.currentMode = 'dusk';
 
