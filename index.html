@@ -9271,7 +9271,7 @@ const CLUE_DEFS = [
   { id:'foto_asas',   name:'Fotografia de 5 Anos Atrás', desc:'Foto autêntica das estudantes fundadoras do Projeto Asas com a frase: "Nem toda história termina quando deixam de contá-la."', icon:'📷', x:28.5, z:-41.5, physical:true },
   { id:'carta_asas',  name:'Edital do Projeto Asas',     desc:'Documento arquivado no mural da AFESU detalhando a iniciativa de valorização e transformação social.',                         icon:'📄', x:24.0, z:-46.0, physical:true },
   { id:'ata_asas',    name:'Ata Histórica Preservada',   desc:'Registro da reunião onde o grupo decidiu pausar a apresentação pública por respeito à privacidade das participantes.',       icon:'📜', x:55.0, z:-2.5,  physical:true },
-  { id:'simbolo_borb',name:'Emblema da Borboleta',       desc:'Símbolo do Projeto Asas em relevo dourado representando metamorfose, memória e empatia.',                                     icon:'🦋', x:-48.0, z:12.0,  physical:true },
+  { id:'simbolo_borb',name:'Emblema da Borboleta',       desc:'Símbolo do Projeto Asas em relevo dourado representando metamorfose, memória e empatia.',                                     icon:'🦋', x:-6.0,  z:12.5,  physical:true },
 
   // Depoimentos dos personagens canônicos
   { id:'sabine_dep',  name:'Visão de Sabine',            desc:'Sabine explica que o conflito surgiu pelo zelo à privacidade, sem nenhum vilão ou conspiração.',                              icon:'💬', physical:false },
@@ -11145,7 +11145,7 @@ function renderConexoes(body) {
 
   const hint = document.createElement('p');
   hint.style.cssText = 'color:#d7c7de;font-size:0.82rem;margin:4px 0 12px 0;line-height:1.45;';
-  hint.textContent = 'Como funciona: clique em 2 pistas coletadas que tenham relação entre si (ex.: um objeto/documento + o relato de quem o conhece) para formar um vínculo. A Linha do Tempo é desbloqueada e atualizada na Biblioteca.';
+  hint.textContent = 'Como funciona: clique em 2 pistas coletadas que tenham relação entre si (ex.: um objeto/documento + o relato de quem o conhece) para formar um vínculo. Dica: se faltar alguma pista, fale com mais pessoas (Sabine, Amelie, Prof. Helena, Carol) e procure os marcadores rosa na escola, Biblioteca e Praça.';
   wrap.appendChild(hint);
 
   if (GAME.clues.length === 0) {
@@ -11188,6 +11188,7 @@ function renderConexoes(body) {
   }
 
   if (unlockedLinks >= 4) {
+    markObjectiveDone('connect');
     const solveBtn = document.createElement('button');
     solveBtn.className = 'victory-btn';
     solveBtn.style.alignSelf = 'flex-start';
