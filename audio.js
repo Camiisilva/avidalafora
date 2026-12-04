@@ -27,7 +27,7 @@ class AudioManager {
 
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = 0.8;
+    this.masterGain.gain.value = 0.85;
     this.masterGain.connect(this.ctx.destination);
 
     this.musicGain = this.ctx.createGain();
@@ -123,7 +123,7 @@ class AudioManager {
   }
 
   startMysteryAmbience() {
-    if (this.currentMode === 'mystery') return;
+    if (this.currentMode === 'mystery' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     this.stopAmbience();
     this.currentMode = 'mystery';
@@ -135,20 +135,20 @@ class AudioManager {
     const tick = () => {
       if (this.currentMode !== 'mystery') return;
       const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 2.8, 0, 'sine', 0.13, 900);
+      this._playSoftNote(freq, 2.6, 0, 'sine', 0.24, 1200);
       if (step % 2 === 0) {
-        this._playSoftNote(freq * 0.5, 3.6, 0.1, 'triangle', 0.08, 600);
+        this._playSoftNote(freq * 0.5, 3.2, 0.08, 'triangle', 0.16, 850);
       }
       step++;
     };
 
     tick();
-    const iv = setInterval(tick, 1900);
+    const iv = setInterval(tick, 1800);
     this._timers.push(iv);
   }
 
   startMorningAmbience() {
-    if (this.currentMode === 'morning') return;
+    if (this.currentMode === 'morning' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     this.stopAmbience();
     this.currentMode = 'morning';
@@ -160,9 +160,9 @@ class AudioManager {
     const tick = () => {
       if (this.currentMode !== 'morning') return;
       const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 1.8, 0, 'triangle', 0.11, 1400);
+      this._playSoftNote(freq, 1.8, 0, 'triangle', 0.22, 1500);
       if (step % 4 === 0) {
-        this._playSoftNote(130.81, 3.2, 0, 'sine', 0.09, 550);
+        this._playSoftNote(130.81, 3.0, 0, 'sine', 0.16, 750);
       }
       step++;
     };
@@ -173,7 +173,7 @@ class AudioManager {
   }
 
   startDuskAmbience() {
-    if (this.currentMode === 'dusk') return;
+    if (this.currentMode === 'dusk' && this.ctx && this.ctx.state === 'running' && this._timers.length > 0) return;
     this.init();
     this.stopAmbience();
     this.currentMode = 'dusk';
@@ -185,15 +185,15 @@ class AudioManager {
     const tick = () => {
       if (this.currentMode !== 'dusk') return;
       const freq = notes[step % notes.length];
-      this._playSoftNote(freq, 3.2, 0, 'sine', 0.12, 800);
+      this._playSoftNote(freq, 3.0, 0, 'sine', 0.22, 1100);
       if (step % 2 === 0) {
-        this._playSoftNote(110.00, 4.0, 0.05, 'triangle', 0.09, 480);
+        this._playSoftNote(110.00, 3.8, 0.05, 'triangle', 0.16, 700);
       }
       step++;
     };
 
     tick();
-    const iv = setInterval(tick, 2200);
+    const iv = setInterval(tick, 2100);
     this._timers.push(iv);
   }
 

@@ -12850,7 +12850,7 @@ if (audioBtn) {
 
 // Unlock Web Audio API on earliest user interaction
 ['pointerdown', 'click', 'keydown'].forEach(evt => {
-  window.addEventListener(evt, unlockAndStartAudio, { once: true, passive: true });
+  document.addEventListener(evt, unlockAndStartAudio, { once: true, passive: true });
 });
 
 updateAudioIndicator();
