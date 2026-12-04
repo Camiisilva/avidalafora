@@ -10356,7 +10356,9 @@ function showDialogueStage(npc, stageIdx) {
         const btn = document.createElement('button');
         btn.className = 'dlg-choice';
         btn.textContent = choice.text;
+        btn.onmouseenter = () => { if (window.audioManager) window.audioManager.playChoiceHover(); };
         btn.onclick = () => {
+          if (window.audioManager) window.audioManager.playDialogueClick();
           // Unlock clue from this stage
           if (stage.clue) collectClue(stage.clue);
           // Update trust
@@ -12150,6 +12152,7 @@ function createIntroNotebook() {
 }
 
 function startCinematicIntro() {
+  if (window.audioManager) window.audioManager.startMysteryAmbience();
   restoreNPCsForGameplay();
   GAME.state = 'intro';
   const el = document.getElementById('intro-screen');
@@ -12229,6 +12232,7 @@ function startIntro() {
 // 20. GAME INITIALIZATION & PLAY CONTROLLER
 // ============================================================
 function startGame(loadSaveData) {
+  if (window.audioManager) window.audioManager.startMorningAmbience();
   restoreNPCsForGameplay();
   GAME.state = 'playing';
   const mainMenuEl = document.getElementById('main-menu');
@@ -12801,6 +12805,15 @@ if (typeof THREE !== 'undefined') {
 } else {
   document.getElementById('load-text').textContent = 'Erro: Three.js não carregou. Verifique a conexão.';
 }
+</script>
+<script src="audio.js"></script>
+<script>
+// Unlock Web Audio API on first user gesture
+['pointerdown', 'keydown'].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (window.audioManager) window.audioManager.init();
+  }, { once: true, passive: true });
+});
 </script>
 </body>
 </html>
