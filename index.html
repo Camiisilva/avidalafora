@@ -2470,7 +2470,7 @@ const ZONES = [
   { id:'biblioteca',name:'Biblioteca',           x: 55, z:  5, w:20, d:24, color:0x5c4a8a, height:14, type:'building' },
   { id:'cafeteria', name:'Cafeteria Aurora',     x:-55, z:  5, w:18, d:16, color:0xc84b11, height:6,  type:'building' },
   { id:'praca',     name:'Praça Central',        x:  0, z: 18, w:30, d:20, color:0x2d6a2d, height:0.3,type:'park' },
-  { id:'centro',    name:'Centro da Cidade',     x:  0, z:-25, w:26, d:20, color:0x3a3a5c, height:8,  type:'building' },
+  { id:'centro',    name:'Centro da Cidade',     x:  0, z:-15, w:26, d:20, color:0x3a3a5c, height:8,  type:'building' },
 ];
 
 const buildingMeshes = [];
@@ -9520,7 +9520,7 @@ function teleportTo(zoneId) {
   } else if (zoneId === 'praca') {
     targetX = 0; targetZ = 20; yaw = 0; pitch = 0.4; dist = 18;
   } else if (zoneId === 'centro') {
-    targetX = 0; targetZ = -12; yaw = 0; pitch = 0.4; dist = 18;
+    targetX = 0; targetZ = -2; yaw = 0; pitch = 0.4; dist = 18;
   } else if (zoneId === 'biblioteca') {
     targetX = 55; targetZ = -2; yaw = Math.PI; pitch = 0.35; dist = 18;
   } else if (zoneId === 'cafeteria') {
@@ -10551,7 +10551,7 @@ function renderMapa(body) {
     { id: 'biblioteca', name: 'Biblioteca', x: 55, z: -2, color: '#feb47b' },
     { id: 'cafeteria', name: 'Cafeteria', x: -55, z: -6.5, color: '#e67e22' },
     { id: 'praca', name: 'Praça', x: 0, z: 20, color: '#5da84f' },
-    { id: 'centro', name: 'Centro', x: 0, z: -12, color: '#c084fc' }
+    { id: 'centro', name: 'Centro', x: 0, z: -2, color: '#c084fc' }
   ];
 
   pins.forEach(p => {
@@ -12274,6 +12274,9 @@ function startGame(loadSaveData) {
   initHUD();
   renderObjectives();
   updateClueCounter();
+  if (!loadSaveData && typeof showLocationBanner === 'function') {
+    showLocationBanner('☀️ Bom dia, Laila!');
+  }
   setTimeout(() => showChapterBanner(GAME.chapter || 1), 350);
 
   // Clear focused input elements so WASD and Arrow keys work immediately
