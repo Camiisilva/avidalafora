@@ -12150,14 +12150,13 @@ function updateMysteryDialogueText() {
 }
 
 function finishCinematicIntro() {
-  if (introTimer) clearTimeout(introTimer);
+  if (typeof introTimer !== 'undefined' && introTimer) clearTimeout(introTimer);
   const el = document.getElementById('intro-screen');
-  el.classList.add('cinema-bars-hidden');
-
-  setTimeout(() => {
+  if (el) {
+    el.classList.add('cinema-bars-hidden');
     el.style.display = 'none';
-    startGame(false);
-  }, 600);
+  }
+  startGame(false);
 }
 
 // Legacy alias
